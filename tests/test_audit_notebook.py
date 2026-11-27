@@ -50,7 +50,7 @@ def test_consolidated_report_covers_chunk_2_and_real_data_gate():
         "humanitarian", "informative", "train", "dev", "test",
         "pair_key", "ClassLabel", "32 pixels", "pHash",
         "High — block", "Warning — quantify", "Informational — retain",
-        "Pending", "No real CrisisMMD",
+        "Pending", "real-data execution remains pending",
         "rows_filtered",
     ):
         assert expected.lower() in report.lower()
