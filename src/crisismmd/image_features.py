@@ -480,8 +480,20 @@ def extract_clip_embeddings(
 
             if not result.is_usable:
                 continue
+            if loaded_model is None:
+                selected_device = _detect_clip_device(device)
+                loaded_model, image_transform = _load_clip_encoder(
+                    model_name, pretrained, selected_device
+                )
+            if image_transform is None:
+                try:
+                    result.image.close()
+                except Exception:
+                    pass
+                raise RuntimeError("OpenCLIP did not provide an image preprocessing transform.")
+
             try:
-                transformed = image_transform(result.image) if image_transform is not None else None
+                transformed = image_transform(result.image)
                 if transformed is None:
                     raise ValueError("CLIP image transform returned None")
             except Exception:
