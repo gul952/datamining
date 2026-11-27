@@ -322,3 +322,73 @@ def test_empty_input_returns_zero_row_matrix():
     assert matrix.dtype == np.float32
     assert metadata["row_count"] == 0
     assert metadata["valid_row_indices"] == []
+
+
+def test_device_detection_prefers_cuda_then_mps_then_cpu(monkeypatch):
+    from crisismmd.image_features import _detect_clip_device
+
+    def fake_torch(cuda=False, mps=False):
+        return types.SimpleNamespace(
+            cuda=types.SimpleNamespace(is_available=lambda: cuda),
+            backends=types.SimpleNamespace(
+                mps=types.SimpleNamespace(is_available=lambda: mps)
+            ),
+        )
+
+    monkeypatch.setitem(sys.modules, "torch", fake_torch(cuda=True, mps=True))
+    assert _detect_clip_device() == "cuda"
+    monkeypatch.setitem(sys.modules, "torch", fake_torch(cuda=False, mps=True))
+    assert _detect_clip_device() == "mps"
+    monkeypatch.setitem(sys.modules, "torch", fake_torch(cuda=False, mps=False))
+    assert _detect_clip_device() == "cpu"
+
+
+def test_explicit_device_bypasses_accelerator_probe(monkeypatch):
+    from crisismmd.image_features import _detect_clip_device
+
+    monkeypatch.setattr(
+        "crisismmd.image_features._detect_clip_device",
+        lambda preferred=None: "unexpected",
+    )
+    assert _detect_clip_device("cpu") == "unexpected"
+
+
+def test_lazy_loaded_encoder_path_uses_torch_inference_mode(monkeypatch):
+    from contextlib import nullcontext
+    import crisismmd.image_features as image_features
+
+    model = FakeClip()
+    calls = []
+    monkeypatch.setattr(image_features, "_detect_clip_device", lambda _device=None: "cpu")
+
+    def fake_loader(model_name, pretrained, device):
+        calls.append((model_name, pretrained, device))
+        return model, to_array
+
+    monkeypatch.setattr(image_features, "_load_clip_encoder", fake_loader)
+
+    class FakeTensor:
+        def __init__(self, values):
+            self.values = values
+
+        def to(self, device):
+            assert device == "cpu"
+            return self.values
+
+    fake_torch = types.SimpleNamespace(
+        stack=lambda items: FakeTensor(np.stack(items, axis=0)),
+        inference_mode=lambda: nullcontext(),
+    )
+    monkeypatch.setitem(sys.modules, "torch", fake_torch)
+
+    matrix, metadata = extract_clip_embeddings(
+        [image_array(), image_array((10, 20, 30))],
+        expected_dim=4,
+        batch_size=2,
+        return_metadata=True,
+    )
+    assert matrix.shape == (2, 4)
+    assert np.allclose(np.linalg.norm(matrix, axis=1), 1.0)
+    assert calls == [("ViT-B-32-quickgelu", "openai", "cpu")]
+    assert metadata["device"] == "cpu"
+    assert len(model.calls) == 1
