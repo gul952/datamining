@@ -614,10 +614,6 @@ def extract_clip_embeddings(
     return (output, metadata) if return_metadata else output
 
 
-DEFAULT_RESNET_WEIGHTS = "IMAGENET1K_V2"
-DEFAULT_RESNET_DIM = 2048
-
-
 def _load_resnet50_encoder(
     weights_name: str,
     device: str,
