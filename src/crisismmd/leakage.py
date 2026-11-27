@@ -28,9 +28,9 @@ ENTITY_COLUMNS = ("entity_type", "entity_value", "pair_key", "tweet_id", "source
 LABEL_COLUMNS = ("task", "pair_key", "source_split", "label_index", "label_name",
                  "status", "expected_label_name", "details")
 OUTPUTS = ("duplicate_entities.csv", "leakage_issues.csv", "label_consistency.csv", "leakage_audit.json")
-URL_RE = re.compile(r"https?://\\S+|www\\.\\S+", re.I)
-MENTION_RE = re.compile(r"(?<!\\w)@\\w+")
-SPACE_RE = re.compile(r"\\s+")
+URL_RE = re.compile(r"https?://\S+|www\.\S+", re.I)
+MENTION_RE = re.compile(r"(?<!\w)@\w+")
+SPACE_RE = re.compile(r"\s+")
 
 
 def _read(path: Path, required: Sequence[str]) -> list[dict[str, str]]:
@@ -51,14 +51,14 @@ def normalise_text(value: Any) -> str:
     text = unicodedata.normalize("NFKC", str(value)).casefold()
     text = URL_RE.sub(" ", text)
     text = MENTION_RE.sub(" ", text)
-    text = re.sub(r"[^\\w]+", " ", text, flags=re.UNICODE)
+    text = re.sub(r"[^\w]+", " ", text, flags=re.UNICODE)
     return SPACE_RE.sub(" ", text).strip()
 
 
 def _safe_image(value: Any, root: Path) -> Path | None:
     if value is None or not str(value).strip():
         return None
-    raw = str(value).strip().replace("\\\\", "/")
+    raw = str(value).strip().replace("\\", "/")
     posix, win = PurePosixPath(raw), PureWindowsPath(raw)
     if posix.is_absolute() or win.is_absolute() or win.drive or ".." in posix.parts:
         return None
@@ -93,7 +93,7 @@ def _atomic_csv(path: Path, rows: Sequence[Mapping[str, Any]], columns: Sequence
     fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="") as f:
-            w = csv.DictWriter(f, fieldnames=columns, extrasaction="ignore", lineterminator="\\n")
+            w = csv.DictWriter(f, fieldnames=columns, extrasaction="ignore", lineterminator="\n")
             w.writeheader()
             w.writerows(rows)
         os.replace(tmp, path)
@@ -109,7 +109,7 @@ def _atomic_json(path: Path, value: Mapping[str, Any]) -> None:
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             json.dump(value, f, indent=2, sort_keys=True, ensure_ascii=False)
-            f.write("\\n")
+            f.write("\n")
         os.replace(tmp, path)
     except Exception:
         try: os.unlink(tmp)
@@ -224,7 +224,7 @@ def run_leakage_audit(processed_dir: str | Path = "data/processed",
     for r in records:
         text = str(r.get("tweet_text") or "")
         norm = r["normalised_text"]
-        if re.match(r"^\\s*RT\\s+@", text, flags=re.I):
+        if re.match(r"^\s*RT\s+@", text, flags=re.I):
             add_issue("retweet_marker", "info", "pair_key", str(r.get("pair_key", "")), [r],
                       "Text begins with an RT @ retweet marker.", "Retain; consider grouping retweets for sensitivity analysis.")
         if norm and r["normalised_word_count"] < short_word_threshold:
