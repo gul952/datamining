@@ -266,10 +266,11 @@ def generate_oof_probability_artifacts(
         paths[split]=str(path)
     predictions={}
     for split,values in arrays.items():
+        source_split="train" if split=="train_oof" else split
         path=predictions_root/f"{model_id}_{split}.csv"
         predictions[split]=str(path)
         _atomic_csv(path,_row_prediction_frame(
-            all_keys[split],feature_row_indices_by_split[split],values,classes,
+            all_keys[source_split],feature_row_indices_by_split[source_split],values,classes,
             fold_ids if split=="train_oof" else None,
         ))
     classes_path=probabilities_root/"classes.json"
