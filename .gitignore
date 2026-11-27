@@ -1,0 +1,11 @@
+__pycache__/
+.ipynb_checkpoints/
+.env
+*token*
+.git-credentials
+data_image/
+*.jpg
+*.jpeg
+*.pt
+*.bin
+*.safetensors
