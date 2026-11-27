@@ -369,7 +369,7 @@ def test_loader_detects_part_range_gap(tmp_path):
     )
     manifest_path = folder / "manifest.json"
     manifest = json.loads(manifest_path.read_text())
-    manifest["parts"][0]["row_end"] -= 1
+    manifest["parts"][1]["row_start"] += 1
     manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
     with pytest.raises(ValueError, match="row ranges"):
         load_feature_split(folder)
