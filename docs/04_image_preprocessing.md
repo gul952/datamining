@@ -167,3 +167,70 @@ transform/encoder errors, device/model-loader arguments and metadata. It does
 not download or infer with OpenAI CLIP weights. Real checkpoint loading,
 accelerator operation, full CrisisMMD extraction and throughput timing remain
 Colab verification gates.
+
+## ResNet-50 ImageNet ablation features (Checkpoint 4C)
+
+Implementation: `extract_resnet50_embeddings` in
+`src/crisismmd/image_features.py`.
+
+The image ablation encoder uses Torchvision ResNet-50 with the explicit
+`ResNet50_Weights.IMAGENET1K_V2` checkpoint (D31). The classification head is
+replaced by `torch.nn.Identity`, so the model forward pass returns the
+2048-dimensional pooled image representation rather than 1000 ImageNet class
+logits. The output is float32 and L2-normalised by default.
+
+The inference transform comes from the same weight enum's `weights.transforms()`
+method. For IMAGENET1K_V2, Torchvision documents resize to 232 pixels, centre
+crop to 224 pixels, scaling to [0, 1], and ImageNet channel normalisation with
+mean [0.485, 0.456, 0.406] and standard deviation [0.229, 0.224, 0.225].
+The model is explicitly put in evaluation mode and invoked under
+`torch.inference_mode()`. The explicit V2 enum is used rather than the
+`DEFAULT` alias so that an upstream default change cannot silently change the
+feature extractor. See the [official Torchvision ResNet-50 weight and transform
+documentation](https://docs.pytorch.org/vision/main/models/generated/torchvision.models.resnet50).
+
+The public function mirrors CLIP's 4B interface:
+`extract_resnet50_embeddings(image_sources, batch_size=32, image_root="data_image", return_metadata=True)`.
+It applies the shared 4A RGB/EXIF/path-safety resolver, batches only images that
+decode and transform successfully, and preserves one output row per input.
+Missing/unsafe/corrupt/unsupported rows and transform failures receive an
+all-zero feature row with status metadata. Tiny decoded images are retained and
+encoded but flagged. The common D05 valid-pair selection remains downstream so
+all configurations use the same pair population.
+
+Metadata includes the weights enum, device, row and encoded counts, tiny count,
+valid original row indices, per-row status/path/dimension/mode fields, status
+counts, output dimension/dtype/normalisation, encoded batch count and timing.
+
+Example:
+
+```python
+from crisismmd.image_features import extract_resnet50_embeddings
+
+vectors, metadata = extract_resnet50_embeddings(
+    image_sources,
+    image_root="data_image",
+    batch_size=32,
+    return_metadata=True,
+)
+assert vectors.shape == (len(image_sources), 2048)
+valid_pair_rows = metadata["valid_row_indices"]
+```
+
+### Tests and verification boundary
+
+`tests/test_resnet_features.py` uses a fake callable model and injected
+preprocessing to test row alignment, batch sizes, finite values, 2048-d output
+contract, L2 norms, tiny-image handling, invalid-image zero rows, failures,
+lazy loading, and the weight-loader's explicit V2 enum/head replacement.
+A mocked Torch inference path verifies that the encoder is called within the
+inference context without downloading model weights. This does not validate
+actual ImageNet checkpoint loading or real CrisisMMD embeddings; those remain
+Colab verification gates.
+
+Run:
+
+```bash
+python -m pytest -q tests/test_resnet_features.py
+python -m pytest -q tests
+```
