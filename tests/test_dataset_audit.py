@@ -160,6 +160,10 @@ def test_alignment_issues_are_reported_without_dropping_or_rewriting_rows(tmp_pa
     labels[0]["source_split"] = "test"
     labels.append(make_label("humanitarian", "not-in-master", 4))
     write_csv(labels_path, ("pair_key", "source_split", "label_index", "label_name"), labels)
+    master_path = processed / "master_pairs.csv"
+    master_rows = read_csv(master_path)
+    next(row for row in master_rows if row["pair_key"] == "p-tiny")["has_humanitarian_label"] = "false"
+    write_csv(master_path, tuple(master_rows[0].keys()), master_rows)
 
     output = tmp_path / "audit"
     summary = run_core_audit(processed, images, output)
