@@ -4,6 +4,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 from typing import Any, Mapping, Sequence
@@ -303,10 +304,19 @@ def validate_feature_alignment(
     TF-IDF dimensions are corpus-dependent but must be positive and equal across
     train/dev/test. The three neural feature dimensions default to 768/512/2048.
     """
-    if not isinstance(norm_tolerance, (int, float)) or norm_tolerance < 0:
-        raise ValueError("norm_tolerance must be a non-negative number")
+    if (
+        isinstance(norm_tolerance, bool)
+        or not isinstance(norm_tolerance, (int, float))
+        or not math.isfinite(float(norm_tolerance))
+        or norm_tolerance < 0
+    ):
+        raise ValueError("norm_tolerance must be a finite non-negative number")
     selected_splits = tuple(expected_splits)
-    if not selected_splits or any(split not in OFFICIAL_SPLITS for split in selected_splits):
+    if (
+        not selected_splits
+        or len(set(selected_splits)) != len(selected_splits)
+        or any(split not in OFFICIAL_SPLITS for split in selected_splits)
+    ):
         raise ValueError(f"expected_splits must be a non-empty subset of {OFFICIAL_SPLITS}.")
     selected_features = tuple(expected_features)
     if not selected_features or len(set(selected_features)) != len(selected_features):
