@@ -1,24 +1,61 @@
-# PROGRESS (update at the end of every chunk)
+# PROGRESS — granular checkpoint tracker
 
-| Chunk | Task | Effort | Status |
-|---|---|---|---|
-| 0 | Bootstrap | Low | DONE (2026-11-27, tag chunk0-done) |
-| 1 | Problem formulation (TD 1) | High | DONE (2026-11-27, tag chunk1-done) |
-| 2 | Acquisition + dataset audit (TD 2) | High | NOT STARTED |
-| 3 | Text preprocessing + features (TD 3) | High | NOT STARTED |
-| 4 | Image preprocessing + features + Colab notebook (TD 4) | High | NOT STARTED |
-| 5 | Feature validation (TD 5) | High | NOT STARTED |
-| 6 | Unimodal baselines (TD 6) | Max | NOT STARTED |
-| 7 | Baseline evaluation (TD 7) | High | NOT STARTED |
-| 8 | Secondary objective + extras | Medium-High | NOT STARTED |
-| 9 | Reproducibility pass | Medium | NOT STARTED |
-| 10 | Handover package | High | NOT STARTED |
-| 11 | Final compliance audit | Max | NOT STARTED |
+Work is intentionally performed **one lettered checkpoint per user prompt**. After each checkpoint: focused tests, diff review, documentation update, push to the working branch, verify the remote commit, then stop and report.
 
-Plan written 2026-11-27. See HANDOFF_PLAN.md for full instructions.
+| Area | Checkpoint | Effort | Status |
+|---|---|---:|---|
+| Bootstrap | 0 — repository scaffold | Low | DONE (2026-11-27; existing tag `chunk0-done`) |
+| Problem | 1 — problem formulation | High | DONE (2026-11-27; existing tag `chunk1-done`) |
+| Data audit | 2A — reconnaissance and data contract | Low | NEXT |
+| Data audit | 2B — robust dataset acquisition | Medium-High | NOT STARTED |
+| Data audit | 2C — pair keys, master table, label tables | High | NOT STARTED |
+| Data audit | 2D — core data-quality audit | Medium-High | NOT STARTED |
+| Data audit | 2E — duplicates, leakage, label consistency | High | NOT STARTED |
+| Data audit | 2F — report and notebook integration | Medium-High | NOT STARTED |
+| Text | 3A — cleaning contract and tests | Medium | NOT STARTED |
+| Text | 3B — MPNet embedding extractor | High | NOT STARTED |
+| Text | 3C — train-only TF-IDF and docs | Medium-High | NOT STARTED |
+| Images | 4A — path resolution and image quality | Medium | NOT STARTED |
+| Images | 4B — CLIP image extractor | High | NOT STARTED |
+| Images | 4C — ResNet-50 ablation extractor | Medium-High | NOT STARTED |
+| Storage | 4D — manifests, checkpoints, persistence | High | NOT STARTED |
+| Colab | 4E — download and audit notebook stages | High | NOT STARTED |
+| Colab | 4F — extraction, validation, push notebook stages | High | NOT STARTED |
+| Validation | 5A — structural and alignment checks | Medium-High | NOT STARTED |
+| Validation | 5B — numerical/representation diagnostics | High | NOT STARTED |
+| Validation | 5C — validation report and evidence | Medium | NOT STARTED |
+| Baselines | 6A — experiment/split contract | Medium-High | NOT STARTED |
+| Baselines | 6B — Logistic Regression | High | NOT STARTED |
+| Baselines | 6C — MLP | High | NOT STARTED |
+| Baselines | 6D — OOF probabilities and artefacts | High | NOT STARTED |
+| Baselines | 6E — orchestration across tasks/modalities | Max | NOT STARTED |
+| Evaluation | 7A — metrics and confidence intervals | High | NOT STARTED |
+| Evaluation | 7B — error analysis and per-event results | Medium-High | NOT STARTED |
+| Evaluation | 7C — timing, comparison tables, interpretation | High | NOT STARTED |
+| Extras | 8A — informative task and extractor ablations | Medium-High | NOT STARTED |
+| Extras | 8B — dedup sensitivity and optional analysis | Medium | NOT STARTED |
+| Reproducibility | 9A — README/setup/licence instructions | Medium | NOT STARTED |
+| Reproducibility | 9B — Makefile/CLI/synthetic smoke test | Medium | NOT STARTED |
+| Reproducibility | 9C — fresh-checkout audit | Medium | NOT STARTED |
+| Handover | 10A — Person 2 feature/experiment contract | Medium-High | NOT STARTED |
+| Handover | 10B — defence preparation | High | NOT STARTED |
+| Handover | 10C — Person 2 start-here and handoff review | Medium-High | NOT STARTED |
+| Release | 11A — requirement-by-requirement compliance | High | NOT STARTED |
+| Release | 11B — regression and release verification | Max | NOT STARTED |
 
-**Next chunk: 2 (Acquisition + dataset audit, effort High).**
+## Current branch and next action
 
-Chunk 0 notes: layout, config, requirements (full + core), Makefile, licence note, D01-D22, src skeleton (config.py and utils.py implemented, other modules are placeholders), 4 passing tests. Sandbox has no GPU and no huggingface.co access (D22).
+- Planning branch: `planning/fine-grained-workplan`.
+- Revised detailed workflow: `HANDOFF_PLAN.md`, section 8.
+- Instructor approval: **user confirmed obtained on 2026-11-27**; approval is no longer a blocker.
+- Repository access: connected GitHub App has push permission (verified 2026-11-27).
+- **Next prompt:** `Continue with checkpoint 2A only.`
+- Do not start 2B until 2A is tested, pushed, verified, and reported.
 
-Chunk 1 notes: docs/01_problem_formulation.md answers objective, modalities, target, outcome, success criteria, evaluation design, scope, assumptions/risks, ethics/licence, and includes the read-aloud problem card. Real class counts are placeholders `[REAL: ...]` until Chunk 2 audit runs on real annotation files.
+## Completion and environment notes
+
+- Chunk 0 scaffold: `configs/config.yaml`, requirements files, Makefile, licence note, decisions D01-D22, source skeleton, and 4 passing tests were recorded in the existing progress history.
+- Chunk 1: `docs/01_problem_formulation.md` includes the problem card, objective, modalities, target, outcome, success criteria, evaluation design, scope, assumptions/risks, and ethics/licence notes.
+- Real class counts and all final real-data metrics remain pending until the Colab real-data workflow has been executed.
+- Sandbox limitation recorded in D22: no GPU and no access to `huggingface.co`; use synthetic data for code-path tests and clearly label them. Do not present synthetic test output as dataset findings.
+- Never mark any real-data-dependent checkpoint DONE before the Colab outputs have been generated and verified.
