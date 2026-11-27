@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -147,21 +148,36 @@ def _write_small_store(root: Path):
         ("image_clip", matrix),
         ("image_resnet50", matrix),
     ):
+        folder = features / name / "train"
+        metadata = (
+            {"norm": "l2", "fit_split": "train"}
+            if name == "text_tfidf"
+            else {"l2_normalized": True}
+        )
+        if name in ("image_clip", "image_resnet50"):
+            sidecar = folder / "image_status.jsonl"
+            sidecar.parent.mkdir(parents=True, exist_ok=True)
+            sidecar.write_text(
+                "".join(
+                    json.dumps({
+                        "pair_key": pair_key,
+                        "row_index": index,
+                        "feature_status": "encoded",
+                        "image_status": "decoded",
+                    }, sort_keys=True) + "\n"
+                    for index, pair_key in enumerate(master["pair_key"].tolist())
+                ),
+                encoding="utf-8",
+            )
+            metadata["image_status_sha256"] = hashlib.sha256(sidecar.read_bytes()).hexdigest()
         write_feature_split(
-            features / name / "train",
+            folder,
             value,
             master["pair_key"].tolist(),
             feature_name=name,
             split="train",
-            extractor_metadata=(
-                {"norm": "l2", "fit_split": "train"}
-                if name == "text_tfidf"
-                else {"l2_normalized": True}
-            ),
+            extractor_metadata=metadata,
         )
-    for task, label in (("humanitarian", ["affected_individuals"] * 6 + ["vehicle_damage"] * 6),
-                        ("informative", ["informative"] * 6 + ["not_informative"] * 6)):
-        pass
     return processed, features
 
 
