@@ -2,7 +2,7 @@
 
 > **Read this whole file first.** It is written so a fresh Claude session can continue Person 1's work with no other context. Check `PROGRESS.md` for the current state, then continue from the first chunk that is not marked DONE.
 
-Last updated: 2026-11-28 · Status: **Chunks 0 and 1, checkpoints 2A–2F, 3A–3C, 4A–4F, 5A and 5B implemented and CI-validated. Real Colab runs for 4E/4F remain pending.** Check `PROGRESS.md` for the verified current state.
+Last updated: 2026-11-28 · Status: **Chunks 0 and 1, checkpoints 2A–2F, 3A–3C, 4A–4F and 5A–5C implemented and CI-validated. Real Colab runs for 4E/4F remain pending.** Check `PROGRESS.md` for the verified current state.
 
 ---
 
@@ -225,9 +225,7 @@ tests/
 
 - **5A — Structural and alignment validation** [Medium-High] — **DONE**. `src/crisismmd/validation.py` validates master uniqueness/splits, task label subsets and class mapping, hash-verified dense/sparse feature stores, exact pair-key order/count, dimensions, finite values, L2 norms, MPNet empty-text zero semantics, and image sidecar integrity/status semantics. CLI: `scripts/validate_features.py`; tests: `tests/test_feature_validation.py`; integration: `notebooks/04_colab_feature_extraction.ipynb`; documentation: `docs/05_feature_validation.md`. CI run [46066009425](https://github.com/gul952/datamining/actions/runs/46066009425) at `6a4b4220cafe693bc50191c201d684316ba251ec` passed compileall, **244 tests**, and synthetic acquisition smoke test. Real-data validation remains pending Colab.
 - **5B — Numerical and representation diagnostics** [High] — **DONE**. `src/crisismmd/feature_diagnostics.py`, `scripts/diagnose_features.py`, and `tests/test_feature_diagnostics.py` add per-dimension variance, duplicate-row counts, labelled cosine nearest-neighbour purity, class-centroid separation, bounded PCA/TruncatedSVD and t-SNE, and cross-modal pairwise-similarity agreement. The API performs a 5A preflight and leaves source features unchanged. CI run [46068740748](https://github.com/gul952/datamining/actions/runs/46068740748) at `1a16471462a1178ef51d57405e642857db6755de` passed compileall, **251 tests**, and synthetic acquisition smoke test. Real data diagnostics remain pending Colab.
-- **5C — Validation report and evidence outputs** [Medium]
-  - Produce `results/tables/feature_validation.csv`, figures, and `docs/05_feature_validation.md` with explicit pass/fail and known limitations.
-  - Acceptance: report paths and checks match the actual generated artefacts; all expected checks are represented.
+- **5C — Validation report and evidence outputs** [Medium] — **DONE**. `src/crisismmd/validation_report.py` and `scripts/build_feature_validation_report.py` consume the 5A alignment report and 5B diagnostic outputs; they produce `results/tables/feature_validation.csv`, `cross_modal_agreement.csv`, a SHA-256 manifest, variance/projection figures, and a run-specific Markdown report. The builder gates on 5A success/no filtered rows and 5B source non-mutation. Tests: `tests/test_validation_report.py`. CI run [46069071860](https://github.com/gul952/datamining/actions/runs/46069071860) at `767db02a36faf771c1f127ab5f276235f9b71947` passed compileall, **254 tests**, and synthetic acquisition smoke test. Real-data report remains pending Colab.
 
 ### Chunk 6 — Unimodal baselines (Task 6) [overall effort: Max]
 
