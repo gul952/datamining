@@ -94,6 +94,9 @@ def test_feature_notebook_extracts_all_modalities_and_checks_pair_alignment():
     assert "pair_key" in source
     assert "IMAGE_ROOT" in source
     assert "FEATURE_REBUILD = False" in source
+    assert "master_manifest[\"status\"] == \"complete\"" in source
+    assert "core_audit_manifest[\"rows_filtered\"] == 0" in source
+    assert "leakage_audit_manifest[\"rows_filtered\"] == 0" in source
 
 
 def test_feature_notebook_secret_and_push_policy_is_constrained():
