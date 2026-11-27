@@ -411,3 +411,221 @@ def extract_mpnet_embeddings(
         "total_batches": total_batches,
     }
     return (output, metadata) if return_metadata else output
+
+
+def _clean_text_batch(texts: Iterable[Any] | Any) -> list[str]:
+    """Normalise a split input while treating scalar values as a single row."""
+    if isinstance(texts, (str, bytes)) or texts is None:
+        values = [texts]
+    else:
+        try:
+            values = list(texts)
+        except TypeError:
+            values = [texts]
+    return [clean_text_tfidf(value) for value in values]
+
+
+def _vocabulary_payload(vectorizer) -> dict[str, int]:
+    return {
+        term: int(index)
+        for term, index in sorted(vectorizer.vocabulary_.items(), key=lambda item: item[1])
+    }
+
+
+def _hash_json(payload: Any) -> str:
+    encoded = json.dumps(
+        payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+    ).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def transform_tfidf_features(vectorizer, texts: Iterable[Any] | Any):
+    """Transform a split with a previously fitted TF-IDF vectorizer.
+
+    This function never calls fit or fit_transform. It preserves input row order
+    and returns a float32 SciPy CSR matrix with the fitted train vocabulary.
+    """
+    if not callable(getattr(vectorizer, "transform", None)) or not hasattr(
+        vectorizer, "vocabulary_"
+    ):
+        raise ValueError(
+            "TF-IDF vectorizer is not fitted; call fit_tfidf_features on training text first."
+        )
+    cleaned = _clean_text_batch(texts)
+    matrix = vectorizer.transform(cleaned)
+    return matrix.tocsr().astype(np.float32, copy=False)
+
+
+def fit_tfidf_features(
+    train_texts: Iterable[Any],
+    *,
+    dev_texts: Iterable[Any] | None = None,
+    test_texts: Iterable[Any] | None = None,
+    max_features: int = 20000,
+    ngram_range: tuple[int, int] = (1, 2),
+    token_pattern: str = r"(?u)\b\w+\b",
+    stop_words: str | None = None,
+    artifact_dir: str | Path | None = None,
+):
+    """Fit TF-IDF on train text only, then transform optional dev/test splits.
+
+    Returns (matrices, vectorizer, metadata). Matrices is an insertion-ordered
+    dict with train first and optional dev/test CSR matrices after it. No
+    development or test text is passed to fit/fit_transform. If artifact_dir is
+    set, the fitted joblib object, explicit vocabulary JSON and metadata JSON
+    are written atomically; raw text is not persisted.
+    """
+    if isinstance(max_features, bool) or not isinstance(max_features, int) or max_features < 1:
+        raise ValueError("max_features must be a positive integer")
+    if (
+        not isinstance(ngram_range, tuple)
+        or len(ngram_range) != 2
+        or any(isinstance(value, bool) or not isinstance(value, int) for value in ngram_range)
+        or ngram_range[0] < 1
+        or ngram_range[1] < ngram_range[0]
+    ):
+        raise ValueError("ngram_range must be a tuple of positive integers (min_n, max_n)")
+    if not isinstance(token_pattern, str) or not token_pattern:
+        raise ValueError("token_pattern must be a non-empty regular expression")
+
+    cleaned_train = _clean_text_batch(train_texts)
+    if not cleaned_train:
+        raise ValueError("Cannot fit TF-IDF: training split contains zero rows.")
+    if not any(text.strip() for text in cleaned_train):
+        raise ValueError(
+            "Cannot fit TF-IDF: training split has no non-empty cleaned text."
+        )
+
+    try:
+        from sklearn.feature_extraction.text import TfidfVectorizer
+        import sklearn
+    except ImportError as exc:
+        raise RuntimeError("scikit-learn is required for TF-IDF feature extraction.") from exc
+
+    vectorizer = TfidfVectorizer(
+        analyzer="word",
+        lowercase=False,
+        stop_words=stop_words,
+        token_pattern=token_pattern,
+        ngram_range=ngram_range,
+        max_features=max_features,
+        dtype=np.float32,
+        norm="l2",
+        use_idf=True,
+        smooth_idf=True,
+    )
+    try:
+        train_matrix = vectorizer.fit_transform(cleaned_train).tocsr().astype(
+            np.float32, copy=False
+        )
+    except ValueError as exc:
+        raise ValueError(
+            "TF-IDF could not build a vocabulary from training text only. "
+            "Check the training rows and token_pattern; dev/test rows are never used to fit."
+        ) from exc
+
+    matrices = {"train": train_matrix}
+    row_counts = {"train": len(cleaned_train)}
+    if dev_texts is not None:
+        cleaned_dev = _clean_text_batch(dev_texts)
+        matrices["dev"] = vectorizer.transform(cleaned_dev).tocsr().astype(
+            np.float32, copy=False
+        )
+        row_counts["dev"] = len(cleaned_dev)
+    if test_texts is not None:
+        cleaned_test = _clean_text_batch(test_texts)
+        matrices["test"] = vectorizer.transform(cleaned_test).tocsr().astype(
+            np.float32, copy=False
+        )
+        row_counts["test"] = len(cleaned_test)
+
+    vocabulary = _vocabulary_payload(vectorizer)
+    vocabulary_sha256 = _hash_json(vocabulary)
+    idf_sha256 = hashlib.sha256(
+        np.asarray(vectorizer.idf_, dtype=np.float32).tobytes()
+    ).hexdigest()
+    metadata = {
+        "extractor": "sklearn.feature_extraction.text.TfidfVectorizer",
+        "fit_split": "train",
+        "train_text_sha256": _input_fingerprint(cleaned_train),
+        "vocabulary_sha256": vocabulary_sha256,
+        "idf_sha256": idf_sha256,
+        "n_train_rows": len(cleaned_train),
+        "row_counts": row_counts,
+        "n_features": len(vocabulary),
+        "max_features": max_features,
+        "ngram_range": list(ngram_range),
+        "token_pattern": token_pattern,
+        "stop_words": stop_words,
+        "analyzer": "word",
+        "lowercase_in_vectorizer": False,
+        "cleaner": "clean_text_tfidf",
+        "norm": "l2",
+        "use_idf": True,
+        "smooth_idf": True,
+        "dtype": "float32",
+        "matrix_format": "csr",
+        "scikit_learn_version": sklearn.__version__,
+    }
+
+    if artifact_dir is not None:
+        import joblib
+
+        target = Path(artifact_dir)
+        target.mkdir(parents=True, exist_ok=True)
+        vectorizer_path = target / "vectorizer.joblib"
+        vocabulary_path = target / "vocabulary.json"
+        metadata_path = target / "metadata.json"
+
+        temporary_vectorizer = target / "vectorizer.joblib.tmp"
+        joblib.dump(vectorizer, temporary_vectorizer)
+        os.replace(temporary_vectorizer, vectorizer_path)
+        _atomic_write_json(vocabulary_path, vocabulary)
+        metadata["artifacts"] = {
+            "vectorizer_file": vectorizer_path.name,
+            "vectorizer_sha256": _sha256_file(vectorizer_path),
+            "vocabulary_file": vocabulary_path.name,
+            "vocabulary_sha256": _sha256_file(vocabulary_path),
+        }
+        _atomic_write_json(metadata_path, metadata)
+
+    return matrices, vectorizer, metadata
+
+
+def load_tfidf_vectorizer(artifact_dir: str | Path):
+    """Load and verify a locally saved train-fitted TF-IDF vectorizer.
+
+    Only load artefacts created by this project or another trusted source:
+    joblib deserialisation can execute code from an untrusted file.
+    """
+    import joblib
+
+    source = Path(artifact_dir)
+    vectorizer_path = source / "vectorizer.joblib"
+    vocabulary_path = source / "vocabulary.json"
+    metadata_path = source / "metadata.json"
+    for path in (vectorizer_path, vocabulary_path, metadata_path):
+        if not path.is_file():
+            raise FileNotFoundError(f"TF-IDF artifact is missing: {path}")
+
+    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+    vocabulary = json.loads(vocabulary_path.read_text(encoding="utf-8"))
+    if _hash_json(vocabulary) != metadata.get("vocabulary_sha256"):
+        raise ValueError("TF-IDF vocabulary JSON failed its SHA-256 content check.")
+    artifacts = metadata.get("artifacts", {})
+    if artifacts.get("vectorizer_sha256") != _sha256_file(vectorizer_path):
+        raise ValueError("TF-IDF vectorizer file failed its SHA-256 content check.")
+    if artifacts.get("vocabulary_sha256") != _sha256_file(vocabulary_path):
+        raise ValueError("TF-IDF vocabulary file failed its SHA-256 content check.")
+
+    vectorizer = joblib.load(vectorizer_path)
+    if not hasattr(vectorizer, "vocabulary_") or _vocabulary_payload(vectorizer) != vocabulary:
+        raise ValueError("Loaded TF-IDF vectorizer vocabulary does not match vocabulary.json.")
+    if metadata.get("fit_split") != "train":
+        raise ValueError("TF-IDF metadata does not confirm train-only fitting.")
+    idf_hash = hashlib.sha256(
+        np.asarray(vectorizer.idf_, dtype=np.float32).tobytes()
+    ).hexdigest()
+    if idf_hash != metadata.get("idf_sha256"):
+        raise ValueError("Loaded TF-IDF IDF weights do not match metadata.")
+    return vectorizer, metadata
