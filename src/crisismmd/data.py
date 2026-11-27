@@ -14,6 +14,7 @@ import time
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from pathlib import Path, PurePosixPath, PureWindowsPath
+from numbers import Integral
 from typing import Any, Callable
 
 DATASET_ID = "QCRI/CrisisMMD"
@@ -105,7 +106,7 @@ def normalise_label(raw_label: Any, class_names: Sequence[str]) -> tuple[int, st
     """Convert a label index/name to a checked (index, class_name) pair."""
     if isinstance(raw_label, bool):
         raise DataAcquisitionError("Boolean values are not valid CrisisMMD labels.")
-    if isinstance(raw_label, int):
+    if isinstance(raw_label, Integral):
         index = raw_label
         if index < 0 or index >= len(class_names):
             raise DataAcquisitionError(
