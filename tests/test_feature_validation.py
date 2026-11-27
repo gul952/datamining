@@ -223,6 +223,8 @@ def test_encoded_image_cannot_have_zero_vector_and_missing_image_must_be_zero(tm
     split = "test"
     ids = [f"{split}-pair-{i}" for i in range(3)]
     folder = features / "image_clip" / split
+    shutil.rmtree(folder)
+    folder.mkdir(parents=True, exist_ok=True)
     status = [
         {"pair_key": ids[0], "row_index": 0, "feature_status": "encoded", "image_status": "decoded"},
         {"pair_key": ids[1], "row_index": 1, "feature_status": "encoded", "image_status": "missing_image"},
