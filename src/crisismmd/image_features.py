@@ -7,6 +7,9 @@ from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any, Mapping
 
 DEFAULT_TINY_THRESHOLD = 32
+DEFAULT_CLIP_MODEL_NAME = "ViT-B-32-quickgelu"
+DEFAULT_CLIP_PRETRAINED = "openai"
+DEFAULT_CLIP_DIM = 512
 DATASET_IMAGE_PREFIX = "data_image"
 
 
@@ -385,12 +388,12 @@ def extract_clip_embeddings(
     *,
     model: Any | None = None,
     preprocess: Any | None = None,
-    model_name: str = "ViT-B-32-quickgelu",
-    pretrained: str = "openai",
+    model_name: str = DEFAULT_CLIP_MODEL_NAME,
+    pretrained: str = DEFAULT_CLIP_PRETRAINED,
     batch_size: int = 32,
     device: str | None = None,
     normalize: bool = True,
-    expected_dim: int = 512,
+    expected_dim: int = DEFAULT_CLIP_DIM,
     image_root: str | Path = "data_image",
     tiny_threshold: int = DEFAULT_TINY_THRESHOLD,
     return_metadata: bool = False,
@@ -481,10 +484,17 @@ def extract_clip_embeddings(
             if not result.is_usable:
                 continue
             if loaded_model is None:
-                selected_device = _detect_clip_device(device)
-                loaded_model, image_transform = _load_clip_encoder(
-                    model_name, pretrained, selected_device
-                )
+                try:
+                    selected_device = _detect_clip_device(device)
+                    loaded_model, image_transform = _load_clip_encoder(
+                        model_name, pretrained, selected_device
+                    )
+                except Exception:
+                    try:
+                        result.image.close()
+                    except Exception:
+                        pass
+                    raise
             if image_transform is None:
                 try:
                     result.image.close()
