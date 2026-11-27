@@ -2,7 +2,7 @@
 
 > **Read this whole file first.** It is written so a fresh Claude session can continue Person 1's work with no other context. Check `PROGRESS.md` for the current state, then continue from the first chunk that is not marked DONE.
 
-Last updated: 2026-11-28 · Status: **Chunks 0 and 1, checkpoints 2A–2F, 3A–3C and 4A–4F implemented and CI-validated. Real Colab runs for 4E/4F remain pending.** Check `PROGRESS.md` for the verified current state.
+Last updated: 2026-11-28 · Status: **Chunks 0 and 1, checkpoints 2A–2F, 3A–3C, 4A–4F and 5A implemented and CI-validated. Real Colab runs for 4E/4F remain pending.** Check `PROGRESS.md` for the verified current state.
 
 ---
 
@@ -223,9 +223,7 @@ tests/
 
 ### Chunk 5 — Feature validation (Task 5) [overall effort: High]
 
-- **5A — Structural and alignment validation** [Medium-High]
-  - Validate row counts, pair IDs, row order, task/split label coverage, feature dimensions, finite values, non-zero rows, and split exclusivity.
-  - Acceptance: positive and deliberately corrupted fixtures produce expected pass/fail outcomes.
+- **5A — Structural and alignment validation** [Medium-High] — **DONE**. `src/crisismmd/validation.py` validates master uniqueness/splits, task label subsets and class mapping, hash-verified dense/sparse feature stores, exact pair-key order/count, dimensions, finite values, L2 norms, MPNet empty-text zero semantics, and image sidecar integrity/status semantics. CLI: `scripts/validate_features.py`; tests: `tests/test_feature_validation.py`; integration: `notebooks/04_colab_feature_extraction.ipynb`; documentation: `docs/05_feature_validation.md`. CI run [46066009425](https://github.com/gul952/datamining/actions/runs/46066009425) at `6a4b4220cafe693bc50191c201d684316ba251ec` passed compileall, **244 tests**, and synthetic acquisition smoke test. Real-data validation remains pending Colab.
 - **5B — Numerical and representation diagnostics** [High]
   - Validate L2 norms, per-dimension variance, duplicate embeddings, nearest-neighbour class purity, centroid separation, PCA/t-SNE (bounded subsamples), and cross-modal agreement where labels align.
   - Acceptance: diagnostics run on controlled synthetic matrices, guard against too-small samples, and never alter source features.
