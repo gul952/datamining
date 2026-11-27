@@ -103,3 +103,67 @@ unsupported inputs and detached output images.
 These tests validate code behaviour on generated fixture images only. They do
 not report real CrisisMMD image-quality counts, image retention rates or encoder
 inference performance. Those require the real-data Colab run.
+
+## CLIP ViT-B/32 features (Checkpoint 4B)
+
+Implementation: `extract_clip_embeddings` in `src/crisismmd/image_features.py`.
+
+The configured primary encoder is OpenAI CLIP ViT-B/32, 512 dimensions, L2
+normalised (D05). It is loaded through OpenCLIP as:
+
+- model name: `ViT-B-32-quickgelu`
+- pretrained tag: `openai`
+- feature dimension: 512
+- device: explicit override, otherwise CUDA, Apple MPS, then CPU
+- inference: model evaluation mode and PyTorch `inference_mode`
+
+**Activation compatibility:** the OpenAI checkpoint was trained with QuickGELU.
+OpenCLIP's maintainers recommend the QuickGELU model definition for OpenAI
+pretrained weights; D30 records this implementation choice. See the
+[official OpenCLIP loading guidance](https://github.com/mlfoundations/open_clip#loading-models).
+
+The public function accepts a sequence of supported image sources (or one scalar
+source), applies the 4A RGB/EXIF/path-safety preprocessing, then batches only
+images whose decode succeeded and whose OpenCLIP transform completed.
+`extract_clip_embeddings(..., return_metadata=True)` returns the float32
+matrix and a metadata dictionary. The matrix always has one row per input and
+keeps original order. Missing, unsafe, corrupt, unsupported or transform-failed
+rows receive an all-zero vector; their per-row metadata records the reason.
+Valid row indices and status counts are included so checkpoint 4D can build one
+shared valid-pair population across modalities/configurations. This extractor
+does not silently drop rows. Successfully decoded tiny images are encoded and
+remain flagged as `tiny` in metadata; the D05 common-row policy later decides
+whether they are eligible.
+
+The metadata records model/pretrained ID, device, total/valid/invalid/tiny row
+counts, per-row path/mode/dimension/status details, image and quality status
+counts, batch count, total elapsed seconds, time per input, time per encoded
+image, output dimension, dtype, and normalisation setting. If every image is
+invalid, the function returns the correctly shaped zero matrix without loading
+PyTorch, OpenCLIP, or pretrained weights.
+
+Example (real model loads only when there is at least one decodable image):
+
+```python
+from crisismmd.image_features import extract_clip_embeddings
+
+vectors, metadata = extract_clip_embeddings(
+    image_sources,
+    image_root="data_image",
+    batch_size=32,
+    return_metadata=True,
+)
+assert vectors.shape == (len(image_sources), 512)
+valid_pair_rows = metadata["valid_row_indices"]
+```
+
+### Tests and verification boundary
+
+`tests/test_clip_features.py` uses a fake encoder and injected image transform
+to verify 512-d contract enforcement (and reduced dimensions in fixtures),
+float32 output, finiteness, L2 normalisation, batch sizes, row order, zero rows
+for unreadable images, tiny-image status, lazy loading on all-invalid inputs,
+transform/encoder errors, device/model-loader arguments and metadata. It does
+not download or infer with OpenAI CLIP weights. Real checkpoint loading,
+accelerator operation, full CrisisMMD extraction and throughput timing remain
+Colab verification gates.
