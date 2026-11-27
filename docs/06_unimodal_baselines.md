@@ -177,3 +177,6 @@ Tests cover dense and sparse matrices, train-only class weights, dev early stopp
 The latest verified CI run before the final config-consistency test is [46070531243](https://github.com/gul952/datamining/actions/runs/46070531243), commit `c2dfe0e9641f7464e93f856847a0ac7111002cc0`. It passed compileall, **275 tests**, and synthetic acquisition smoke test. The config cleanup was a subsequent commit and is being covered by a YAML contract test before 6C is marked DONE.
 
 No real CrisisMMD model scores, timings, or feature quality findings are claimed from these synthetic tests.
+
+
+6C is complete at the code/CI level. Real model fitting, model-selection metrics, timings and prediction arrays are not available until real feature files are generated and the baseline commands run. CI synthetic fixtures prove the code path only; do not quote them as CrisisMMD results.
