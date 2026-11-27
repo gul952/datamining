@@ -239,3 +239,35 @@ def test_no_checkpoint_files_are_created_when_checkpointing_disabled(tmp_path):
         ["text"], model=FakeSentenceTransformer(), expected_dim=4,
     )
     assert list(tmp_path.iterdir()) == []
+
+
+def test_partial_checkpoint_only_encodes_missing_batches(tmp_path):
+    import crisismmd.text_features as text_features
+
+    checkpoint = tmp_path / "partial"
+    texts = ["alpha", "bravo", "charlie", "delta"]
+    extract_mpnet_embeddings(
+        texts, model=FakeSentenceTransformer(), expected_dim=4,
+        batch_size=2, checkpoint_dir=checkpoint,
+    )
+    manifest_path = checkpoint / "checkpoint_manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    removed = manifest["batches"].pop("1")
+    (checkpoint / removed["file"]).unlink()
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+    model = FakeSentenceTransformer()
+    result, metadata = extract_mpnet_embeddings(
+        texts, model=model, expected_dim=4, batch_size=2,
+        checkpoint_dir=checkpoint, return_metadata=True,
+    )
+    assert result.shape == (4, 4)
+    assert metadata["reused_batches"] == 1
+    assert metadata["encoded_batches"] == 1
+    assert model.calls[0][0] == ["charlie", "delta"]
+
+
+def test_empty_list_returns_well_shaped_empty_matrix():
+    matrix = extract_mpnet_embeddings([], expected_dim=4)
+    assert matrix.shape == (0, 4)
+    assert matrix.dtype == np.float32
