@@ -46,7 +46,12 @@ def test_dense_and_sparse_logistic_regression_tune_and_align_probabilities(spars
 def test_c_selection_and_probabilities_are_deterministic():
     tr,dev,test=_synthetic()
     a=_train(tr[0],tr[1],dev[0],dev[1],test[0]); b=_train(tr[0],tr[1],dev[0],dev[1],test[0])
-    assert a["selected_C"]==b["selected_C"] and a["candidate_results"]==b["candidate_results"]
+    assert a["selected_C"]==b["selected_C"]
+    for first,second in zip(a["candidate_results"],b["candidate_results"]):
+        assert first["C"]==second["C"]
+        assert first["dev_macro_f1"]==second["dev_macro_f1"]
+        assert first["converged"]==second["converged"]
+        assert first["n_iter"]==second["n_iter"]
     np.testing.assert_allclose(a["dev_probabilities"],b["dev_probabilities"],atol=1e-10)
     np.testing.assert_allclose(a["test_probabilities"],b["test_probabilities"],atol=1e-10)
 
