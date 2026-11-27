@@ -1,6 +1,6 @@
 # HANDOFF (for Person 2's Claude)
 
-Status: **Phase 1 is in progress.** Chunks 0 and 1 and checkpoints 2A, 2B, 2C, 2D and 2E are complete; 2F report/notebook integration is implemented and awaits CI verification. Remaining work is tracked in small checkpoints in `HANDOFF_PLAN.md` section 8 and `PROGRESS.md`.
+Status: **Phase 1 is in progress.** Chunks 0 and 1 and checkpoints 2A, 2B, 2C, 2D, 2E and 2F are complete. Remaining work is tracked in small checkpoints in `HANDOFF_PLAN.md` section 8 and `PROGRESS.md`.
 The final feature and label contract is in `HANDOFF_PLAN.md` section 6. Do not assume the features or baseline artefacts have been produced yet.
 
 ## What exists now
@@ -24,7 +24,8 @@ The final feature and label contract is in `HANDOFF_PLAN.md` section 6. Do not a
 - Completed checkpoint: **2D — core data-quality audit**. See `docs/02_core_dataset_audit.md`; implementation is in `src/crisismmd/audit.py` and `scripts/audit_dataset.py`, with synthetic tests in `tests/test_dataset_audit.py`.
   - CI run [46058481506](https://github.com/gul952/datamining/actions/runs/46058481506) passed compileall, **39 tests**, and the synthetic acquisition smoke test. The audit is code-verified on fixtures only; real CrisisMMD counts still require Colab.
 - Implemented checkpoint: **2E — duplicate, leakage, and label-consistency audit**. See `docs/02_leakage_audit.md`; code in `src/crisismmd/leakage.py`, CLI `scripts/audit_leakage.py`, tests `tests/test_leakage_audit.py`. CI run [46059472979](https://github.com/gul952/datamining/actions/runs/46059472979) passed compileall, **45 tests**, and the synthetic acquisition smoke test.
-- Current checkpoint: **2F — audit report and notebook integration**. The consolidated report is `docs/02_dataset_audit.md`, the notebook is `notebooks/02_dataset_audit.ipynb`, and notebook/report validation is in `tests/test_audit_notebook.py`. CI verification pending; do not begin 3A before 2F is green.
+- Completed checkpoint: **2F — audit report and notebook integration**. The consolidated report is `docs/02_dataset_audit.md`, the notebook is `notebooks/02_dataset_audit.ipynb`, and notebook/report validation plus synthetic integration is in `tests/test_audit_notebook.py`. CI run [46060272485](https://github.com/gul952/datamining/actions/runs/46060272485) passed compilation, **48 tests**, notebook integration and synthetic acquisition smoke test.
+- Next checkpoint: **3A — text-cleaning contract and unit tests**. Do not start until the user's next prompt.
 - Real CrisisMMD acquisition is not yet verified; synthetic tests do not represent dataset results. The 2D audit is implemented but its real-data counts remain pending Colab.
 
 ## How to run (existing baseline smoke tests)
