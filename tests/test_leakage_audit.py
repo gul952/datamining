@@ -4,7 +4,7 @@ from pathlib import Path
 from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from crisismmd.data import EXPECTED_LABEL_NAMES
-from crisismmd.leakage import normalise_text, run_leakage_audit
+from crisismmd.leakage import _phash_cross_split_pairs, normalise_text, run_leakage_audit
 
 def write(path, cols, rows):
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -25,6 +25,7 @@ def fixture(tmp):
       pair("b","tweet-2","test","flood rescue now","test/b.png"),
       pair("c","tweet-3","dev","مرحبا بالعالم"),
       pair("d","tweet-1","train","Completely different short"),
+      pair("e","tweet-5","dev","  Flood rescue now  "),
     ]
     write(p/"master_pairs.csv",tuple(rows[0]),rows)
     hc=[label("humanitarian","a",0,"train"),label("humanitarian","b",1,"test"),
@@ -42,10 +43,12 @@ def test_detects_id_text_image_split_and_cross_task_overlap(tmp_path):
     kinds={x["issue_type"] for x in read(out/"leakage_issues.csv")}
     assert "repeated_tweet_id" in kinds
     assert "split_leakage" in kinds
+    assert "normalised_text_duplicate" in kinds
+    assert "possible_non_english_text" in kinds
     assert "perceptual_image_split_leakage" in kinds
     assert "retweet_marker" in kinds and "very_short_text" in kinds
     assert s["cross_task_pair_overlap_count"]==2
-    assert s["rows_filtered"]==0 and s["master_pair_rows_audited"]==4
+    assert s["rows_filtered"]==0 and s["master_pair_rows_audited"]==5
     assert len(read(out/"duplicate_entities.csv")) >= 4
     assert json.loads((out/"leakage_audit.json").read_text())["rows_filtered"]==0
 
@@ -84,3 +87,10 @@ def test_cli_and_overwrite_guard(tmp_path):
     try: run_leakage_audit(p,im,out)
     except FileExistsError: pass
     else: assert False,"overwrite guard did not fire"
+
+
+def test_perceptual_hash_finds_near_match_at_threshold():
+    records=[{"image_phash":"0000000000000000","source_split":"train"},
+             {"image_phash":"000000000000000f","source_split":"test"}]
+    found=_phash_cross_split_pairs(records,4)
+    assert len(found)==1 and found[0][2]==4
