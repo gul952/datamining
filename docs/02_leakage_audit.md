@@ -20,7 +20,7 @@ Outputs are written to `results/leakage_audit/` (refuses overwrite unless `--ove
 - Image MD5 identifies byte-identical files. Perceptual hashes use Pillow + ImageHash pHash; cross-split candidates at Hamming distance `<= 4` are reported (configurable from 0 to 4). Candidate blocking is guaranteed complete within that bound. Candidates require visual review; near-hash matches are not proof of identical content.
 - Repeated tweet IDs, normalised text and exact-image groups are marked as split leakage when their members cross official train/dev/test splits. Official splits are never changed.
 - Shared `pair_key` membership across humanitarian/informative label tables is expected and counted; task labels are different targets and are not compared as if their class spaces were interchangeable.
-- Duplicate task rows, conflicting labels, invalid class index/name mappings, and label/master split mismatches are flagged.
+- Duplicate task rows, conflicting labels, invalid class index/name mappings, orphan label keys absent from the master table, and label/master split mismatches are flagged.
 - Retweet markers, very short text (default fewer than 3 normalised words), and possible non-English text are informational flags. The language heuristic is non-ASCII alphabetic share >20%; it is not language identification.
 - No source row is deleted, deduplicated or rewritten. A future dedup-sensitivity evaluation is a separate analysis; this checkpoint only reports candidates.
 
