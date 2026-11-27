@@ -24,7 +24,7 @@ paths:
 
 features:
   text_primary:   {name: all-mpnet-base-v2, hf_id: sentence-transformers/all-mpnet-base-v2, dim: 768, l2_normalise: true}   # D04
-  image_primary:  {name: clip-vit-b32, hf_id: openai/clip-vit-base-patch32, open_clip: ViT-B-32, dim: 512, l2_normalise: true}  # D05
+  image_primary:  {name: clip-vit-b32, hf_id: openai/clip-vit-base-patch32, open_clip: ViT-B-32-quickgelu, pretrained: openai, dim: 512, l2_normalise: true}  # D05
   text_ablation:  {name: tfidf, ngram_range: [1, 2], max_features: 20000, fit_on: train}            # D06
   image_ablation: {name: resnet50-imagenet, dim: 2048}                                              # D06
   max_npy_mb: 90                                                                                    # D12
