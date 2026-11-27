@@ -2,7 +2,7 @@
 
 > **Read this whole file first.** It is written so a fresh Claude session can continue Person 1's work with no other context. Check `PROGRESS.md` for the current state, then continue from the first chunk that is not marked DONE.
 
-Last updated: 2026-11-28 · Status: **Chunks 0 and 1, checkpoints 2A–2F, 3A–3C, 4A–4F, 5A–5C and 6A–6B implemented and CI-validated. Real Colab runs for 4E/4F remain pending.** Check `PROGRESS.md` for the verified current state.
+Last updated: 2026-11-28 · Status: **Chunks 0 and 1, checkpoints 2A–2F, 3A–3C, 4A–4F, 5A–5C and 6A–6C implemented and CI-validated. Real Colab runs for 4E/4F remain pending.** Check `PROGRESS.md` for the verified current state.
 
 ---
 
@@ -231,9 +231,7 @@ tests/
 
 - **6A — Shared experiment and split contract** [Medium-High] — **DONE**. `src/crisismmd/experiment.py` and `scripts/build_experiment_contract.py` fix the official class order, train-only balanced weights, official split exclusivity, feature-index-authoritative row alignment, seeds, scaling policy and model/probability names. D32 chooses no extra scaling by default, with optional train-fitted StandardScaler(with_mean=False). Tests: `tests/test_experiment_contract.py`. CI run [46069367480](https://github.com/gul952/datamining/actions/runs/46069367480) at `3081af0e15464806f846ebad93aa1fbe320e095c` passed compileall, **262 tests**, and synthetic acquisition smoke test.
 - **6B — Logistic Regression baseline** [High] — **DONE**. `src/crisismmd/models.py` and `scripts/run_logistic_regression.py` implement dense/sparse Logistic Regression; C is selected on dev macro-F1 from train-fit candidates, with deterministic tie-break; the final estimator is refitted on train+dev using train-only weights, and test labels are not passed to the trainer (D33). Model and metadata persistence are covered in `tests/test_logistic_regression.py`. CI run [46069807377](https://github.com/gul952/datamining/actions/runs/46069807377) at `dac38d1126ddf8b3086b379ca6e9b8f6532af9ad` passed compileall, **268 tests**, and synthetic acquisition smoke test.
-- **6C — MLP baseline** [High]
-  - Implement one-hidden-layer MLP with weighted loss, fixed seeds 42–46, early stopping on dev, and logged hyperparameters/timing.
-  - Acceptance: tests verify reproducible seed handling, early-stopping boundary, and output class order.
+- **6C — MLP baseline** [High] — **DONE**. `src/crisismmd/models.py` implements a one-hidden-layer sklearn MLPClassifier using class-weighted `partial_fit` epochs, dev macro-F1 early stopping, a hidden-width/learning-rate grid selected by mean dev macro-F1 across seeds 42–46, and final seed-specific train+dev refits. CLI: `scripts/run_mlp.py`; tests: `tests/test_mlp.py`. D34 records the sklearn limitation that dropout is not implemented/applied. CI run [46070691227](https://github.com/gul952/datamining/actions/runs/46070691227) at `8d65076b0be3018390d507b9e16fad4c53db2a68` passed compileall, **276 tests**, and synthetic acquisition smoke test.
 - **6D — Out-of-fold probabilities and model artefacts** [High]
   - Implement 5-fold train OOF probabilities without leaking each fold's held-out labels into its fit; save train OOF/dev/test probabilities and class metadata.
   - Acceptance: every probability matrix aligns to the expected IDs, rows sum to one within tolerance, and folds are disjoint.
