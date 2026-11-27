@@ -19,8 +19,8 @@ Work proceeds through successive checkpoints during an active user-authorized co
 | Images | 4B — CLIP image extractor | High | DONE (2026-11-28; CI run 46062878754, 174 tests) |
 | Images | 4C — ResNet-50 ablation extractor | Medium-High | DONE (2026-11-28; CI run 46063192900, 198 tests) |
 | Storage | 4D — manifests, checkpoints, persistence | High | DONE (2026-11-28; CI run 46063748572, 221 tests) |
-| Colab | 4E — download and audit notebook stages | High | NOT STARTED |
-| Colab | 4F — extraction, validation, push notebook stages | High | NOT STARTED |
+| Colab | 4E — download and audit notebook stages | High | DONE (notebook and 228-test CI gate; real Colab run pending) |
+| Colab | 4F — extraction, validation, push notebook stages | High | DONE (notebook and 228-test CI gate; real Colab run/push pending) |
 | Validation | 5A — structural and alignment checks | Medium-High | NOT STARTED |
 | Validation | 5B — numerical/representation diagnostics | High | NOT STARTED |
 | Validation | 5C — validation report and evidence | Medium | NOT STARTED |
@@ -50,7 +50,7 @@ Work proceeds through successive checkpoints during an active user-authorized co
 - Revised detailed workflow: `HANDOFF_PLAN.md`, section 8.
 - Instructor approval: **user confirmed obtained on 2026-11-27**; approval is no longer a blocker.
 - Repository access: connected GitHub App has push permission (verified 2026-11-27).
-- **Next checkpoint:** `4E — Colab download and audit notebook stages` on `phase1/person1-work`; continue automatically within the active work session after each checkpoint passes its gates.
+- **Next checkpoint:** `5A — structural and pair-alignment validation` on `phase1/person1-work`; continue automatically within the active work session after each checkpoint passes its gates.
 - 2A completed: official schema and split metadata documented in `docs/02_data_contract.md`; implementation gaps recorded; class-label metadata verification decision D25 logged.
 - 2C completed: `build_master_tables` and `make_pair_key` in `src/crisismmd/data.py`; `scripts/build_master_table.py`; outputs are one `master_pairs.csv`, independent humanitarian/informative label tables, and a SHA-256/count manifest. D27 locks exact-duplicate handling and hard-fail conflict rules. CI run `46057236586` passed compile, **34 tests**, and synthetic acquisition smoke test.
 - 2F completed: consolidated report `docs/02_dataset_audit.md`, integrated notebook `notebooks/02_dataset_audit.ipynb`, and `tests/test_audit_notebook.py`. The notebook runs 2D and 2E against the prebuilt 2C tables, checks acquisition provenance conservatively, displays summary/class/event/alignment/issue tables without raw tweet text, and retains all rows. GitHub Actions run [46060272485](https://github.com/gul952/datamining/actions/runs/46060272485) passed compilation, **48 tests**, the synthetic notebook integration test and synthetic acquisition smoke test. Real CrisisMMD findings remain pending.
@@ -73,3 +73,7 @@ Work proceeds through successive checkpoints during an active user-authorized co
 - Real class counts and all final real-data metrics remain pending until the Colab real-data workflow has been executed.
 - Sandbox limitation recorded in D22: no GPU and no access to `huggingface.co`; use synthetic data for code-path tests and clearly label them. Do not present synthetic test output as dataset findings.
 - Never mark any real-data-dependent checkpoint DONE before the Colab outputs have been generated and verified.
+
+
+- 4E completed (notebook implementation/static gate): `notebooks/04_colab_download_audit.ipynb` downloads both approved task configs across all three official splits in Colab, builds 2C tables, runs the 2D/2E audits, and records provenance. Reruns verify annotation JSONL SHA-256/size, master source/output hashes, and audit input/output hashes before reuse. Acquisition manifests now include `annotation_file_name`, `annotation_sha256`, and `annotation_size_bytes`. `tests/test_colab_notebooks.py` compiles every cell and checks the real-data/no-secret/no-raw-text gates; `tests/test_data.py` verifies annotation hashes. CI run [46065077188](https://github.com/gul952/datamining/actions/runs/46065077188) passed compileall and **228 tests**. **Real Colab download and audit remain pending.**
+- 4F completed (notebook implementation/static gate): `notebooks/04_colab_feature_extraction.ipynb` extracts train-only TF-IDF, MPNet, CLIP and ResNet for train/dev/test, persists outputs/checkpoints in Drive, checks exact `pair_key` alignment and numeric/size constraints, runs up to 200-pair CPU timing, and optionally pushes only `features/` using a Colab Secret. Raw data, images, model weights and tokens are never staged. CI run [46064745567](https://github.com/gul952/datamining/actions/runs/46064745567) passed **228 tests** including notebook compile and static secret/staging checks. **Real model inference and optional push remain pending Colab.** See `docs/04_colab_run_guide.md`.
