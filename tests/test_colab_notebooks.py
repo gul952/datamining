@@ -49,6 +49,9 @@ def test_download_audit_notebook_has_real_data_gates_and_never_uses_synthetic_mo
     assert 'assert leakage_audit["rows_filtered"] == 0' in source
     assert "write_synthetic_annotations" not in source
     assert "max_rows_per_split=None" in source
+    assert "annotation_sha256" in source
+    assert "annotation_file_name" in source
+    assert "annotation_files_match_hashes" in source
 
 
 def test_download_audit_notebook_does_not_embed_or_print_secrets_or_tweet_text():
@@ -117,6 +120,7 @@ def test_download_notebook_imports_json_before_rerun_cache_checks():
     code_cells = [cell.source for cell in notebook.cells if cell.cell_type == "code"]
     setup_source = code_cells[0]
     assert "import json" in setup_source
+    assert "def file_sha256(path):" in setup_source
     assert "download_manifest_path" in "\n".join(code_cells)
     assert "cached_master" in "\n".join(code_cells)
     assert "audit_outputs_match" in "\n".join(code_cells)
