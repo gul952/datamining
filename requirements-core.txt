@@ -1,0 +1,15 @@
+# Core requirements: enough to run audit (on annotation files), validation, baselines, evaluation and tests
+# in the Claude sandbox (1 CPU, ~3 GB RAM, no GPU, no huggingface.co). Install: pip install -r requirements-core.txt
+numpy
+pandas
+scipy
+scikit-learn>=1.7   # MLPClassifier.fit(sample_weight=...) needed for class-weighted MLP (D07, D21)
+pyyaml
+tqdm
+matplotlib
+seaborn
+pillow
+imagehash
+emoji
+pytest
+nbformat

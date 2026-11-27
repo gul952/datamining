@@ -1,4 +1,5 @@
-# Phase 1 requirements (CrisisMMD multimodal classification). Install: pip install -r requirements.txt
+# Full Phase 1 requirements (used by the Colab notebook). Install: pip install -r requirements.txt
+# For the sandbox / baselines only, use requirements-core.txt (no torch / transformers / datasets).
 # Core data / ML
 numpy
 pandas
