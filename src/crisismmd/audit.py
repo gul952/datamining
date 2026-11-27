@@ -497,6 +497,10 @@ def run_core_audit(
         "dataset_id": "QCRI/CrisisMMD",
         "input_master_pairs": str(master_path),
         "input_master_pairs_sha256": _sha256(master_path),
+        "input_label_files": {
+            task: {"path": str(path), "sha256": _sha256(path), "rows": len(tasks[task])}
+            for task, path in sorted(task_paths.items())
+        },
         "pair_population_denominator": pair_denominator,
         "pair_quality_rows_written": len(quality_rows),
         "null_or_empty_text_field_pairs": null_text_count,
