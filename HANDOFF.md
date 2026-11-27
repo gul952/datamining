@@ -22,6 +22,7 @@ The final feature and label contract is in `HANDOFF_PLAN.md` section 6. Do not a
 - Completed checkpoint: **2B — robust dataset acquisition**. See `docs/02_data_acquisition.md`. Its CI workflow passed 20 tests.
 - Completed checkpoint: **2C — pair keys, master table and task-label tables**. See `docs/02_pair_tables.md`. CI run [46057236586](https://github.com/gul952/datamining/actions/runs/46057236586) passed compilation, 34 tests, and the synthetic downloader smoke test.
 - Completed checkpoint: **2D — core data-quality audit**. See `docs/02_core_dataset_audit.md`; implementation is in `src/crisismmd/audit.py` and `scripts/audit_dataset.py`, with synthetic tests in `tests/test_dataset_audit.py`.
+  - CI run [46058481506](https://github.com/gul952/datamining/actions/runs/46058481506) passed compileall, **39 tests**, and the synthetic acquisition smoke test. The audit is code-verified on fixtures only; real CrisisMMD counts still require Colab.
 - Next checkpoint: **2E — duplicate, leakage, and label-consistency audit**. Do not start it until the user's next prompt.
 - Real CrisisMMD acquisition is not yet verified; synthetic tests do not represent dataset results. The 2D audit is implemented but its real-data counts remain pending Colab.
 
