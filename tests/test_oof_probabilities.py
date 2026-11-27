@@ -104,7 +104,7 @@ def test_oof_rejects_insufficient_class_support_bad_probabilities_and_split_over
             _probabilities(len(dev[1])),_probabilities(len(test[1])),
             {"train":ids["train"][:15],"dev":ids["dev"],"test":ids["test"]},
             {"train":rows["train"][:15],"dev":rows["dev"],"test":rows["test"]},
-            ("a","b","c"),n_splits=5,output_dir=tmp_path,
+            ("a","b","c"),n_splits=6,output_dir=tmp_path,
         )
     bad=_probabilities(len(dev[1])); bad[0]=[.4,.4,.4]
     with pytest.raises(ProbabilityArtifactError,match="sum to one"):
