@@ -10,7 +10,7 @@ Work is intentionally performed **one lettered checkpoint per user prompt**. Aft
 | Data audit | 2B — robust dataset acquisition | Medium-High | DONE (2026-11-28; CI green, 20 tests passed) |
 | Data audit | 2C — pair keys, master table, label tables | High | DONE (2026-11-28; CI green, 34 tests passed) |
 | Data audit | 2D — core data-quality audit | Medium-High | DONE (2026-11-28; CI green, 39 tests passed) |
-| Data audit | 2E — duplicates, leakage, label consistency | High | NEXT |
+| Data audit | 2E — duplicates, leakage, label consistency | High | DONE (2026-11-28; CI verification pending) |
 | Data audit | 2F — report and notebook integration | Medium-High | NOT STARTED |
 | Text | 3A — cleaning contract and tests | Medium | NOT STARTED |
 | Text | 3B — MPNet embedding extractor | High | NOT STARTED |
@@ -50,9 +50,10 @@ Work is intentionally performed **one lettered checkpoint per user prompt**. Aft
 - Revised detailed workflow: `HANDOFF_PLAN.md`, section 8.
 - Instructor approval: **user confirmed obtained on 2026-11-27**; approval is no longer a blocker.
 - Repository access: connected GitHub App has push permission (verified 2026-11-27).
-- **Next checkpoint:** `2E — duplicate, leakage, and label-consistency audit` on `phase1/person1-work`.
+- **Next checkpoint:** `2F — audit report and notebook integration` on `phase1/person1-work` (do not start until prompted).
 - 2A completed: official schema and split metadata documented in `docs/02_data_contract.md`; implementation gaps recorded; class-label metadata verification decision D25 logged.
 - 2C completed: `build_master_tables` and `make_pair_key` in `src/crisismmd/data.py`; `scripts/build_master_table.py`; outputs are one `master_pairs.csv`, independent humanitarian/informative label tables, and a SHA-256/count manifest. D27 locks exact-duplicate handling and hard-fail conflict rules. CI run `46057236586` passed compile, **34 tests**, and synthetic acquisition smoke test.
+- 2E implemented: `src/crisismmd/leakage.py`, `scripts/audit_leakage.py`, `tests/test_leakage_audit.py`, and `docs/02_leakage_audit.md`. Detects repeated tweet IDs, normalised-text groups, exact-image MD5 duplicates, cross-split pHash candidates (Hamming threshold 4), retweet markers, very short text, heuristic possible non-English text, cross-task pair overlap, duplicate/conflicting task labels, invalid index/name mapping, and label/master split mismatch. No rows are filtered; output includes issue severity and handling suggestions. Synthetic CI verification pending.
 - 2D completed: `src/crisismmd/audit.py`, `scripts/audit_dataset.py`, `tests/test_dataset_audit.py`, and `docs/02_core_dataset_audit.md`. The non-destructive audit covers text missingness/lengths, image availability/decode/dimensions/tiny images, event and class counts by split/event, and master/task alignment. Explicit denominators and zero-count classes are included; 32 px default tiny threshold is configurable (D28). CI run [46058481506](https://github.com/gul952/datamining/actions/runs/46058481506) passed compileall, **39 tests**, and synthetic acquisition smoke test. No real CrisisMMD findings are claimed; timestamp distribution is unavailable from the 2C schema.
 - 2B completed: robust loader, CLI, image materialiser, retry/snapshot fallback, JSONL export and manifest are committed. CI run `46055341295` succeeded: `compileall` passed, **20 tests passed**, and synthetic CLI smoke test passed. Real Hub download remains unverified here; the sandbox cannot access `huggingface.co`.
 
