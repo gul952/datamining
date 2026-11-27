@@ -145,7 +145,7 @@ tests/
 
 ## 7. Git protocol (every checkpoint)
 
-- Work on **`planning/fine-grained-workplan`** for the planning update, then create a dedicated working branch from the latest `main` for implementation (suggested: `phase1/person1-work`). Do not push experimental work directly to `main`.
+- The planning-only branch is `planning/fine-grained-workplan`. The active implementation branch is **`phase1/person1-work`**, created from the updated planning branch so it contains the complete checkpoint plan. Push all implementation checkpoints to `phase1/person1-work`; do not push project work directly to `main`.
 - Before each checkpoint: fetch/pull the latest branch state, inspect the relevant files, and confirm assumptions against the actual repository. Never blindly overwrite files.
 - Keep each checkpoint focused. Prefer one cohesive commit per checkpoint; if GitHub's file API requires multiple commits, keep them sequential and clearly named. Never update the same path concurrently.
 - After each checkpoint: run the stated tests, inspect changed files/diffs, update `PROGRESS.md`, `DECISIONS.md` (only when a new decision is made), `HANDOFF.md`, and `CHANGELOG.md`; commit and push the completed work to the working branch.
@@ -159,7 +159,7 @@ tests/
 
 ## 8. The work plan, split into small continuation checkpoints
 
-**How to continue:** Each lettered checkpoint below is one focused unit of work. The user can simply prompt: **"Continue with checkpoint 2A only."** Finish that checkpoint, test it, push it, update the tracking files, then stop and report what is ready for the next prompt. Do not silently combine multiple checkpoints to save turns. If a checkpoint proves larger than expected, split it again (for example, 2A.1 / 2A.2) before compromising review or test quality.
+**How to continue:** Use branch `phase1/person1-work`. Each lettered checkpoint below is one focused unit of work. The user can simply prompt: **"Continue with checkpoint 2A only."** Finish that checkpoint, test it, push it, update the tracking files, then stop and report what is ready for the next prompt. Do not silently combine multiple checkpoints to save turns. If a checkpoint proves larger than expected, split it again (for example, 2A.1 / 2A.2) before compromising review or test quality.
 
 **Checkpoint completion gate (applies to every checkpoint):**
 1. Inspect the current repository and relevant existing code before editing.
