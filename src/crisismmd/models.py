@@ -373,6 +373,7 @@ def train_mlp_baseline(
     y_train_dev=np.concatenate((ytr,ydev))
     final_sample_weights=np.asarray([weights_by_index[int(y)] for y in y_train_dev],dtype=np.float64)
     final_epochs_by_seed={fit["seed"]:fit["best_epoch"] for fit in selected_fits}
+    selected_models=[fit["model"] for fit in selected_fits]
     del selected_fits
     final_models=[]
     final_fit_seconds={}
@@ -432,7 +433,7 @@ def train_mlp_baseline(
         temporary.write_text(json.dumps(metadata,indent=2,sort_keys=True,allow_nan=False)+"\n",encoding="utf-8")
         os.replace(temporary,metadata_file)
     return {
-        "models":final_models,"selection_models":[fit["model"] for fit in selected_fits],
+        "models":final_models,"selection_models":selected_models,
         "selected_hidden_units":selected_hidden,"selected_learning_rate":selected_rate,
         "dev_macro_f1_mean":float(best["mean_dev_macro_f1"]),
         "dev_macro_f1_std":float(best["std_dev_macro_f1"]),
