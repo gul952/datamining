@@ -72,3 +72,37 @@ same output; no random state or external resource is used.
 
 The cleaning functions accept scalar values. They are not a language detector,
 translator, URL resolver, HTML parser, or emoji decoder.
+
+## MPNet feature extraction (Checkpoint 3B)
+
+Implementation: `src/crisismmd/text_features.py`, public entry point
+`extract_mpnet_embeddings(texts, ...)`.
+
+- Default encoder: `sentence-transformers/all-mpnet-base-v2`; expected output dimension: 768.
+- Device selection is lazy: explicit `device` wins; otherwise CUDA, then Apple MPS, then CPU is selected. PyTorch and sentence-transformers are imported only when a real model needs to be loaded.
+- Inputs are passed through `clean_text_neural` so the same D16 rule is applied at extraction time.
+- The extractor batches only non-empty rows. Null/blank/clean-to-empty rows receive a 768-dimensional all-zero vector, are not submitted to the encoder, and retain their original row positions. No rows are filtered or reordered.
+- Output is always a two-dimensional float32 NumPy array. L2 normalisation is on by default; zero rows remain zero. Tests can inject a small fake encoder and an explicit `expected_dim`, without downloading a real model.
+- `return_metadata=True` returns a second dictionary with device, model name, row counts, batch size, total elapsed seconds, time per input row, and checkpoint reuse/encode counts.
+
+### Resumable batch checkpoints
+
+Pass `checkpoint_dir` to write one atomically replaced float32 .npy file per completed batch and a `checkpoint_manifest.json`. The manifest records the SHA-256 fingerprint of the cleaned input sequence, extraction settings, each batch's original row indices, shape, dtype and file SHA-256. It does not store raw tweet text. Reusing a directory with changed inputs or settings fails clearly rather than mixing incompatible vectors. A chunk is verified before it is reused.
+
+Example (the model is downloaded only on first real extraction):
+
+```python
+from crisismmd.text_features import extract_mpnet_embeddings
+
+vectors, timing = extract_mpnet_embeddings(
+    cleaned_texts,
+    batch_size=32,
+    checkpoint_dir="features/checkpoints/text_mpnet",
+    return_metadata=True,
+)
+assert vectors.shape == (len(cleaned_texts), 768)
+```
+
+### Verification boundary
+
+CI tests inject a deterministic fake encoder to verify dimensions, float32 dtype, finite values, L2 norms, batching, row alignment, empty-text handling, model errors, checkpoint resume, and SHA-256 tamper detection. They do **not** download MPNet weights or constitute real CrisisMMD inference. Actual model loading, GPU/device behaviour, extraction timing and output validation remain a Colab verification gate.
