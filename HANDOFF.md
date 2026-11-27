@@ -18,9 +18,10 @@ The final feature and label contract is in `HANDOFF_PLAN.md` section 6. Do not a
 - Active implementation branch: `phase1/person1-work` (created from the planning branch); all next checkpoints belong here.
 - Instructor approval for CrisisMMD: **user confirmed obtained on 2026-11-27**.
 - GitHub App connection: repository push permission was verified on 2026-11-27.
-- Completed checkpoint: **2A — repository reconnaissance and data-contract lock**. See `docs/02_data_contract.md`.\n- Current checkpoint: **2B — robust dataset acquisition**. Code, CLI, tests, docs and CI workflow are committed; wait for the GitHub Actions result before marking it DONE or beginning 2C.
-- Current CI run: [Phase 1 lightweight tests](https://github.com/gul952/datamining/actions/runs/46055202393). Real Hub acquisition has not been executed from this sandbox.
-- Do not begin 2B until 2A is complete and pushed.
+- Completed checkpoint: **2A — repository reconnaissance and data-contract lock**. See `docs/02_data_contract.md`.
+- Completed checkpoint: **2B — robust dataset acquisition**. See `docs/02_data_acquisition.md`. The [Phase 1 lightweight tests workflow](https://github.com/gul952/datamining/actions/runs/46055341295) passed: source compilation, 20 unit tests, and the synthetic acquisition smoke test.
+- Next checkpoint: **2C — pair keys, master table, label tables**. Wait for the user's next prompt before starting it.
+- Real CrisisMMD download has not been run from this sandbox; real-data acquisition remains for the Colab workflow.
 
 ## How to run (existing baseline smoke tests)
 
