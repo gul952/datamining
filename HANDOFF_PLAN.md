@@ -8,9 +8,9 @@ Last updated: 2026-11-27 · Status when written: **plan finished, no chunk execu
 
 ## 0. How to use this file (instructions to the next Claude)
 
-1. Read sections 1-4 (context, constraints, standing instructions, decisions).
-2. Open `PROGRESS.md`. Continue at the first chunk not marked DONE (section 8).
-3. Push to GitHub after every substantive file and at the end of every chunk (section 7).
+1. Read sections 1-4 (context, constraints, standing instructions, decisions), then use the lettered checkpoints in section 8 one at a time.
+2. Open `PROGRESS.md`. Continue at the first checkpoint not marked DONE; do exactly one checkpoint per user continuation prompt.
+3. Push and verify after every checkpoint using the branch protocol in section 7.
 4. Update `PROGRESS.md`, `DECISIONS.md`, `HANDOFF.md`, `CHANGELOG.md` at the end of every chunk.
 5. **Do not ask the user project questions.** Make the decision that maximises the rubric, log it in `DECISIONS.md` with the reason, and continue. Only ask the user for things only they can do (section 12).
 6. If a plan assumption turns out false against the real data, adapt, log a new decision `D1x`, and carry on.
@@ -143,85 +143,180 @@ tests/
 
 ---
 
-## 7. Git protocol (every chunk)
+## 7. Git protocol (every checkpoint)
 
-- `cd /home/claude/datamining` (re-clone `https://github.com/gul952/datamining.git` if the sandbox reset; `git pull` first).
-- Commit and push after each substantive file; `git commit -m "chunkN: <what>"`, `git push origin main`; then `git tag chunkN-done` and `git push --tags` when the chunk finishes.
-- After every push, verify with `git log --oneline -3` and `git ls-remote origin`. If a push fails, say so immediately and retry; never claim work is pushed when it is not.
-- End of chunk: update `PROGRESS.md` (status table), `DECISIONS.md` (new decisions), `HANDOFF.md` (what exists, how to run, known issues), `CHANGELOG.md` (one dated entry).
-- No secrets in any commit. Large files over 90 MB are split or excluded (D12).
+- Work on **`planning/fine-grained-workplan`** for the planning update, then create a dedicated working branch from the latest `main` for implementation (suggested: `phase1/person1-work`). Do not push experimental work directly to `main`.
+- Before each checkpoint: fetch/pull the latest branch state, inspect the relevant files, and confirm assumptions against the actual repository. Never blindly overwrite files.
+- Keep each checkpoint focused. Prefer one cohesive commit per checkpoint; if GitHub's file API requires multiple commits, keep them sequential and clearly named. Never update the same path concurrently.
+- After each checkpoint: run the stated tests, inspect changed files/diffs, update `PROGRESS.md`, `DECISIONS.md` (only when a new decision is made), `HANDOFF.md`, and `CHANGELOG.md`; commit and push the completed work to the working branch.
+- Verify the pushed branch head and fetch the changed files again. State the exact branch, commit SHA, tests run, and any tests not run. Never claim a push or test succeeded without verifying it.
+- Do not mark a checkpoint DONE if its acceptance checks fail. Record the failure, fix it within that checkpoint, or split the issue into a new explicitly named checkpoint.
+- A checkpoint tag is optional; preserve existing `chunk0-done` and `chunk1-done` tags. Use the final `phase1-handover` tag only after the final compliance checkpoint passes.
+- No secrets in any commit. The GitHub App connection is used for repository edits from ChatGPT; the Colab notebook may still need a user-provided GitHub token stored only in Colab Secrets for Colab-side pushes.
+- Never commit raw images, pretrained weights, secrets, or generated files that exceed the 90 MB safe file target. Follow D12 for feature storage.
+- Quality rule: synthetic-data success proves code-path behaviour only. It must never be presented as a real-data result. Clearly label pending real-data checks and require the Colab run before claiming real-data completion.
 
----
 
-## 8. The chunks (effort level in brackets is what to report to the user)
+## 8. The work plan, split into small continuation checkpoints
 
-### Chunk 0 — Bootstrap  [effort: Low]
-- Create the layout (section 5), `.gitignore`, `requirements.txt` (pandas, numpy, scikit-learn, scipy, matplotlib, seaborn, pyyaml, pytest, tqdm, imagehash, pillow, datasets, huggingface_hub, sentence-transformers, open_clip_torch or `transformers`, torch, torchvision, emoji, jupyter, nbformat), `configs/config.yaml` (seed, paths, model names, grids), tracking files seeded from this plan, `LICENSE_NOTE.md` (CC BY-NC-SA 4.0 attribution and citation: Alam, Ofli, Imran, "CrisisMMD: Multimodal Twitter Datasets from Natural Disasters", ICWSM 2018).
-- Install what is installable in the sandbox; note what is Colab-only.
-- Done when: pushed, `PROGRESS.md` shows Chunk 0 DONE.
+**How to continue:** Each lettered checkpoint below is one focused unit of work. The user can simply prompt: **"Continue with checkpoint 2A only."** Finish that checkpoint, test it, push it, update the tracking files, then stop and report what is ready for the next prompt. Do not silently combine multiple checkpoints to save turns. If a checkpoint proves larger than expected, split it again (for example, 2A.1 / 2A.2) before compromising review or test quality.
 
-### Chunk 1 — Problem formulation (Task 1)  [effort: High]
-- `docs/01_problem_formulation.md` covering: mining objective; why humanitarian classification; secondary objective; modalities and what each carries; target variable and the 8 classes with definitions; intended outcome (**disaster-response triage**: route tweets to the right responders, image may be costly or unavailable); success criteria (macro-F1 because of imbalance); evaluation design and why the same objective is kept across all configurations; scope (`damage` config excluded and why); assumptions and risks; ethical and licensing notes (non-commercial, sensitive content, anonymity, CC BY-NC-SA).
-- Include a one-page "problem card" the user can read aloud in the demo.
-- Done when: doc pushed and it explicitly answers each of: objective, modalities, target, outcome.
+**Checkpoint completion gate (applies to every checkpoint):**
+1. Inspect the current repository and relevant existing code before editing.
+2. Implement only the checkpoint's stated scope; keep interfaces compatible with the feature/handover contract in section 6.
+3. Add or update focused tests, fixtures, or validation examples for the changed behaviour.
+4. Run the relevant tests and report the exact command and outcome. Do not claim unrun tests passed.
+5. Review the diff for accidental changes, leakage, secret exposure, label/split alignment, and reproducibility concerns relevant to the checkpoint.
+6. Update progress and handoff notes, push the branch, verify the pushed commit, and report branch + commit SHA.
+7. Stop. Do not move to the next checkpoint until the user prompts to continue.
 
-### Chunk 2 — Acquisition and dataset audit (Task 2)  [effort: High]
-- `scripts/download_data.py`: pulls the three configs via `datasets.load_dataset`, handles decoded images or path strings, falls back to `snapshot_download`; writes annotation files into `data/annotations/`; prints column names; works with `--synthetic` for the sandbox.
-- `scripts/build_master_table.py`: union of pairs across configs, `pair_key`, event, splits per task, image path, image-readable flag; writes `data/processed/*`.
-- Audit notebook + `docs/02_dataset_audit.md` with tables and plots for **all** of: modality alignment (every tweet has image, every image maps to a tweet, one tweet with several images); missing values (empty text, null label, missing/corrupt/tiny images); class imbalance per split and per event with imbalance ratio; dimensionality (token length distribution, image width/height/aspect distribution, channels, raw dims vs feature dims); duplicates (exact text, normalised text after stripping RT/URLs/mentions, image MD5 and perceptual hash); **leakage** across splits (tweet id, normalised text, image hash) and across tasks; label consistency (same image or tweet with conflicting labels); label overlap between `humanitarian` and `informative`; retweet share; non-English or very short text; event/time distribution.
-- For each issue found record: issue, count, severity, handling decision (log in `DECISIONS.md`).
-- Run on synthetic data to test the code; run on real annotation files if available; **final real numbers come from the Colab run** (Colab runs this audit too and pushes the output tables).
-- Done when: code tested, `docs/02_dataset_audit.md` has a complete template with the issues-and-handling table, real numbers filled in once available.
+### Already completed
 
-### Chunk 3 — Text preprocessing and features (Task 3)  [effort: High]
-- `text_clean.py`: two documented pipelines (light for neural, stronger for TF-IDF; D16) with unit tests (URL, mention, RT, hashtag, emoji, empty-after-clean fallback to original text).
-- `text_features.py`: mpnet embedding (batching, normalisation, device auto-detect, timing) and TF-IDF (fit on train only).
-- Build TF-IDF features here if real annotation files are available (no internet to HF needed).
-- `docs/03_text_preprocessing.md`: every step, parameter, and why; before/after examples.
-- Done when: tests pass, features code tested on synthetic text, doc pushed.
+- **0 — Bootstrap** [effort: Low] — DONE. Existing project skeleton and tracking files. Preserve and inspect; do not redo without evidence.
+- **1 — Problem formulation** [effort: High] — DONE. Existing problem formulation document. Real class counts remain pending the real-data audit.
 
-### Chunk 4 — Image preprocessing, features and the Colab notebook (Task 4)  [effort: High]
-- `image_features.py`: open, convert RGB, handle corrupt/missing files, CLIP preprocessing (resize/centre-crop/normalise as the model expects), ResNet-50 (ImageNet transforms), L2-normalisation, batch extraction, timing; GPU and CPU.
-- `docs/04_image_preprocessing.md`.
-- `notebooks/colab_run_all.ipynb` (**the single notebook the user runs**): installs requirements; clones the repo using a token from Colab Secrets (`userdata.get('GITHUB_TOKEN')`, never printed); downloads data; builds master table; runs the audit; extracts text and image features; times 200-sample CPU runs; runs feature validation; runs the baselines if time allows; writes manifests; commits and pushes features and results in parts under 90 MB; prints a clear summary and stops with a readable message on failure. Make cells idempotent so a rerun resumes.
-- Done when: notebook is syntactically valid (`nbformat.validate`), every cell's code was unit-tested on synthetic data where possible, and the user instructions at the top say exactly: set Colab Secret `GITHUB_TOKEN`, select GPU runtime, Runtime → Run all.
+### Chunk 2 — Acquisition and dataset audit (Task 2) [overall effort: High]
 
-### Chunk 5 — Feature validation (Task 5)  [effort: High]
-- `validate.py` + `scripts/validate_features.py` assertions: matching row counts and IDs across modalities; same row order as `index.csv`; no NaN or inf; no all-zero rows; L2 norms ≈ 1 for normalised features; dims 768 / 512 / 2048; per-dimension variance summary; label coverage per split; no `pair_key` in more than one split within a task; duplicate-embedding check.
-- Sanity visualisations: PCA 2-D and t-SNE (subsample) coloured by class for each modality; nearest-neighbour class purity; class-centroid separability; cross-modal agreement check.
-- `docs/05_feature_validation.md`, plus a pass/fail table written to `results/tables/feature_validation.csv`.
-- Done when: suite passes on synthetic data, and on real features once available.
+- **2A — Repository reconnaissance and data-contract lock** [Low]
+  - Inspect the existing source skeleton, tests, configuration, notebooks, and docs; identify placeholders versus implemented code.
+  - Verify the CrisisMMD v2.0 loader fields and image representation from the dataset's official metadata/documentation where reachable. Design a small explicit annotation schema and document unresolved format assumptions.
+  - Acceptance: a concise data contract and repo gap list are documented; no existing working files are overwritten; tests for any schema helpers pass.
+- **2B — Robust dataset acquisition** [Medium-High]
+  - Implement the loader for the `humanitarian` and `informative` configs; handle decoded images and path-only records; use bounded retries, clear errors, and deterministic output.
+  - Keep downloads out of Git; support a synthetic mode for local smoke tests and a real-data mode for Colab.
+  - Acceptance: synthetic download path passes tests; loader validates required columns and emits an actionable message when network/data access fails.
+- **2C — Pair key, master table, and label tables** [High]
+  - Implement stable pair identity; union pairs across tasks; keep split membership and task labels separate; detect conflicting split membership rather than silently choosing one.
+  - Acceptance: tests cover repeated tweet IDs with multiple images, overlap across tasks, absent task labels, duplicate rows, and split conflicts; output row order is deterministic.
+- **2D — Core dataset audit** [Medium-High]
+  - Audit modality alignment, missing/empty values, corrupt or unreadable images, tiny images, class counts and imbalance by split/event, event/time distribution, text lengths, and image dimensions.
+  - Acceptance: tables are produced from synthetic fixtures; denominators are explicit; missingness is not hidden by filtering.
+- **2E — Duplicate, leakage, and label-consistency audit** [High]
+  - Check tweet IDs, exact/normalised text, image MD5 and perceptual hashes, split leakage, cross-task overlap, duplicate/conflicting labels, retweets, very short/non-English text where feasible.
+  - Acceptance: fixtures deliberately containing each issue trigger the expected audit finding; no row is silently removed by the audit.
+- **2F — Audit report and notebook integration** [Medium-High]
+  - Complete `docs/02_dataset_audit.md`, an audit notebook, machine-readable audit outputs, and an issue/severity/handling table. Clearly distinguish synthetic results from real counts.
+  - Acceptance: notebook validates, report covers every item in Chunk 2, and real-data fields remain explicitly pending until the real dataset is run.
 
-### Chunk 6 — Unimodal baselines (Task 6)  [effort: Max]
-- `models.py`: LR and MLP wrappers with identical interfaces; dev-grid for C and for MLP width/dropout/learning rate; class weights; seeds; 5-fold out-of-fold train probabilities; save fitted models.
-- `scripts/run_baselines.py`: for each task (humanitarian, informative), modality (text, image), extractor (primary and ablation), classifier — same splits, same preprocessing rules, same seeds. Never touch test during tuning (D09).
-- Done when: runs end-to-end on synthetic and on any real features available; outputs match the contract in section 6.
+### Chunk 3 — Text preprocessing and features (Task 3) [overall effort: High]
 
-### Chunk 7 — Baseline evaluation (Task 7)  [effort: High]
-- `evaluate.py`: all D08 metrics, bootstrap CIs, per-class report, confusion matrices (counts and normalised), per-event macro-F1, top-confusion error analysis with saved example rows, learning-curve style plot (train size vs dev macro-F1) as an extra.
-- `timing.py` + results: extraction, fit, predict, CPU-per-sample timings, feature dimensions, hyperparameters.
-- `results/tables/baseline_table.csv` and `docs/07_baseline_evaluation.md` with the **"Modality 1 only"** and **"Modality 2 only"** rows ready for the handout's final comparison table; accuracy-versus-dimension and accuracy-versus-time plots.
-- Done when: table complete with real numbers (after the Colab run) and every column populated.
+- **3A — Text-cleaning contract and unit tests** [Medium]
+  - Implement light neural-text cleaning and stronger TF-IDF normalisation from D16; cover URLs, mentions, RT marker, hashtags, emoji, whitespace, null/empty text, and clean-to-empty fallback.
+  - Acceptance: deterministic unit tests cover normal and edge cases; examples are documented.
+- **3B — MPNet embedding extractor** [High]
+  - Implement batched `all-mpnet-base-v2` extraction, device detection, float dtype, L2 normalisation, safe handling of empty text, checkpointing, and timing.
+  - Acceptance: mocked/small synthetic tests verify output shape, finite values, norms, batching, and failure messages. Real model download/inference is a separate Colab gate.
+- **3C — Train-only TF-IDF extractor and text documentation** [Medium-High]
+  - Fit word 1–2 gram TF-IDF on train only, persist vocabulary/vectoriser metadata, transform dev/test without refitting, and document the leakage-safe fit boundary.
+  - Acceptance: tests prove dev/test vocabulary cannot alter the fitted vocabulary; sparse outputs and row ordering match the contract.
 
-### Chunk 8 — Secondary objective and extras  [effort: Medium-High]
-- Informative vs not informative, same pipeline; ablation extractors; dedup-sensitivity evaluation; optional merged-class view; calibration (ECE) if cheap.
-- Done when: extra tables pushed with a short comparison paragraph.
+### Chunk 4 — Image preprocessing, features, and Colab workflow (Task 4) [overall effort: High]
 
-### Chunk 9 — Reproducibility pass  [effort: Medium]
-- `README.md` Phase 1 section: data source link and how to obtain it, environment setup, run order (1 download → 2 master table → 3 audit → 4 text features → 5 image features → 6 validation → 7 baselines → 8 tables), expected outputs and runtimes, seed policy, licence note, citation. `Makefile` targets. `scripts/smoke_test.py` runs everything on synthetic data in under a few minutes. Test in a fresh clone.
-- Done when: fresh clone + smoke test passes.
+- **4A — Image path resolution and image-quality handling** [Medium]
+  - Implement path resolution for dataset paths and decoded image objects; convert to RGB; handle missing, corrupt, tiny, and unusual images with structured status records.
+  - Acceptance: fixtures cover valid, missing, corrupt, grayscale, and RGBA images; failures are recorded consistently.
+- **4B — CLIP image feature extractor** [High]
+  - Implement CLIP ViT-B/32 preprocessing and batched feature extraction with device handling, L2 normalisation, deterministic row order, and timing.
+  - Acceptance: mocked tests validate tensor/image preprocessing interfaces, output dimension contract, finite values and norms; real inference is verified in Colab.
+- **4C — ResNet-50 ablation extractor** [Medium-High]
+  - Implement the ImageNet preprocessing and 2048-d pooled representation for the ablation, sharing the same image validity decisions as CLIP.
+  - Acceptance: tests establish consistent kept/dropped pair identities across image extractors and verify output shape/normalisation.
+- **4D — Extraction manifests, checkpoints, and file-size-safe persistence** [High]
+  - Implement `.npy`/sparse storage, row index, manifest hashes, shapes, dtypes, extractor metadata, part splitting, and resumable per-split checkpoints.
+  - Acceptance: round-trip tests verify hashes and reconstructed row order; simulated large arrays split below the repository file-size target.
+- **4E — Colab notebook: download and audit stages** [High]
+  - Build the first idempotent notebook segment to install dependencies, read Colab Secrets without printing tokens, download data, build tables, and run the audit.
+  - Acceptance: notebook schema validates; cells can be rerun safely; failure messages point to the exact corrective action.
+- **4F — Colab notebook: feature extraction, validation, and push stages** [High]
+  - Add MPNet, TF-IDF, CLIP and ResNet extraction; CPU timing sample; feature validation; staged GitHub push and clear completion summary.
+  - Acceptance: notebook validates; synthetic/mock test coverage is documented; a user-facing run guide states GPU runtime, Secret setup, and Runtime → Run all. Do not claim end-to-end real-data success until the user runs it.
 
-### Chunk 10 — Handover package  [effort: High]
-- `HANDOFF.md` final, `PERSON2_START_HERE.md` (a paste-ready prompt for Person 2's Claude: repo URL, what exists, feature contract, decisions, what Person 2 must do, what not to redo, known issues), `handoff_manifest.json` (file list, hashes, shapes), `DEFENSE_QA.md` (30+ likely questions with answers: why these encoders, why macro-F1, why official splits, leakage, imbalance handling, timing method, why CPU timing, what could be wrong, how fusion will compare, etc.).
-- Done when: everything in the Task Distribution handover list is checked off in `HANDOFF.md`.
+### Chunk 5 — Feature validation (Task 5) [overall effort: High]
 
-### Chunk 11 — Final compliance audit  [effort: Max]
-- `COMPLIANCE_CHECK.md`: row by row against the compliance chart (section 9); evidence path for each; mark any gap and fix it. Re-run the smoke test and validation. Tag `phase1-handover`.
-- Done when: every row is satisfied or has an explicit documented exception.
+- **5A — Structural and alignment validation** [Medium-High]
+  - Validate row counts, pair IDs, row order, task/split label coverage, feature dimensions, finite values, non-zero rows, and split exclusivity.
+  - Acceptance: positive and deliberately corrupted fixtures produce expected pass/fail outcomes.
+- **5B — Numerical and representation diagnostics** [High]
+  - Validate L2 norms, per-dimension variance, duplicate embeddings, nearest-neighbour class purity, centroid separation, PCA/t-SNE (bounded subsamples), and cross-modal agreement where labels align.
+  - Acceptance: diagnostics run on controlled synthetic matrices, guard against too-small samples, and never alter source features.
+- **5C — Validation report and evidence outputs** [Medium]
+  - Produce `results/tables/feature_validation.csv`, figures, and `docs/05_feature_validation.md` with explicit pass/fail and known limitations.
+  - Acceptance: report paths and checks match the actual generated artefacts; all expected checks are represented.
 
-**Dependencies:** Chunks 0-5 and the code of 6-8 can be built here with synthetic data. Real numbers need the user's Colab run after Chunk 4; Chunks 5-8 are then re-run on real features and their docs filled in.
+### Chunk 6 — Unimodal baselines (Task 6) [overall effort: Max]
 
----
+- **6A — Shared experiment and split contract** [Medium-High]
+  - Implement class order, class weights computed from train only, deterministic seeds, train/dev/test boundaries, scaling rules, model IDs, and probability file naming.
+  - Acceptance: tests prove no test labels enter model selection and the same row/class ordering is used throughout.
+- **6B — Logistic Regression baseline** [High]
+  - Implement LR for dense and sparse inputs; choose C using dev macro-F1 only; refit using the approved train policy; persist model and metadata.
+  - Acceptance: synthetic imbalanced multi-class tests verify class weights, deterministic tuning, and model serialization.
+- **6C — MLP baseline** [High]
+  - Implement one-hidden-layer MLP with weighted loss, fixed seeds 42–46, early stopping on dev, and logged hyperparameters/timing.
+  - Acceptance: tests verify reproducible seed handling, early-stopping boundary, and output class order.
+- **6D — Out-of-fold probabilities and model artefacts** [High]
+  - Implement 5-fold train OOF probabilities without leaking each fold's held-out labels into its fit; save train OOF/dev/test probabilities and class metadata.
+  - Acceptance: every probability matrix aligns to the expected IDs, rows sum to one within tolerance, and folds are disjoint.
+- **6E — Baseline orchestration across tasks and modalities** [Max]
+  - Run humanitarian and informative tasks across text/image, primary/ablation extractors, and the two classifier families through one stable CLI.
+  - Acceptance: a synthetic end-to-end run covers all supported combinations and creates exactly the expected outputs; failures name the missing input clearly.
+
+### Chunk 7 — Baseline evaluation and timing (Task 7) [overall effort: High]
+
+- **7A — Core metrics and confidence intervals** [High]
+  - Compute macro-F1, accuracy, weighted-F1, per-class precision/recall/F1, confusion matrices, and seeded bootstrap 95% CIs.
+  - Acceptance: unit tests compare metrics against hand-computed small examples and verify deterministic bootstrap output.
+- **7B — Error analysis and per-event results** [Medium-High]
+  - Compute per-event macro-F1, top confusions, misclassified example tables with safe identifiers, and optional learning curves.
+  - Acceptance: tests cover absent classes/small event groups and ensure no private/raw image content is copied into reports.
+- **7C — Timing, tables, and interpretation** [High]
+  - Record extraction, fit, predict, CPU encoder timing, hardware, batch size, feature dimensions and hyperparameters; create the baseline comparison table and figures.
+  - Acceptance: table schema matches section 6 exactly; unavailable timings are marked as unavailable, never fabricated; docs distinguish measured from estimated values.
+
+### Chunk 8 — Secondary objective, ablations, and robustness [overall effort: Medium-High]
+
+- **8A — Informative task and extractor ablation pass** [Medium-High]
+  - Run/verify informative labels and TF-IDF/ResNet ablations using the same leakage-safe split/tuning policy.
+  - Acceptance: task/extractor rows align to the shared feature index and class metadata.
+- **8B — Dedup sensitivity and optional analyses** [Medium]
+  - Run train-overlap-filtered test sensitivity; optionally add merged-class view or calibration only if reliable and clearly labelled as supplementary.
+  - Acceptance: baseline and sensitivity populations are reported side by side; optional extras cannot replace required metrics.
+
+### Chunk 9 — Reproducibility and usability [overall effort: Medium]
+
+- **9A — README, setup, and data/licence instructions** [Medium]
+  - Document environment, data acquisition, licensing/attribution, exact execution order, expected outputs, seed policy, and Colab steps.
+  - Acceptance: a new team member can follow setup without undocumented knowledge; non-commercial licence restriction is visible.
+- **9B — Makefile, CLI, and synthetic smoke test** [Medium]
+  - Add/verify Makefile targets and a fast no-network synthetic smoke test covering the supported pipeline path.
+  - Acceptance: one documented command runs the smoke test from a clean checkout.
+- **9C — Fresh-checkout reproducibility audit** [Medium]
+  - Re-run from a fresh branch checkout; fix import/path/dependency problems; record platform-dependent steps.
+  - Acceptance: clean checkout smoke test passes and generated artefacts are reproducible within documented tolerances.
+
+### Chunk 10 — Handover package [overall effort: High]
+
+- **10A — Person 2 feature and experiment contract** [Medium-High]
+  - Verify feature index, labels, class order, split rules, probability paths, manifests, and baseline table; write exact consumption examples.
+  - Acceptance: examples load the committed artefacts and assert row/class alignment.
+- **10B — Defence preparation** [High]
+  - Create `DEFENSE_QA.md` with at least 30 likely viva/demo questions and defensible, evidence-linked answers; include limitations and failure cases.
+  - Acceptance: every answer matches implemented code/actual results and does not overclaim.
+- **10C — Person 2 start-here and handoff review** [Medium-High]
+  - Create `PERSON2_START_HERE.md`, final `HANDOFF.md`, and `handoff_manifest.json` with hashes/shapes/file inventory.
+  - Acceptance: a clean reader can continue fusion without redoing Person 1 preprocessing; handoff checklist is complete.
+
+### Chunk 11 — Final compliance and release [overall effort: Max]
+
+- **11A — Requirement-by-requirement compliance audit** [High]
+  - Map every handout/task-distribution requirement to code, docs, outputs, or an explicit exception; fix gaps where feasible.
+  - Acceptance: no requirement is marked complete without a path and evidence.
+- **11B — Final regression, branch verification, and handover tag** [Max]
+  - Run all unit tests, synthetic smoke tests, feature validation, notebook validation, fresh-checkout checks, inspect repository status and file sizes, and verify real-data outputs separately.
+  - Acceptance: all feasible checks pass; real-data-only checks are explicitly pending until Colab is run; handoff files are consistent; only then create/push `phase1-handover`.
+
+**Dependencies and real-data gate:** Most code can be tested with synthetic fixtures. Model downloads, real image reads, final audit counts, and final benchmark metrics require a successful Colab execution because this sandbox cannot access `huggingface.co` and has no GPU. A checkpoint depending on that run must remain marked **BLOCKED: user Colab run required** rather than being falsely marked DONE. After the user runs Colab and commits the outputs, resume with the real-data verification checkpoints identified in `PROGRESS.md`.
+
 
 ## 9. Compliance matrix (handout wording → where it is covered)
 
@@ -266,8 +361,8 @@ Every chunk DONE; smoke test passes in a fresh clone; real-data features and bas
 
 ## 12. Things only the user can do
 
-1. Get **Dr. Rabia Irfan's approval for CrisisMMD** before implementation (it is not in the suggested pool).
-2. Provide a **fresh GitHub token** if the sandbox no longer has one, and **revoke** the token pasted earlier in chat.
+1. **Instructor approval for CrisisMMD was confirmed by the user on 2026-11-27.** No further approval action is pending; retain any written approval evidence with the project if the course requires it.
+2. For direct repository edits, the connected GitHub App currently has push permission. The Colab notebook still needs a suitable token stored only in Colab Secrets if Colab is to push generated outputs. Never paste or commit tokens.
 3. After Chunk 4: open `notebooks/colab_run_all.ipynb` in Colab, add Secret `GITHUB_TOKEN`, choose a GPU runtime, **Runtime → Run all** (about 30-60 minutes).
 4. Optionally upload the annotation JSON files to chat so the audit and TF-IDF baseline can be run on real data here.
 5. Read `DECISIONS.md` and `DEFENSE_QA.md` before the demo; send `PERSON2_START_HERE.md` to Person 2.
