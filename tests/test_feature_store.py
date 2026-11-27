@@ -114,7 +114,7 @@ def test_dense_matrix_is_split_below_configured_file_size(tmp_path):
 
 
 def test_sparse_matrix_is_split_and_reconstructed_below_file_limit(tmp_path):
-    matrix = _sparse(rows=80, cols=40)
+    matrix = _sparse(rows=240, cols=40)
     maximum = int(0.002 * 1024 * 1024)
     result = write_feature_split(
         tmp_path / "sparse_parts",
