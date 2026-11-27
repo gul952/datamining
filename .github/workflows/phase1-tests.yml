@@ -8,6 +8,8 @@ on:
       - "src/**"
       - "scripts/**"
       - "tests/**"
+      - "notebooks/**"
+      - "docs/**"
       - "requirements-core.txt"
       - ".github/workflows/phase1-tests.yml"
   pull_request:
