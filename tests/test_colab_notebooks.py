@@ -10,6 +10,7 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[1]
 NOTEBOOKS = [
     "04_colab_download_audit.ipynb",
+    "04_colab_feature_extraction.ipynb",
 ]
 
 
@@ -64,3 +65,58 @@ def test_download_audit_notebook_does_not_embed_or_print_secrets_or_tweet_text()
     assert "tweet_text" not in source
     assert "print(token)" not in source
     assert "password" not in source.lower()
+
+
+
+def test_feature_notebook_extracts_all_modalities_and_checks_pair_alignment():
+    path = REPO_ROOT / "notebooks" / "04_colab_feature_extraction.ipynb"
+    notebook = nbformat.read(path, as_version=4)
+    source = "\n".join(
+        cell.source for cell in notebook.cells if cell.cell_type == "code"
+    )
+    for required in (
+        "extract_mpnet_embeddings(",
+        "fit_tfidf_features(",
+        "extract_clip_embeddings(",
+        "extract_resnet50_embeddings(",
+        "write_feature_split(",
+        "load_feature_split(",
+        "CPU_SAMPLE_SIZE = 200",
+        "saved_ids == expected_ids",
+        "FEATURES_ROOT = WORKSPACE / \"features\"",
+    ):
+        assert required in source
+    assert "source_split" in source
+    assert "pair_key" in source
+    assert "IMAGE_ROOT" in source
+    assert "FEATURE_REBUILD = False" in source
+
+
+def test_feature_notebook_secret_and_push_policy_is_constrained():
+    path = REPO_ROOT / "notebooks" / "04_colab_feature_extraction.ipynb"
+    notebook = nbformat.read(path, as_version=4)
+    source = "\n".join(
+        cell.source for cell in notebook.cells if cell.cell_type == "code"
+    )
+    assert 'userdata.get("GITHUB_TOKEN")' in source
+    assert 'push_env["GH_TOKEN"] = github_token' in source
+    assert 'run(["git", "push", "origin", BRANCH]' in source
+    assert 'run(["git", "add", "-f", "--all", "features/"]' in source
+    assert "print(github_token)" not in source
+    assert "print(GH_TOKEN)" not in source
+    assert "ghp_" not in source
+    assert "github_pat_" not in source
+    assert 'run(["git", "add", "--all", "data/"]' not in source
+    assert 'run(["git", "add", "--all", "data_image/"]' not in source
+    assert "PUSH_FEATURE_ARTIFACTS = True" in source
+
+
+def test_download_notebook_imports_json_before_rerun_cache_checks():
+    path = REPO_ROOT / "notebooks" / "04_colab_download_audit.ipynb"
+    notebook = nbformat.read(path, as_version=4)
+    code_cells = [cell.source for cell in notebook.cells if cell.cell_type == "code"]
+    setup_source = code_cells[0]
+    assert "import json" in setup_source
+    assert "download_manifest_path" in "\n".join(code_cells)
+    assert "cached_master" in "\n".join(code_cells)
+    assert "audit_outputs_match" in "\n".join(code_cells)
