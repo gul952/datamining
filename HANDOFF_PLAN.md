@@ -2,15 +2,15 @@
 
 > **Read this whole file first.** It is written so a fresh Claude session can continue Person 1's work with no other context. Check `PROGRESS.md` for the current state, then continue from the first chunk that is not marked DONE.
 
-Last updated: 2026-11-28 · Status: **Chunks 0 and 1 and checkpoints 2A–2E complete; checkpoints 2A–2F complete.** Check `PROGRESS.md` for the verified current state.
+Last updated: 2026-11-28 · Status: **Chunks 0 and 1, checkpoints 2A–2F, and 3A complete.** Check `PROGRESS.md` for the verified current state.
 
 ---
 
 ## 0. How to use this file (instructions to the next Claude)
 
-1. Read sections 1-4 (context, constraints, standing instructions, decisions), then use the lettered checkpoints in section 8 one at a time.
+1. Read sections 1-4 (context, constraints, standing instructions, decisions), then use the lettered checkpoints in section 8 in order during the active continuation.
 2. Open `PROGRESS.md`. Continue at the first checkpoint not marked DONE; do exactly one checkpoint per user continuation prompt.
-3. Push and verify after every checkpoint using the branch protocol in section 7.
+3. Push and verify after every checkpoint using the branch protocol in section 7; once a gate passes, proceed to the next checkpoint without waiting for a new user prompt during the active session.
 4. Update `PROGRESS.md`, `DECISIONS.md`, `HANDOFF.md`, `CHANGELOG.md` at the end of every chunk.
 5. **Do not ask the user project questions.** Make the decision that maximises the rubric, log it in `DECISIONS.md` with the reason, and continue. Only ask the user for things only they can do (section 12).
 6. If a plan assumption turns out false against the real data, adapt, log a new decision `D1x`, and carry on.
@@ -168,7 +168,7 @@ tests/
 4. Run the relevant tests and report the exact command and outcome. Do not claim unrun tests passed.
 5. Review the diff for accidental changes, leakage, secret exposure, label/split alignment, and reproducibility concerns relevant to the checkpoint.
 6. Update progress and handoff notes, push the branch, verify the pushed commit, and report branch + commit SHA.
-7. Stop. Do not move to the next checkpoint until the user prompts to continue.
+7. After the checkpoint passes, immediately continue with the next checkpoint in section 8 during the active session. Stop only for a genuine blocker or when the active session ends.
 
 ### Already completed
 
