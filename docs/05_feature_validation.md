@@ -146,3 +146,40 @@ The final verified CI run is [46068740748](https://github.com/gul952/datamining/
 ## 5C — Validation report and evidence outputs
 
 5C consolidates the 5A structural report and 5B diagnostics into a human-readable report, a tidy summary table, and plots. It must report the exact inputs and generated files, and must distinguish skipped/undefined metrics from failures or real-data evidence.
+
+
+## 5C — Consolidated validation report and evidence outputs
+
+Checkpoint 5C is implemented in `src/crisismmd/validation_report.py`, exposed through `scripts/build_feature_validation_report.py`, and covered by `tests/test_validation_report.py`.
+
+### Run it
+
+After 5A and 5B have completed successfully:
+
+```bash
+python scripts/build_feature_validation_report.py \
+  --alignment-dir features/validation \
+  --diagnostics-dir results/feature_diagnostics \
+  --tables-dir results/tables \
+  --figures-dir results/figures \
+  --report results/feature_validation_report.md
+```
+
+The builder refuses to produce a passing report if the 5A structural gate is missing/failed, has issues, or reports filtered rows. It also requires a complete 5B report with the explicit non-mutation declaration and checks the expected CSV/report schemas.
+
+### Generated artefacts
+
+- `results/tables/feature_validation.csv`: one row per task/split/feature with structural row/dimension/norm fields, zero-row counts, variance summaries, duplicate-row counts, nearest-neighbour class-purity status/value, centroid geometry, and PCA/t-SNE status/sample sizes.
+- `results/tables/cross_modal_agreement.csv`: one row per task/split/feature-space pair with aligned sample counts and pairwise-similarity Spearman correlation or an explicit skipped status.
+- `results/tables/feature_validation_manifest.json`: completion status, expected coverage, row counts, actual artefact paths, known limitations, and SHA-256 hashes of the 5A/5B input files.
+- `results/figures/feature_validation_variance.png`: median per-dimension variance comparison.
+- `results/figures/feature_projection_{task}_{feature}.png`: split-by-method projection panels for bounded PCA/TruncatedSVD and t-SNE samples.
+- `results/feature_validation_report.md`: human-readable completion status, input coverage, generated artefacts, interpretation cautions, and evidence-input hashes.
+
+Skipped or undefined diagnostics remain explicitly marked; they are never represented as a zero score. The report labels nearest-neighbour purity, centroid geometry and cross-modal similarity correlation as descriptive diagnostics, not predictive model scores. Projection figures are bounded visual samples and must not be over-interpreted as global separability.
+
+### Tests and verification
+
+Tests create controlled 5A/5B evidence inputs and verify the summary-table schema, cross-modal table, manifest, figures, Markdown report, and rejection of a failed structural gate or a false non-mutation declaration.
+
+The latest verified CI run is [46069071860](https://github.com/gul952/datamining/actions/runs/46069071860), branch `phase1/person1-work`, commit `767db02a36faf771c1f127ab5f276235f9b71947`. It passed compileall, **254 tests**, and the synthetic acquisition smoke test. CI fixtures are synthetic; run this report builder against the Colab-generated real CrisisMMD evidence before claiming real-data validation complete.
