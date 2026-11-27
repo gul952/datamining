@@ -98,3 +98,51 @@ This CI run used synthetic fixtures. It does not establish that the real CrisisM
 
 - **5B** adds representation diagnostics (variance, duplicate-row review, labelled nearest-neighbour/centroid diagnostics, bounded projections and cross-modal agreement) without modifying stored feature matrices.
 - **5C** consolidates structural and diagnostic outputs into the report table/figures and updates the final validation evidence after 5B exists.
+
+
+## 5B — Numerical and representation diagnostics
+
+Checkpoint 5B adds a read-only diagnostic pass after the structural 5A gate. The implementation is in `src/crisismmd/feature_diagnostics.py`, tests in `tests/test_feature_diagnostics.py`, and CLI in `scripts/diagnose_features.py`.
+
+### Metrics
+
+For each selected task, official split and feature matrix, the diagnostic pass records:
+
+- Per-dimension variance summaries: minimum, median, mean and maximum variance, count of zero/near-zero variance dimensions, and the lowest-variance dimension indices/values.
+- Rounded row-fingerprint duplicate groups, distinguishing repeated zero vectors (which may be expected for empty or unavailable modalities) from repeated nonzero vectors.
+- Labelled nearest-neighbour same-class fraction using cosine distance, with a deterministic bounded query sample.
+- Class-centroid geometry: mean inter-class cosine distance, mean within-class-to-centroid cosine distance, and their ratio when both are defined.
+- Bounded PCA-style 2-D projections (PCA for dense matrices, TruncatedSVD for sparse matrices) and optional t-SNE projections. t-SNE is capped by the configured projection sample count and pre-reduced to at most 50 dimensions.
+- Cross-modal agreement on common labelled, nonzero pair rows: Spearman correlation between the upper-triangle pairwise cosine-similarity structures for each feature-space pair. This is a geometry comparison, not a fusion score or predictive metric.
+
+All class-dependent diagnostics use only task-labelled rows in the selected official split. Zero feature rows are excluded from geometric metrics but are counted and reported. Results are descriptive diagnostics and do not replace model evaluation.
+
+### Run it
+
+Run after 5A passes:
+
+```bash
+python scripts/diagnose_features.py \
+  --processed-dir data/processed \
+  --features-dir features \
+  --output-dir results/feature_diagnostics
+```
+
+The default command covers both tasks, all three official splits and all four feature representations. t-SNE uses a deterministic bounded sample (400 rows by default). For a faster first pass, add `--skip-tsne`; PCA-style projection, variance, duplicates, nearest neighbours, centroid geometry and cross-modal agreement still run. Options allow smaller feature/task/split subsets and projection/nearest-neighbour caps.
+
+### Outputs
+
+- `results/feature_diagnostics/feature_diagnostics.json`: nested task/split/feature summaries, class and zero-row counts, metric statuses/reasons, cross-modal similarity agreement, and the settings used.
+- `results/feature_diagnostics/projection_coordinates.csv`: bounded projection points, including task, split, feature, method, source-row index, label and two coordinates. The CSV contains no tweet text or image content.
+
+The orchestrator first calls the 5A structural validator and hash-verifying feature store loader. It does not rewrite, normalise, filter or otherwise mutate source feature files. The report explicitly records `source_features_modified: false`.
+
+### Tests and verification
+
+The 5B tests exercise dense and sparse matrices, class-separated synthetic examples, variance/duplicate metrics, nearest-neighbour purity, centroid separation, deterministic PCA/t-SNE, small-sample skips, cross-modal similarity agreement, non-finite and misaligned input rejection, report writing, and unchanged feature-store hashes.
+
+The final verified CI run is [46068740748](https://github.com/gul952/datamining/actions/runs/46068740748), commit `1a16471462a1178ef51d57405e642857db6755de`. It passed compileall, **251 tests**, and the synthetic acquisition smoke test. As with 5A, this is synthetic fixture evidence only; real feature diagnostics remain pending the Colab 4E/4F run.
+
+## 5C — Validation report and evidence outputs
+
+5C consolidates the 5A structural report and 5B diagnostics into a human-readable report, a tidy summary table, and plots. It must report the exact inputs and generated files, and must distinguish skipped/undefined metrics from failures or real-data evidence.
