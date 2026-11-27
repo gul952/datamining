@@ -26,7 +26,7 @@ The public dataset card's split sizes (18,082 rows in each of the two included c
 | Stage | Checks performed | Machine-readable outputs |
 |---|---|---|
 | 2A — data contract | Source/configuration scope, official split names, schema, class order, licence, tweet-image unit and pair-key rules | [02_data_contract.md](02_data_contract.md) |
-| 2B — acquisition | Schema and ClassLabel validation, bounded retries, JSONL annotations, safe image materialisation, source revision/provenance manifest | [02_data_acquisition.md](02_data_acquisition.md); `data/annotations/download_manifest.json` |
+| 2B — acquisition | Required-field and published ClassLabel order validation, bounded retries, JSONL annotations, safe image materialisation, source revision/provenance manifest | [02_data_acquisition.md](02_data_acquisition.md); `data/annotations/download_manifest.json` |
 | 2C — pair tables | Deterministic master pair table, separate task-label tables, duplicate/conflict checks, coverage flags, source-table hashes | [02_pair_tables.md](02_pair_tables.md); `master_pairs.csv`, `humanitarian_labels.csv`, `informative_labels.csv`, `master_table_manifest.json` |
 | 2D — core quality | Missing/empty/whitespace text, text lengths, image-path safety and availability, image decode/dimensions/tiny images, class/event distributions, pair/label alignment | [02_core_dataset_audit.md](02_core_dataset_audit.md); `results/audit/` |
 | 2E — duplicates/leakage | Repeated tweet IDs, normalised text, exact-image MD5, cross-split pHash candidates, pair overlap across tasks, duplicate/conflicting labels, class mapping and split consistency, retweet/short-text/language heuristics | [02_leakage_audit.md](02_leakage_audit.md); `results/leakage_audit/` |
