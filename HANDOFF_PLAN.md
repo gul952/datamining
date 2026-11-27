@@ -2,7 +2,7 @@
 
 > **Read this whole file first.** It is written so a fresh Claude session can continue Person 1's work with no other context. Check `PROGRESS.md` for the current state, then continue from the first chunk that is not marked DONE.
 
-Last updated: 2026-11-27 · Status: **Chunks 0 and 1 and checkpoint 2A complete; checkpoint 2B is next.** Check `PROGRESS.md` for the verified current state.
+Last updated: 2026-11-28 · Status: **Chunks 0 and 1 and checkpoints 2A and 2B complete; checkpoint 2C is next.** Check `PROGRESS.md` for the verified current state.
 
 ---
 
@@ -175,7 +175,7 @@ tests/
 - **0 — Bootstrap** [effort: Low] — DONE. Existing project skeleton and tracking files. Preserve and inspect; do not redo without evidence.
 - **1 — Problem formulation** [effort: High] — DONE. Existing problem formulation document. Real class counts remain pending the real-data audit.
 - **2A — Repository reconnaissance and data-contract lock** [effort: Low] — DONE. See `docs/02_data_contract.md`; official schema, split metadata, label ordering, image decode behaviour and code gaps were documented. Actual loader/runtime checks remain for 2B.
-- **2B — Robust dataset acquisition** [effort: Medium-High] — IMPLEMENTED; CI verification pending. See `src/crisismmd/data.py`, `scripts/download_data.py`, `tests/test_data.py`, and `docs/02_data_acquisition.md`. Real dataset download remains unverified until the Colab workflow is run.
+- **2B — Robust dataset acquisition** [effort: Medium-High] — DONE (2026-11-28). See `src/crisismmd/data.py`, `scripts/download_data.py`, `tests/test_data.py`, and `docs/02_data_acquisition.md`. GitHub Actions passed compilation, **20 unit tests**, and the synthetic CLI smoke test. Real dataset download remains unverified until the Colab workflow is run.
 
 ### Chunk 2 — Acquisition and dataset audit (Task 2) [overall effort: High]
 
