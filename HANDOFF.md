@@ -1,6 +1,6 @@
 # HANDOFF (for Person 2's Claude)
 
-Status: **Phase 1 is in progress.** Chunks 0 and 1 and checkpoints 2A, 2B and 2C are complete. Remaining work is tracked in small checkpoints in `HANDOFF_PLAN.md` section 8 and `PROGRESS.md`.
+Status: **Phase 1 is in progress.** Chunks 0 and 1 and checkpoints 2A, 2B, 2C and 2D are complete. Remaining work is tracked in small checkpoints in `HANDOFF_PLAN.md` section 8 and `PROGRESS.md`.
 The final feature and label contract is in `HANDOFF_PLAN.md` section 6. Do not assume the features or baseline artefacts have been produced yet.
 
 ## What exists now
@@ -21,8 +21,9 @@ The final feature and label contract is in `HANDOFF_PLAN.md` section 6. Do not a
 - Completed checkpoint: **2A — repository reconnaissance and data-contract lock**. See `docs/02_data_contract.md`.
 - Completed checkpoint: **2B — robust dataset acquisition**. See `docs/02_data_acquisition.md`. Its CI workflow passed 20 tests.
 - Completed checkpoint: **2C — pair keys, master table and task-label tables**. See `docs/02_pair_tables.md`. CI run [46057236586](https://github.com/gul952/datamining/actions/runs/46057236586) passed compilation, 34 tests, and the synthetic downloader smoke test.
-- Next checkpoint: **2D — core data-quality audit**. Do not start it until the user's next prompt.
-- Real CrisisMMD acquisition is not yet verified; synthetic tests do not represent dataset results.
+- Completed checkpoint: **2D — core data-quality audit**. See `docs/02_core_dataset_audit.md`; implementation is in `src/crisismmd/audit.py` and `scripts/audit_dataset.py`, with synthetic tests in `tests/test_dataset_audit.py`.
+- Next checkpoint: **2E — duplicate, leakage, and label-consistency audit**. Do not start it until the user's next prompt.
+- Real CrisisMMD acquisition is not yet verified; synthetic tests do not represent dataset results. The 2D audit is implemented but its real-data counts remain pending Colab.
 
 ## How to run (existing baseline smoke tests)
 
