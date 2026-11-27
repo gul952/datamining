@@ -44,5 +44,5 @@ jobs:
         run: python -m pytest -q tests
       - name: Run synthetic acquisition smoke test
         run: |
-          python scripts/download_data.py --synthetic --output-dir "\${RUNNER_TEMP}/crisismmd-synthetic"
-          test -s "\${RUNNER_TEMP}/crisismmd-synthetic/synthetic_manifest.json"
+          python scripts/download_data.py --synthetic --output-dir "$RUNNER_TEMP/crisismmd-synthetic"
+          test -s "$RUNNER_TEMP/crisismmd-synthetic/synthetic_manifest.json"
