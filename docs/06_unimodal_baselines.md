@@ -79,3 +79,44 @@ The latest verified CI run is [46069367480](https://github.com/gul952/datamining
 ## Next: 6B — Logistic Regression
 
 The next checkpoint implements dense and sparse Logistic Regression baselines, dev-only C selection by macro-F1, approved train refitting, and model/metadata persistence using this contract.
+
+
+## 6B — Logistic Regression baseline
+
+Implementation: `train_logistic_regression_baseline` in `src/crisismmd/models.py`; command: `scripts/run_logistic_regression.py`; tests: `tests/test_logistic_regression.py`.
+
+### Procedure
+
+1. Validate non-empty dense or sparse train/dev/test matrices, finite values, matching feature dimensions, row-aligned integer labels, complete train class coverage, and positive finite class weights/C candidates.
+2. Fit one `LogisticRegression(solver="lbfgs")` estimator per configured C candidate on **train only**, using the balanced class weights computed by 6A from train labels only.
+3. Compute macro-F1 on dev and choose the highest-scoring C. Ties are resolved deterministically in favour of the smaller C.
+4. Keep dev predictions/probabilities from the selected train-only estimator. This keeps the dev output out-of-sample relative to model fitting.
+5. Refit the selected C on **train + dev** with the unchanged class weights from train only. This final estimator is used to produce test probabilities and is persisted for deployment/reporting. The function does not accept test labels, so test labels cannot enter model fitting or C selection.
+
+This defines the model-selection vs final-fit boundary: dev selects C; train+dev refit after selection; test is inference-only in this checkpoint. Test metrics are calculated in 7A, not here.
+
+### Probability class order and persistence
+
+Sklearn's `classes_` output is explicitly mapped into the locked 6A class order before probabilities are returned. Every probability row must be finite and sum to one. The final estimator is stored at the model path from the experiment contract; an adjacent `.metadata.json` stores the C grid/results, chosen C, dev macro-F1, class order/weights, split counts, convergence/iteration information, seeds, dimensions and timing values. Probability arrays are returned in memory for 6D to persist under the stable `train_oof`, `dev` and `test` names.
+
+Run one experiment:
+
+```bash
+python scripts/run_logistic_regression.py \
+  --processed-dir data/processed \
+  --features-dir features \
+  --task humanitarian \
+  --feature text_mpnet
+```
+
+The defaults use the D07 C grid (0.01, 0.1, 1, 10, 100), max 2,000 iterations and seed 42. Use `--scaling standard` only as a deliberate train-fit ablation; no additional scaling is the D32 default.
+
+### Timing and diagnostics
+
+Each C candidate records fit and dev-predict time, convergence status and iteration count. The final train+dev refit and test-inference time are also recorded. Wall-clock timing is diagnostic metadata and is not expected to be bit-for-bit deterministic.
+
+### Verification
+
+Tests cover dense and sparse matrices, stable probability class ordering and row sums, deterministic C selection and predictions/probabilities, missing classes, invalid C, misaligned labels, dimension mismatch, and joblib+metadata round-trip.
+
+The latest verified branch-head CI run is [46069807377](https://github.com/gul952/datamining/actions/runs/46069807377), commit `dac38d1126ddf8b3086b379ca6e9b8f6532af9ad`. It passed compileall, **268 tests**, and synthetic acquisition smoke test. The initial determinism test compared wall-clock timings exactly; it was corrected to compare model selection/iteration/probability results while retaining timing capture. These are synthetic code-path tests, not real CrisisMMD performance results.
