@@ -27,7 +27,7 @@ def test_rgb_path_is_resolved_and_returned_as_detached_rgb(tmp_path):
     assert result.status == "decoded"
     assert result.quality_status == "usable_dimensions"
     assert result.source_kind == "path"
-    assert result.resolved_path == "storm.jpg"
+    assert result.resolved_path == "storm.png"
     assert result.image.mode == "RGB"
     assert result.image.size == (80, 64)
     assert result.image.getpixel((0, 0)) == (30, 60, 90)
