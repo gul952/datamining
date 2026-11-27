@@ -93,8 +93,7 @@ def _atomic_csv(path: Path, rows: Sequence[Mapping[str, Any]], columns: Sequence
     fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="") as f:
-            w = csv.DictWriter(f, fieldnames=columns, extrasaction="ignore", lineterminator="
-")
+            w = csv.DictWriter(f, fieldnames=columns, extrasaction="ignore", lineterminator="\n")
             w.writeheader()
             w.writerows(rows)
         os.replace(tmp, path)
@@ -110,8 +109,7 @@ def _atomic_json(path: Path, value: Mapping[str, Any]) -> None:
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             json.dump(value, f, indent=2, sort_keys=True, ensure_ascii=False)
-            f.write("
-")
+            f.write("\n")
         os.replace(tmp, path)
     except Exception:
         try: os.unlink(tmp)
