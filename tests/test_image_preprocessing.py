@@ -21,9 +21,9 @@ def _bytes(image: Image.Image, fmt: str = "PNG") -> bytes:
 def test_rgb_path_is_resolved_and_returned_as_detached_rgb(tmp_path):
     root = tmp_path / "data_image"
     root.mkdir()
-    Image.new("RGB", (80, 64), (30, 60, 90)).save(root / "storm.jpg")
+    Image.new("RGB", (80, 64), (30, 60, 90)).save(root / "storm.png")
 
-    result = preprocess_image("data_image/storm.jpg", image_root=root)
+    result = preprocess_image("data_image/storm.png", image_root=root)
     assert result.status == "decoded"
     assert result.quality_status == "usable_dimensions"
     assert result.source_kind == "path"
