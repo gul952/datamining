@@ -48,7 +48,7 @@ IMAGE_COLUMNS = (
 )
 PAIR_COLUMNS = (
     "pair_key", "tweet_id", "image_id", "source_split", "event_name",
-    "tweet_text", "text_is_null_or_empty_field", "text_is_whitespace_only",
+    "text_is_null_or_empty_field", "text_is_whitespace_only",
     "text_char_count", "text_word_count", "image_path", "image_local_path",
     "image_quality_status", "image_decode_status", "image_width",
     "image_height", "has_humanitarian_label", "has_informative_label",
@@ -317,7 +317,6 @@ def run_core_audit(
             "image_id": row.get("image_id", ""),
             "source_split": split,
             "event_name": event,
-            "tweet_text": "" if text_value is None else text_value,
             "text_is_null_or_empty_field": str(is_null).lower(),
             "text_is_whitespace_only": str(is_empty).lower(),
             "text_char_count": "" if text_chars is None else text_chars,
