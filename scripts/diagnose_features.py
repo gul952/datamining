@@ -13,6 +13,7 @@ if str(SRC_ROOT) not in sys.path:
     sys.path.insert(0, str(SRC_ROOT))
 
 from crisismmd.feature_diagnostics import FeatureDiagnosticsError, run_feature_diagnostics
+from crisismmd.validation import FeatureValidationError
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -49,7 +50,7 @@ def main(argv: list[str] | None = None) -> int:
             seed=args.seed,
             run_tsne=not args.skip_tsne,
         )
-    except (FeatureDiagnosticsError, ValueError, FileNotFoundError) as exc:
+    except (FeatureDiagnosticsError, FeatureValidationError, ValueError, FileNotFoundError) as exc:
         print(f"Feature diagnostics failed: {exc}", file=sys.stderr)
         return 1
     print(json.dumps({
