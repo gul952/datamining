@@ -1,6 +1,6 @@
 # HANDOFF (for Person 2's Claude)
 
-Status: **Phase 1 is in progress.** Chunks 0 and 1 and checkpoints 2A and 2B are complete. Remaining work is tracked in small checkpoints in `HANDOFF_PLAN.md` section 8 and `PROGRESS.md`.
+Status: **Phase 1 is in progress.** Chunks 0 and 1 and checkpoints 2A, 2B and 2C are complete. Remaining work is tracked in small checkpoints in `HANDOFF_PLAN.md` section 8 and `PROGRESS.md`.
 The final feature and label contract is in `HANDOFF_PLAN.md` section 6. Do not assume the features or baseline artefacts have been produced yet.
 
 ## What exists now
@@ -8,7 +8,7 @@ The final feature and label contract is in `HANDOFF_PLAN.md` section 6. Do not a
 - Repository scaffold and configuration; inspect the current tree before relying on any placeholder.
 - `src/crisismmd/config.py` and `utils.py` are implemented; other modules may still be placeholders until their checkpoints are completed.
 - `docs/01_problem_formulation.md` is complete for the current stage, including a read-aloud problem card.
-- `DECISIONS.md` records D01-D26.
+- `DECISIONS.md` records D01-D27.
 - `requirements-core.txt` is intended for lightweight sandbox tests; neural feature extraction dependencies/model weights are Colab-only.
 - `HANDOFF_PLAN.md` section 8 is the fine-grained checkpoint plan. The intended workflow is one checkpoint per user prompt, with tests, review, progress update, push, and remote verification before moving on.
 
@@ -19,9 +19,10 @@ The final feature and label contract is in `HANDOFF_PLAN.md` section 6. Do not a
 - Instructor approval for CrisisMMD: **user confirmed obtained on 2026-11-27**.
 - GitHub App connection: repository push permission was verified on 2026-11-27.
 - Completed checkpoint: **2A — repository reconnaissance and data-contract lock**. See `docs/02_data_contract.md`.
-- Completed checkpoint: **2B — robust dataset acquisition**. See `docs/02_data_acquisition.md`. The [Phase 1 lightweight tests workflow](https://github.com/gul952/datamining/actions/runs/46055341295) passed: source compilation, 20 unit tests, and the synthetic acquisition smoke test.
-- Next checkpoint: **2C — pair keys, master table, label tables**. Wait for the user's next prompt before starting it.
-- Real CrisisMMD download has not been run from this sandbox; real-data acquisition remains for the Colab workflow.
+- Completed checkpoint: **2B — robust dataset acquisition**. See `docs/02_data_acquisition.md`. Its CI workflow passed 20 tests.
+- Completed checkpoint: **2C — pair keys, master table and task-label tables**. See `docs/02_pair_tables.md`. CI run [46057236586](https://github.com/gul952/datamining/actions/runs/46057236586) passed compilation, 34 tests, and the synthetic downloader smoke test.
+- Next checkpoint: **2D — core data-quality audit**. Do not start it until the user's next prompt.
+- Real CrisisMMD acquisition is not yet verified; synthetic tests do not represent dataset results.
 
 ## How to run (existing baseline smoke tests)
 
