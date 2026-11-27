@@ -11,6 +11,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from crisismmd.data import (
+    DataAcquisitionError,
     EXPECTED_LABEL_NAMES,
     MasterTableError,
     build_master_tables,
@@ -77,7 +78,7 @@ def build(root: Path, out: Path, **kwargs):
 def test_pair_key_preserves_string_identifiers_and_distinguishes_images():
     assert make_pair_key("00123", "00123_0") == "00123_00123_0"
     assert make_pair_key("00123", "00123_1") != make_pair_key("00123", "00123_0")
-    with pytest.raises(Exception):
+    with pytest.raises(DataAcquisitionError):
         make_pair_key(None, "x")
 
 
@@ -207,14 +208,25 @@ def test_output_order_and_bytes_are_deterministic(tmp_path):
         record("humanitarian", "train", "a", "a_0", 1, event_name="a_event",
                image_path="data_image/a_event/a.jpg", local_image_path="a_event/a.jpg"),
     ]
-    root = write_inputs(tmp_path / "annotations", {"humanitarian_train": rows})
+    dev_row = record("humanitarian", "dev", "m", "m_0", 2, event_name="m_event",
+                     image_path="data_image/m_event/m.jpg", local_image_path="m_event/m.jpg")
+    test_row = record("humanitarian", "test", "0", "0_0", 3, event_name="0_event",
+                      image_path="data_image/0_event/0.jpg", local_image_path="0_event/0.jpg")
+    root = write_inputs(tmp_path / "annotations", {
+        "humanitarian_train": rows,
+        "humanitarian_dev": [dev_row],
+        "humanitarian_test": [test_row],
+    })
     out1, out2 = tmp_path / "out1", tmp_path / "out2"
     build(root, out1)
     build(root, out2)
     assert (out1 / "master_pairs.csv").read_bytes() == (out2 / "master_pairs.csv").read_bytes()
     assert (out1 / "humanitarian_labels.csv").read_bytes() == (out2 / "humanitarian_labels.csv").read_bytes()
     keys = [row["pair_key"] for row in read_csv(out1 / "master_pairs.csv")]
-    assert keys == [make_pair_key("a", "a_0"), make_pair_key("z", "z_0")]
+    assert keys == [
+        make_pair_key("a", "a_0"), make_pair_key("z", "z_0"),
+        make_pair_key("m", "m_0"), make_pair_key("0", "0_0"),
+    ]
 
 
 def test_missing_source_file_is_actionable_and_no_outputs_written(tmp_path):
