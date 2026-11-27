@@ -118,7 +118,7 @@ def _atomic_json(path: Path, value: Mapping[str, Any]) -> None:
 
 
 def _phash_cross_split_pairs(records: list[dict[str, Any]], threshold: int) -> list[tuple[dict[str, Any], dict[str, Any], int]]:
-    """Candidate generation by four 16-bit bands; any pair within <=16 bits shares a band."""
+    """Candidate generation by sixteen 4-bit bands; <=4 bit differences share a band."""
     buckets: dict[tuple[int, int], list[int]] = defaultdict(list)
     found: set[tuple[int, int]] = set()
     result = []
@@ -129,8 +129,8 @@ def _phash_cross_split_pairs(records: list[dict[str, Any]], threshold: int) -> l
         try: bits = int(value, 16)
         except ValueError: continue
         candidates: set[int] = set()
-        for band in range(4):
-            candidates.update(buckets[(band, (bits >> (band * 16)) & 0xFFFF)])
+        for band in range(16):
+            candidates.update(buckets[(band, (bits >> (band * 4)) & 0xF)])
         for j in candidates:
             other = records[j]
             if rec["source_split"] == other["source_split"]:
@@ -141,8 +141,8 @@ def _phash_cross_split_pairs(records: list[dict[str, Any]], threshold: int) -> l
             if distance <= threshold:
                 found.add(pair)
                 result.append((other, rec, distance))
-        for band in range(4):
-            buckets[(band, (bits >> (band * 16)) & 0xFFFF)].append(i)
+        for band in range(16):
+            buckets[(band, (bits >> (band * 4)) & 0xF)].append(i)
     return result
 
 
