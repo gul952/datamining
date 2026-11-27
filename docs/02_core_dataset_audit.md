@@ -1,7 +1,7 @@
 # 2D. Core dataset-quality audit
 
 **Checkpoint:** 2D — core dataset audit  
-**Implementation status:** Core audit and synthetic-fixture tests implemented. The real CrisisMMD audit is pending real-data acquisition in Colab.  
+**Implementation status:** Core audit and synthetic-fixture tests implemented; GitHub Actions run [46058481506](https://github.com/gul952/datamining/actions/runs/46058481506) passed compilation, 39 tests and the synthetic acquisition smoke test. The real CrisisMMD audit is pending real-data acquisition in Colab.  
 **Scope boundary:** This checkpoint audits text/image quality, class/event distributions, and table alignment. It does not find duplicate or leakage cases (2E), filter rows, produce final audit interpretation, or integrate the notebook/report (2F).
 
 ## Run
