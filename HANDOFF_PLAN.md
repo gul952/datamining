@@ -2,7 +2,7 @@
 
 > **Read this whole file first.** It is written so a fresh Claude session can continue Person 1's work with no other context. Check `PROGRESS.md` for the current state, then continue from the first chunk that is not marked DONE.
 
-Last updated: 2026-11-28 · Status: **Chunks 0 and 1 and checkpoints 2A and 2B complete; checkpoint 2C is next.** Check `PROGRESS.md` for the verified current state.
+Last updated: 2026-11-28 · Status: **Chunks 0 and 1 and checkpoints 2A, 2B and 2C complete; checkpoint 2D is next.** Check `PROGRESS.md` for the verified current state.
 
 ---
 
@@ -189,7 +189,7 @@ tests/
   - Acceptance: synthetic download path passes tests; loader validates required columns and emits an actionable message when network/data access fails.
 - **2C — Pair key, master table, and label tables** [High]
   - Implement stable pair identity; union pairs across tasks; keep split membership and task labels separate; detect conflicting split membership rather than silently choosing one.
-  - Acceptance: tests cover repeated tweet IDs with multiple images, overlap across tasks, absent task labels, duplicate rows, and split conflicts; output row order is deterministic.
+  - Acceptance: tests cover repeated tweet IDs with multiple images, overlap across tasks, absent task labels, duplicate rows, cross-task and within-task split conflicts, metadata/label conflicts, key collisions, and deterministic ordering. **DONE (2026-11-28):** `src/crisismmd/data.py`, `scripts/build_master_table.py`, `tests/test_master_table.py`, and `docs/02_pair_tables.md`; CI run `46057236586` passed with 34 tests.
 - **2D — Core dataset audit** [Medium-High]
   - Audit modality alignment, missing/empty values, corrupt or unreadable images, tiny images, class counts and imbalance by split/event, event/time distribution, text lengths, and image dimensions.
   - Acceptance: tables are produced from synthetic fixtures; denominators are explicit; missingness is not hidden by filtering.
