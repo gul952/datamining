@@ -2,7 +2,7 @@
 
 | Chunk | Task | Effort | Status |
 |---|---|---|---|
-| 0 | Bootstrap | Low | NOT STARTED |
+| 0 | Bootstrap | Low | DONE (2026-11-27, tag chunk0-done) |
 | 1 | Problem formulation (TD 1) | High | NOT STARTED |
 | 2 | Acquisition + dataset audit (TD 2) | High | NOT STARTED |
 | 3 | Text preprocessing + features (TD 3) | High | NOT STARTED |
@@ -16,3 +16,7 @@
 | 11 | Final compliance audit | Max | NOT STARTED |
 
 Plan written 2026-11-27. See HANDOFF_PLAN.md for full instructions.
+
+**Next chunk: 1 (Problem formulation, effort High).**
+
+Chunk 0 notes: layout, config, requirements (full + core), Makefile, licence note, D01-D22, src skeleton (config.py and utils.py implemented, other modules are placeholders), 4 passing tests. Sandbox has no GPU and no huggingface.co access (D22).
