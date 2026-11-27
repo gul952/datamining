@@ -2,7 +2,7 @@
 
 > **Read this whole file first.** It is written so a fresh Claude session can continue Person 1's work with no other context. Check `PROGRESS.md` for the current state, then continue from the first chunk that is not marked DONE.
 
-Last updated: 2026-11-28 · Status: **Chunks 0 and 1 and checkpoints 2A–2E complete; checkpoint 2F report/notebook implementation is in place (CI pending).** Check `PROGRESS.md` for the verified current state.
+Last updated: 2026-11-28 · Status: **Chunks 0 and 1 and checkpoints 2A–2E complete; checkpoints 2A–2F complete.** Check `PROGRESS.md` for the verified current state.
 
 ---
 
@@ -198,7 +198,7 @@ tests/
   - Acceptance: fixtures deliberately containing each issue trigger the expected audit finding; no row is silently removed by the audit.
 - **2F — Audit report and notebook integration** [Medium-High]
   - Complete `docs/02_dataset_audit.md`, an audit notebook, machine-readable audit outputs, and an issue/severity/handling table. Clearly distinguish synthetic results from real counts.
-  - Acceptance: notebook validates, report covers every item in Chunk 2, and real-data fields remain explicitly pending until the real dataset is run. **IMPLEMENTED (2026-11-28; CI pending):** consolidated report, integrated `notebooks/02_dataset_audit.ipynb`, and `tests/test_audit_notebook.py`. Notebook executes the 2D and 2E audit functions using existing 2C tables, surfaces provenance and compact findings without displaying raw tweet text; all output row-filter counters are asserted zero.
+  - Acceptance: notebook validates, report covers every item in Chunk 2, and real-data fields remain explicitly pending until the real dataset is run. **DONE (2026-11-28):** consolidated report, integrated `notebooks/02_dataset_audit.ipynb`, and `tests/test_audit_notebook.py`. Notebook executes the 2D and 2E audit functions using existing 2C tables, surfaces provenance and compact findings without displaying raw tweet text; all output row-filter counters are asserted zero. GitHub Actions run [46060272485](https://github.com/gul952/datamining/actions/runs/46060272485) passed compilation, **48 tests**, notebook synthetic-fixture execution and the synthetic acquisition smoke test. Real findings remain pending the real-data Colab run.
 
 ### Chunk 3 — Text preprocessing and features (Task 3) [overall effort: High]
 
