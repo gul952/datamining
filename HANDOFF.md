@@ -1,6 +1,6 @@
 # HANDOFF (for Person 2's Claude)
 
-Status: **Phase 1 is in progress.** Chunks 0 and 1 and checkpoint 2A are complete. Remaining work is tracked in small checkpoints in `HANDOFF_PLAN.md` section 8 and `PROGRESS.md`.
+Status: **Phase 1 is in progress.** Chunks 0 and 1 and checkpoint 2A are complete. Checkpoint 2B code is pushed and CI verification is pending. Remaining work is tracked in small checkpoints in `HANDOFF_PLAN.md` section 8 and `PROGRESS.md`.
 The final feature and label contract is in `HANDOFF_PLAN.md` section 6. Do not assume the features or baseline artefacts have been produced yet.
 
 ## What exists now
@@ -18,8 +18,8 @@ The final feature and label contract is in `HANDOFF_PLAN.md` section 6. Do not a
 - Active implementation branch: `phase1/person1-work` (created from the planning branch); all next checkpoints belong here.
 - Instructor approval for CrisisMMD: **user confirmed obtained on 2026-11-27**.
 - GitHub App connection: repository push permission was verified on 2026-11-27.
-- Completed checkpoint: **2A — repository reconnaissance and data-contract lock**. See `docs/02_data_contract.md`.\n- Next checkpoint: **2B — robust dataset acquisition** on `phase1/person1-work`.
-- Suggested user prompt: `Continue with checkpoint 2B only.`
+- Completed checkpoint: **2A — repository reconnaissance and data-contract lock**. See `docs/02_data_contract.md`.\n- Current checkpoint: **2B — robust dataset acquisition**. Code, CLI, tests, docs and CI workflow are committed; wait for the GitHub Actions result before marking it DONE or beginning 2C.
+- Current CI run: [Phase 1 lightweight tests](https://github.com/gul952/datamining/actions/runs/46055202393). Real Hub acquisition has not been executed from this sandbox.
 - Do not begin 2B until 2A is complete and pushed.
 
 ## How to run (existing baseline smoke tests)
