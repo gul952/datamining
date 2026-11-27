@@ -87,7 +87,7 @@ Implementation: `src/crisismmd/text_features.py`, public entry point
 
 ### Resumable batch checkpoints
 
-Pass `checkpoint_dir` to write one atomically replaced float32 .npy file per completed batch and a `checkpoint_manifest.json`. The manifest records the SHA-256 fingerprint of the cleaned input sequence, extraction settings, each batch's original row indices, shape, dtype and file SHA-256. It does not store raw tweet text. Reusing a directory with changed inputs or settings fails clearly rather than mixing incompatible vectors. A chunk is verified before it is reused.
+Pass `checkpoint_dir` to write one atomically replaced float32 .npy file per completed batch and a `checkpoint_manifest.json`. The manifest records the SHA-256 fingerprint of the cleaned input sequence, extraction settings, each batch's original row indices, shape, dtype and file SHA-256. It does not store raw tweet text. Reusing a directory with changed inputs or settings fails clearly rather than mixing incompatible vectors. A chunk is verified before it is reused. If every batch is already complete and valid, the extractor returns the reconstructed matrix without loading PyTorch or the MPNet model; for a partial checkpoint it loads the model only to compute missing batches.
 
 Example (the model is downloaded only on first real extraction):
 
