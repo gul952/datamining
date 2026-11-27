@@ -1,0 +1,29 @@
+# Phase 1 requirements (CrisisMMD multimodal classification). Install: pip install -r requirements.txt
+# Core data / ML
+numpy
+pandas
+scipy
+scikit-learn
+pyyaml
+tqdm
+# Plots
+matplotlib
+seaborn
+# Images
+pillow
+imagehash
+# Text
+emoji
+# Neural feature extraction (Colab / GPU; heavy)
+torch
+torchvision
+sentence-transformers
+open_clip_torch
+transformers
+# Dataset access (Colab; huggingface.co is NOT reachable from the Claude sandbox)
+datasets
+huggingface_hub
+# Dev / notebooks / tests
+pytest
+jupyter
+nbformat
