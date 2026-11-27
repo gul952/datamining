@@ -14,10 +14,11 @@ The final feature and label contract is in `HANDOFF_PLAN.md` section 6. Do not a
 
 ## Current working branch and next checkpoint
 
-- Planning update branch: `planning/fine-grained-workplan`.
+- Planning-only branch: `planning/fine-grained-workplan`.
+- Active implementation branch: `phase1/person1-work` (created from the planning branch); all next checkpoints belong here.
 - Instructor approval for CrisisMMD: **user confirmed obtained on 2026-11-27**.
 - GitHub App connection: repository push permission was verified on 2026-11-27.
-- Next checkpoint: **2A — repository reconnaissance and data-contract lock**.
+- Next checkpoint: **2A — repository reconnaissance and data-contract lock** on `phase1/person1-work`.
 - Suggested user prompt: `Continue with checkpoint 2A only.`
 - Do not begin 2B until 2A is complete and pushed.
 
