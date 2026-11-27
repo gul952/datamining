@@ -2,7 +2,7 @@
 
 > **Read this whole file first.** It is written so a fresh Claude session can continue Person 1's work with no other context. Check `PROGRESS.md` for the current state, then continue from the first chunk that is not marked DONE.
 
-Last updated: 2026-11-27 · Status when written: **plan finished, no chunk executed yet** (repo contained only this plan and tracking files).
+Last updated: 2026-11-27 · Status: **Chunks 0 and 1 complete; granular checkpoint 2A is next.** Check `PROGRESS.md` for the verified current state.
 
 ---
 
@@ -14,7 +14,7 @@ Last updated: 2026-11-27 · Status when written: **plan finished, no chunk execu
 4. Update `PROGRESS.md`, `DECISIONS.md`, `HANDOFF.md`, `CHANGELOG.md` at the end of every chunk.
 5. **Do not ask the user project questions.** Make the decision that maximises the rubric, log it in `DECISIONS.md` with the reason, and continue. Only ask the user for things only they can do (section 12).
 6. If a plan assumption turns out false against the real data, adapt, log a new decision `D1x`, and carry on.
-7. The GitHub token is **not** stored in this repo. Ask the user for a fresh one (or check `git remote -v` / `~/.git-credentials` if the sandbox still has it). Never write a token into any file, commit, notebook output, or log. Remind the user to revoke old tokens.
+7. Direct repository edits use the connected GitHub App on `phase1/person1-work`; do not ask the user for a token for ordinary ChatGPT-side commits. The Colab notebook may require a separate token stored only in Colab Secrets for Colab-side pushes. Never request that token in chat, print it, or write it into any file, commit, notebook output, or log.
 
 ---
 
@@ -24,7 +24,7 @@ Last updated: 2026-11-27 · Status when written: **plan finished, no chunk execu
 - Central question: **does combining modalities give a meaningful advantage over each modality alone**, and is the extra complexity justified?
 - Dataset: **CrisisMMD v2.0** (Alam et al., ICWSM 2018), multimodal Twitter data from natural disasters (tweet text + attached image per tweet-image pair), CC BY-NC-SA 4.0.
   - Source: https://crisisnlp.qcri.org/crisismmd · Hugging Face mirror: `QCRI/CrisisMMD`
-  - Not in the handout's suggested pool, so it **needs instructor approval before implementation** (user's job, section 12).
+  - Not in the handout's suggested pool; the user **confirmed instructor approval was obtained on 2026-11-27** (section 12).
 - Primary mining task: **humanitarian category classification**. Secondary: **informative vs not informative**.
 - Two people. **The user is Person 1.** Person 2 (a teammate with their own Claude) does fusion, missing-modality, complexity analysis, engineering decision, final plots, docs and demo.
 - Both must be able to defend the whole pipeline in a 7-10 minute demonstration plus questions; individual marks can be adjusted from the answers.
