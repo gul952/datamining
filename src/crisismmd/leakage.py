@@ -268,7 +268,7 @@ def run_leakage_audit(processed_dir: str | Path = "data/processed",
                           [master_by_key.get(label["pair_key"], {"pair_key": label["pair_key"], "source_split": label["source_split"]})],
                           f"{task}: index={idx_text}, name={label['label_name']!r}, expected={expected!r}.",
                           "Correct from authoritative dataset ClassLabel metadata; never guess a remapping.")
-            if label["pair_key"] in master_by_key and label["source_split"] != master_by_key[label["pair_key"]]["source_split"]:
+            if label["pair_key"] not in master_by_key:\n                add_issue("label_pair_missing_from_master", "high", "pair_key", label["pair_key"],\n                          [label], f"{task} label references no master pair.",\n                          "Rebuild or reconcile the 2C master and task-label exports.")\n            if label["pair_key"] in master_by_key and label["source_split"] != master_by_key[label["pair_key"]]["source_split"]:
                 add_issue("label_master_split_mismatch", "high", "pair_key", label["pair_key"],
                           [master_by_key[label["pair_key"]], label],
                           f"{task} label split={label['source_split']} but master split={master_by_key[label['pair_key']]['source_split']}.",
@@ -279,18 +279,7 @@ def run_leakage_audit(processed_dir: str | Path = "data/processed",
                           f"Multiple {task} label rows reference the same pair_key.",
                           "Resolve duplicate/conflicting source rows before modelling.")
 
-    cross_task_keys = set(labels_index.get("humanitarian", {})) & set(labels_index.get("informative", {}))
-    cross_task_label_conflicts = []
-    for key in sorted(cross_task_keys):
-        h = labels_index["humanitarian"][key]
-        i = labels_index["informative"][key]
-        if len({(x["label_index"], x["label_name"]) for x in h}) > 1 or len({(x["label_index"], x["label_name"]) for x in i}) > 1:
-            cross_task_label_conflicts.append(key)
-            add_issue("cross_task_pair_label_conflict", "high", "pair_key", key,
-                      [master_by_key.get(key, {"pair_key": key, "source_split": ""})],
-                      "At least one task contains multiple distinct labels for the shared pair_key.",
-                      "Resolve within-task conflicts; the two tasks' class names are not directly comparable.")
-    for task, by_key in labels_index.items():
+    # Cross-task overlap is expected; the two tasks have distinct target spaces.\n    for task, by_key in labels_index.items():
         for key, rows in by_key.items():
             distinct = {(r["label_index"], r["label_name"]) for r in rows}
             if len(distinct) > 1:
