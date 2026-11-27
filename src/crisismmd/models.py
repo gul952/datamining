@@ -321,7 +321,9 @@ def train_mlp_baseline(
     weights_by_index=_weights_by_index(classes,train_class_weights)
     sample_weights=np.asarray([weights_by_index[int(y)] for y in ytr],dtype=np.float64)
     candidate_records=[]
-    candidate_fits={}
+    best=None
+    selected_fits=None
+    best_rank=None
     for hidden in hidden_values:
         for rate in rate_values:
             seed_fits=[]
@@ -351,15 +353,12 @@ def train_mlp_baseline(
                 } for fit in seed_fits],
             }
             candidate_records.append(candidate)
-            candidate_fits[(hidden,rate)]=seed_fits
-    # Deterministic tie-break: higher mean dev macro-F1, smaller hidden layer, higher learning rate.
-    ranked=sorted(candidate_records,key=lambda item:(
-        -item["mean_dev_macro_f1"],item["hidden_units"],-item["learning_rate"]
-    ))
-    best=ranked[0]
-    selected_hidden=int(best["hidden_units"])
-    selected_rate=float(best["learning_rate"])
-    selected_fits=candidate_fits[(selected_hidden,selected_rate)]
+            rank=(-candidate["mean_dev_macro_f1"],candidate["hidden_units"],-candidate["learning_rate"])
+            if best_rank is None or rank<best_rank:
+                best=candidate
+                best_rank=rank
+                selected_fits=seed_fits
+            # Non-winning candidate seed models are released immediately to bound memory.
     dev_probabilities=np.mean(
         np.stack([fit["dev_probabilities"] for fit in selected_fits],axis=0),axis=0
     )
@@ -369,6 +368,7 @@ def train_mlp_baseline(
     y_train_dev=np.concatenate((ytr,ydev))
     final_sample_weights=np.asarray([weights_by_index[int(y)] for y in y_train_dev],dtype=np.float64)
     final_epochs_by_seed={fit["seed"]:fit["best_epoch"] for fit in selected_fits}
+    del selected_fits
     final_models=[]
     final_fit_seconds={}
     test_probabilities_by_seed=[]
