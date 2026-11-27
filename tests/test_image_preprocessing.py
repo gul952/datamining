@@ -64,7 +64,7 @@ def test_unsafe_or_empty_path_is_never_opened(tmp_path, unsafe):
     if unsafe:
         assert result.status == "unsafe_path"
     else:
-        assert result.status == "unsafe_path" or result.status == "missing_image"
+        assert result.status == "missing_image"
     assert result.image is None
 
 
@@ -226,3 +226,22 @@ def test_output_image_is_independent_of_closed_input_file(tmp_path):
     result = preprocess_image(path, image_root=tmp_path)
     path.unlink()
     assert result.image.getpixel((0, 0)) == (8, 9, 10)
+
+
+def test_absolute_path_inside_image_root_is_supported(tmp_path):
+    root = tmp_path / "images"
+    root.mkdir()
+    image_path = root / "absolute.png"
+    Image.new("RGB", (45, 45), (11, 12, 13)).save(image_path)
+    result = preprocess_image(image_path, image_root=root)
+    assert result.status == "decoded"
+    assert result.resolved_path == "absolute.png"
+
+
+def test_absolute_path_outside_image_root_is_rejected(tmp_path):
+    root = tmp_path / "images"
+    root.mkdir()
+    outside = tmp_path / "outside.png"
+    Image.new("RGB", (45, 45)).save(outside)
+    result = preprocess_image(outside, image_root=root)
+    assert result.status == "unsafe_path"
