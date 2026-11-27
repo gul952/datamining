@@ -9,7 +9,7 @@
 The locked D02 identifier is preserved exactly as:
 
 ```python
-pair_key = f"\u007btweet_id\u007d_\u007bimage_id\u007d"
+pair_key = f"{tweet_id}_{image_id}"
 ```
 
 Both identifiers are treated as strings. A repeated tweet ID with different image IDs therefore creates distinct pair rows. The builder also detects a theoretical ambiguous-key collision where two different (tweet_id, image_id) tuples produce the same concatenated key; it stops rather than merging those records.
