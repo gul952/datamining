@@ -1,6 +1,6 @@
 # HANDOFF (for Person 2's Claude)
 
-Status: **Phase 1 is in progress.** Chunks 0 and 1, checkpoints 2A–2F, 3A–3C, 4A–4F, 5A–5C and 6A–6C are implemented and CI-validated. Real-data execution of 4E/4F remains pending Colab. Remaining work is tracked in small checkpoints in `HANDOFF_PLAN.md` section 8 and `PROGRESS.md`.
+Status: **Phase 1 is in progress.** Chunks 0 and 1, checkpoints 2A–2F, 3A–3C, 4A–4F, 5A–5C and 6A–6D are implemented and CI-validated. Real-data execution of 4E/4F remains pending Colab. Remaining work is tracked in small checkpoints in `HANDOFF_PLAN.md` section 8 and `PROGRESS.md`.
 The final feature and label contract is in `HANDOFF_PLAN.md` section 6. Do not assume the features or baseline artefacts have been produced yet.
 
 ## What exists now
@@ -8,7 +8,7 @@ The final feature and label contract is in `HANDOFF_PLAN.md` section 6. Do not a
 - Repository scaffold and configuration; inspect the current tree before relying on any placeholder.
 - Core data/audit, text/image extractors, feature storage, both Colab workflows (4E/4F), 5A structural validation, 5B numerical diagnostics, and 5C report generation are implemented and CI-validated. No claim is made that the real dataset or pretrained models have been run yet; the Colab acceptance gate is documented in `docs/04_colab_run_guide.md`.
 - `docs/01_problem_formulation.md` is complete for the current stage, including a read-aloud problem card.
-- `DECISIONS.md` records D01-D34.
+- `DECISIONS.md` records D01-D35.
 - `requirements-core.txt` is intended for lightweight sandbox tests; neural feature extraction dependencies/model weights are Colab-only.
 - `HANDOFF_PLAN.md` section 8 is the fine-grained checkpoint plan. The active-session workflow proceeds through successive checkpoints without a new user prompt between them; each checkpoint retains its own tests, review, documentation, push and remote-verification gate.
 
@@ -40,7 +40,8 @@ The final feature and label contract is in `HANDOFF_PLAN.md` section 6. Do not a
 - Completed checkpoint: **6A — shared experiment and split contract**. See `src/crisismmd/experiment.py`, `scripts/build_experiment_contract.py`, `tests/test_experiment_contract.py`, and `docs/06_unimodal_baselines.md`. CI run [46069367480](https://github.com/gul952/datamining/actions/runs/46069367480) passed compileall, **262 tests**, and synthetic acquisition smoke test at commit `3081af0e15464806f846ebad93aa1fbe320e095c`.
 - Completed checkpoint: **6B — Logistic Regression baseline**. See `src/crisismmd/models.py`, `scripts/run_logistic_regression.py`, `tests/test_logistic_regression.py`, and `docs/06_unimodal_baselines.md`. CI run [46069807377](https://github.com/gul952/datamining/actions/runs/46069807377) passed compileall, **268 tests**, and synthetic acquisition smoke test at commit `dac38d1126ddf8b3086b379ca6e9b8f6532af9ad`. D33 records dev-only C selection and final train+dev refit; test labels are not passed to the trainer.
 - Completed checkpoint: **6C — MLP baseline**. See `src/crisismmd/models.py`, `scripts/run_mlp.py`, `tests/test_mlp.py`, `configs/config.yaml`, and `docs/06_unimodal_baselines.md`. CI run [46070691227](https://github.com/gul952/datamining/actions/runs/46070691227) passed compileall, **276 tests**, and synthetic acquisition smoke test at commit `8d65076b0be3018390d507b9e16fad4c53db2a68`. D34 records the sklearn backend and that dropout is not implemented/applied.
-- Next checkpoint: **6D — out-of-fold probabilities and model artefacts**. Continue automatically during the active work session after each checkpoint's independent gates pass.
+- Completed checkpoint: **6D — out-of-fold probabilities and model artefacts**. See `src/crisismmd/probabilities.py`, `scripts/run_oof_probabilities.py`, `tests/test_oof_probabilities.py`, and `docs/06_unimodal_baselines.md`. CI run [46071150134](https://github.com/gul952/datamining/actions/runs/46071150134) passed compileall, **281 tests**, and synthetic acquisition smoke test at commit `3c9a8855d517d6ed38fbd5f5149ab6a4a47762a5`. Probability files are pair-key ordered and include classes/metadata/fold manifests; no test labels are accepted by the probability generator.
+- Next checkpoint: **6E — baseline orchestration across tasks and modalities**. Continue automatically during the active work session after each checkpoint's independent gates pass.
 - Real CrisisMMD acquisition is not yet verified; synthetic tests do not represent dataset results. The 2D audit is implemented but its real-data counts remain pending Colab.
 
 ## How to run (existing baseline smoke tests)
@@ -101,3 +102,11 @@ Re-run these after inspecting the current code; the historical record reports 4 
 - Each seed has its own best checkpoint selected by dev macro-F1. Candidate choice maximises mean best dev macro-F1 across seeds; ties prefer smaller hidden width then higher learning rate.
 - Dev probabilities average the five train-only best checkpoints. Final seed models refit on train+dev for their selected epoch counts, using weights computed from train only; test probabilities average those final models. The trainer never accepts test labels.
 - The sklearn backend has no dropout; config sets `dropout: null`. Do not claim dropout ablations.
+
+
+## 6D probability artefacts and handoff
+
+- Run `python scripts/run_oof_probabilities.py --task <humanitarian|informative> --feature <feature-name> --classifier <logistic_regression|mlp>` after real features/labels exist. It runs the matching baseline, produces five-fold train OOF probabilities, and persists dev/test probability outputs from the selected model(s).
+- Probability matrices: `results/probabilities/{model_id}_{train_oof|dev|test}.npy`, float32, row-normalised, ordered by the labelled subset of the feature store pair-key index. The matching `classes.json` defines probability-column order.
+- Prediction CSVs: `results/predictions/{model_id}_{train_oof|dev|test}.csv`, including `pair_key`, local row, feature row index, predicted class, confidence and OOF fold where relevant.
+- Metadata includes pair-key and feature-index hashes, fold hashes/assignments, fold-only weights/scalers, model settings, probability hashes and no-test-label flags. Person 2 must validate these before joining arrays or applying fusion.
