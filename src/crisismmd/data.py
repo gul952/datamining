@@ -6,6 +6,8 @@ master table; those belong to checkpoint 2C.
 """
 from __future__ import annotations
 
+import csv
+import hashlib
 import json
 import os
 import shutil
@@ -673,6 +675,404 @@ def write_synthetic_annotations(
         "configs": list(selected_configs),
         "splits": list(splits),
         "completed": completed,
+        "status": "complete",
+    }
+    _atomic_write_json(manifest, manifest_path)
+    return manifest
+
+
+# ---------------------------------------------------------------------------
+# Checkpoint 2C: deterministic pair identity and task-separated label tables
+# ---------------------------------------------------------------------------
+
+MASTER_PAIR_COLUMNS = (
+    "pair_key", "tweet_id", "image_id", "event_name", "tweet_text",
+    "image_path", "image_local_path", "image_statuses", "source_configs",
+    "source_split", "has_humanitarian_label", "has_informative_label",
+)
+TASK_LABEL_COLUMNS = ("pair_key", "source_split", "label_index", "label_name")
+
+
+class MasterTableError(DataAcquisitionError):
+    """Raised when annotation exports cannot form a consistent pair-level table."""
+
+
+def make_pair_key(tweet_id: Any, image_id: Any) -> str:
+    """Create the locked, string-preserving tweet-image pair key (D02)."""
+    tweet = _normalise_identifier(tweet_id, "tweet_id")
+    image = _normalise_identifier(image_id, "image_id")
+    return f"{tweet}_{image}"
+
+
+def _normalise_optional_path(value: Any, field: str) -> str | None:
+    if value is None or str(value).strip() == "":
+        return None
+    try:
+        result = safe_image_relative_path(value)
+    except DataAcquisitionError as exc:
+        raise MasterTableError(f"Unsafe {field}: {exc}") from exc
+    return result.as_posix() if result is not None else None
+
+
+def _read_jsonl_rows(path: Path, config_name: str, split: str):
+    if not path.is_file():
+        raise MasterTableError(
+            f"Missing acquisition file for config={config_name} split={split}: {path}. "
+            "Run scripts/download_data.py first."
+        )
+    try:
+        with path.open("r", encoding="utf-8") as handle:
+            for line_number, line in enumerate(handle, start=1):
+                if not line.strip():
+                    continue
+                try:
+                    row = json.loads(line)
+                except json.JSONDecodeError as exc:
+                    raise MasterTableError(
+                        f"Invalid JSON in {path} line {line_number}: {exc}"
+                    ) from exc
+                if not isinstance(row, Mapping):
+                    raise MasterTableError(
+                        f"Expected a JSON object in {path} line {line_number}, "
+                        f"got {type(row).__name__}."
+                    )
+                yield line_number, row
+    except OSError as exc:
+        raise MasterTableError(f"Could not read acquisition file {path}: {exc}") from exc
+
+
+def _canonical_source_row(
+    row: Mapping[str, Any], config_name: str, split: str, line_number: int
+) -> dict[str, Any]:
+    prefix = f"{config_name}/{split} line {line_number}"
+    observed_config = row.get("source_config")
+    observed_split = row.get("source_split")
+    if observed_config != config_name or observed_split != split:
+        raise MasterTableError(
+            f"{prefix}: source_config/source_split mismatch; "
+            f"record has {observed_config!r}/{observed_split!r}."
+        )
+
+    tweet_id = _normalise_identifier(row.get("tweet_id"), "tweet_id")
+    image_id = _normalise_identifier(row.get("image_id"), "image_id")
+    pair_key = make_pair_key(tweet_id, image_id)
+
+    event_name = row.get("event_name")
+    if event_name is not None:
+        event_name = str(event_name)
+    tweet_text = row.get("tweet_text")
+    if tweet_text is not None and not isinstance(tweet_text, str):
+        raise MasterTableError(
+            f"{prefix}: tweet_text must be a string or null, "
+            f"got {type(tweet_text).__name__}."
+        )
+    label_index, label_name = normalise_label(
+        row.get("label_index"), EXPECTED_LABEL_NAMES[config_name]
+    )
+    stored_label_name = row.get("label_name")
+    if stored_label_name != label_name:
+        raise MasterTableError(
+            f"{prefix}: label_index={label_index} maps to {label_name!r}, "
+            f"but record stores label_name={stored_label_name!r}."
+        )
+
+    image_path = _normalise_optional_path(row.get("image_path"), "image_path")
+    local_image_path = _normalise_optional_path(
+        row.get("image_local_path"), "image_local_path"
+    )
+    image_status = row.get("image_status")
+    if not isinstance(image_status, str) or not image_status:
+        raise MasterTableError(f"{prefix}: image_status must be a non-empty string.")
+
+    return {
+        "pair_key": pair_key,
+        "tweet_id": tweet_id,
+        "image_id": image_id,
+        "event_name": event_name,
+        "tweet_text": tweet_text,
+        "image_path": image_path,
+        "image_local_path": local_image_path,
+        "image_status": image_status,
+        "source_config": config_name,
+        "source_split": split,
+        "label_index": label_index,
+        "label_name": label_name,
+    }
+
+
+def _stable_pair_sort_key(row: Mapping[str, Any]) -> tuple[Any, ...]:
+    split_rank = OFFICIAL_SPLITS.index(row["source_split"])
+    return (
+        split_rank,
+        row["event_name"] or "",
+        row["tweet_id"],
+        row["image_id"],
+        row["pair_key"],
+    )
+
+
+def _sha256_path(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for block in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def _atomic_write_csv(rows: Sequence[Mapping[str, Any]], path: Path, columns: Sequence[str]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, temp_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=path.parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="") as handle:
+            writer = csv.DictWriter(
+                handle, fieldnames=list(columns), extrasaction="ignore",
+                lineterminator="\n",
+            )
+            writer.writeheader()
+            for row in rows:
+                writer.writerow(row)
+        os.replace(temp_name, path)
+    except Exception:
+        try:
+            os.unlink(temp_name)
+        except OSError:
+            pass
+        raise
+
+
+def build_master_tables(
+    input_dir: str | Path = "data/annotations",
+    output_dir: str | Path = "data/processed",
+    configs: Sequence[str] = SUPPORTED_CONFIGS,
+    splits: Sequence[str] = OFFICIAL_SPLITS,
+    overwrite: bool = False,
+) -> dict[str, Any]:
+    """Union source rows by tweet-image pair and write separate task label tables.
+
+    Duplicate identical rows within a task/split are collapsed and counted.
+    Conflicting labels, cross-split assignments, pair-key collisions, or
+    contradictory shared metadata fail before any output is written.
+    """
+    selected_configs = tuple(validate_config_name(c) for c in configs)
+    selected_splits = tuple(s for s in OFFICIAL_SPLITS if s in set(splits))
+    if not selected_configs:
+        raise ValueError("At least one supported config must be selected.")
+    if not selected_splits or len(selected_splits) != len(set(splits)):
+        raise ValueError(f"Splits must be a non-empty subset of {OFFICIAL_SPLITS}.")
+
+    source_root = Path(input_dir)
+    output_root = Path(output_dir)
+    master_path = output_root / "master_pairs.csv"
+    humanitarian_path = output_root / "humanitarian_labels.csv"
+    informative_path = output_root / "informative_labels.csv"
+    manifest_path = output_root / "master_table_manifest.json"
+    targets = [master_path, manifest_path]
+    if "humanitarian" in selected_configs:
+        targets.append(humanitarian_path)
+    if "informative" in selected_configs:
+        targets.append(informative_path)
+    if not overwrite:
+        existing = [str(path) for path in targets if path.exists()]
+        if existing:
+            raise FileExistsError(
+                "Refusing to overwrite existing master-table outputs: "
+                + ", ".join(existing) + ". Choose a new output directory or pass overwrite=True."
+            )
+
+    pair_records: dict[str, dict[str, Any]] = {}
+    pair_identity: dict[str, tuple[str, str]] = {}
+    pair_split: dict[str, str] = {}
+    task_labels: dict[str, dict[str, dict[str, Any]]] = {
+        config: {} for config in selected_configs
+    }
+    source_summaries: list[dict[str, Any]] = []
+    duplicate_counts: Counter[str] = Counter()
+    split_conflicts: list[str] = []
+    metadata_conflicts: list[str] = []
+    label_conflicts: list[str] = []
+
+    # Complete all reading and validation before touching output files.
+    for config_name in selected_configs:
+        for split in selected_splits:
+            source_path = source_root / f"{config_name}_{split}.jsonl"
+            source_row_count = 0
+            for line_number, raw_row in _read_jsonl_rows(source_path, config_name, split):
+                source_row_count += 1
+                row = _canonical_source_row(raw_row, config_name, split, line_number)
+                key = row["pair_key"]
+                identity = (row["tweet_id"], row["image_id"])
+                previous_identity = pair_identity.get(key)
+                if previous_identity is not None and previous_identity != identity:
+                    raise MasterTableError(
+                        f"Pair-key collision for {key!r}: {previous_identity!r} versus {identity!r}."
+                    )
+                pair_identity[key] = identity
+
+                previous_split = pair_split.get(key)
+                if previous_split is not None and previous_split != split:
+                    split_conflicts.append(
+                        f"{key}: {previous_split!r} versus {split!r} "
+                        f"(new source {config_name}/{split})"
+                    )
+                else:
+                    pair_split[key] = split
+
+                metadata = {
+                    name: row[name] for name in (
+                        "event_name", "tweet_text", "image_path", "image_local_path"
+                    )
+                }
+                if key not in pair_records:
+                    pair_records[key] = {
+                        **{name: row[name] for name in MASTER_PAIR_COLUMNS
+                           if name in row},
+                        "source_split": split,
+                        "source_configs": set(),
+                        "image_statuses": set(),
+                    }
+                else:
+                    existing = pair_records[key]
+                    for field, value in metadata.items():
+                        if existing[field] != value:
+                            metadata_conflicts.append(
+                                f"{key} field {field}: {existing[field]!r} versus {value!r} "
+                                f"({config_name}/{split})"
+                            )
+                pair_records[key]["source_configs"].add(config_name)
+                pair_records[key]["image_statuses"].add(row["image_status"])
+
+                label_record = {
+                    "pair_key": key,
+                    "source_split": split,
+                    "label_index": row["label_index"],
+                    "label_name": row["label_name"],
+                }
+                previous_label = task_labels[config_name].get(key)
+                if previous_label is not None:
+                    if previous_label == label_record:
+                        duplicate_counts[f"{config_name}/{split}"] += 1
+                        continue
+                    label_conflicts.append(
+                        f"{config_name} {key}: {previous_label['label_name']!r} "
+                        f"versus {label_record['label_name']!r}"
+                    )
+                else:
+                    task_labels[config_name][key] = label_record
+
+            source_summaries.append({
+                "config": config_name,
+                "split": split,
+                "source_file": source_path.name,
+                "rows_read": source_row_count,
+                "source_sha256": _sha256_path(source_path),
+            })
+
+    if split_conflicts:
+        details = "; ".join(sorted(set(split_conflicts))[:10])
+        raise MasterTableError(
+            f"Conflicting official split membership for {len(set(split_conflicts))} "
+            f"pair occurrence(s). No outputs were written. Details: {details}"
+        )
+    if metadata_conflicts:
+        details = "; ".join(sorted(set(metadata_conflicts))[:10])
+        raise MasterTableError(
+            f"Conflicting shared pair metadata in {len(set(metadata_conflicts))} "
+            f"comparison(s). No outputs were written. Details: {details}"
+        )
+    if label_conflicts:
+        details = "; ".join(sorted(set(label_conflicts))[:10])
+        raise MasterTableError(
+            f"Conflicting labels for duplicate task/pair rows in "
+            f"{len(set(label_conflicts))} comparison(s). No outputs were written. "
+            f"Details: {details}"
+        )
+
+    if not pair_records:
+        raise MasterTableError("No annotation rows were found; master table would be empty.")
+
+    master_rows: list[dict[str, Any]] = []
+    for key, record in pair_records.items():
+        configs_for_pair = record["source_configs"]
+        master_rows.append({
+            "pair_key": key,
+            "tweet_id": record["tweet_id"],
+            "image_id": record["image_id"],
+            "event_name": record["event_name"],
+            "tweet_text": record["tweet_text"],
+            "image_path": record["image_path"],
+            "image_local_path": record["image_local_path"],
+            "image_statuses": ";".join(sorted(record["image_statuses"])),
+            "source_configs": ";".join(sorted(configs_for_pair)),
+            "source_split": record["source_split"],
+            "has_humanitarian_label": "true" if "humanitarian" in configs_for_pair else "false",
+            "has_informative_label": "true" if "informative" in configs_for_pair else "false",
+        })
+    master_rows.sort(key=_stable_pair_sort_key)
+
+    label_rows_by_config: dict[str, list[dict[str, Any]]] = {}
+    for config_name, labels in task_labels.items():
+        rows = list(labels.values())
+        rows.sort(key=lambda row: _stable_pair_sort_key(pair_records[row["pair_key"]]))
+        label_rows_by_config[config_name] = rows
+
+    overlap_count = sum(
+        1 for row in master_rows
+        if row["has_humanitarian_label"] == "true"
+        and row["has_informative_label"] == "true"
+    )
+    counts_by_split = {
+        split: sum(1 for row in master_rows if row["source_split"] == split)
+        for split in selected_splits
+    }
+    label_counts = {
+        config: {
+            split: sum(1 for row in rows if row["source_split"] == split)
+            for split in selected_splits
+        }
+        for config, rows in label_rows_by_config.items()
+    }
+
+    output_root.mkdir(parents=True, exist_ok=True)
+    _atomic_write_csv(master_rows, master_path, MASTER_PAIR_COLUMNS)
+    if "humanitarian" in label_rows_by_config:
+        _atomic_write_csv(
+            label_rows_by_config["humanitarian"], humanitarian_path, TASK_LABEL_COLUMNS
+        )
+    if "informative" in label_rows_by_config:
+        _atomic_write_csv(
+            label_rows_by_config["informative"], informative_path, TASK_LABEL_COLUMNS
+        )
+
+    output_files = [master_path]
+    if "humanitarian" in label_rows_by_config:
+        output_files.append(humanitarian_path)
+    if "informative" in label_rows_by_config:
+        output_files.append(informative_path)
+    output_hashes = {
+        path.name: {"sha256": _sha256_path(path), "size_bytes": path.stat().st_size}
+        for path in output_files
+    }
+    manifest = {
+        "schema_version": 1,
+        "dataset_id": DATASET_ID,
+        "input_dir": str(source_root),
+        "output_dir": str(output_root),
+        "configs": list(selected_configs),
+        "splits": list(selected_splits),
+        "source_files": source_summaries,
+        "source_rows_total": sum(item["rows_read"] for item in source_summaries),
+        "identical_duplicate_rows_removed": dict(sorted(duplicate_counts.items())),
+        "unique_pair_rows": len(master_rows),
+        "cross_task_overlap_pairs": overlap_count,
+        "pairs_missing_humanitarian_label": sum(
+            1 for row in master_rows if row["has_humanitarian_label"] == "false"
+        ),
+        "pairs_missing_informative_label": sum(
+            1 for row in master_rows if row["has_informative_label"] == "false"
+        ),
+        "pair_counts_by_split": counts_by_split,
+        "label_counts_by_config_split": label_counts,
+        "output_files": output_hashes,
         "status": "complete",
     }
     _atomic_write_json(manifest, manifest_path)
