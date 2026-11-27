@@ -214,19 +214,12 @@ tests/
 
 ### Chunk 4 — Image preprocessing, features, and Colab workflow (Task 4) [overall effort: High]
 
-- **4A — Image path resolution and image-quality handling** [Medium]
-  - Implement path resolution for dataset paths and decoded image objects; convert to RGB; handle missing, corrupt, tiny, and unusual images with structured status records.
-  - Acceptance: fixtures cover valid, missing, corrupt, grayscale, and RGBA images; failures are recorded consistently.
-- **4B — CLIP image feature extractor** [High]
-  - Implement CLIP ViT-B/32 preprocessing and batched feature extraction with device handling, L2 normalisation, deterministic row order, and timing.
-  - Acceptance: mocked tests validate tensor/image preprocessing interfaces, output dimension contract, finite values and norms; real inference is verified in Colab.
-- **4C — ResNet-50 ablation extractor** [Medium-High]
-  - Implement the ImageNet preprocessing and 2048-d pooled representation for the ablation, sharing the same image validity decisions as CLIP.
-  - Acceptance: tests establish consistent kept/dropped pair identities across image extractors and verify output shape/normalisation.
+- **4A — Image path resolution and image-quality handling** [Medium] — DONE (2026-11-28). `preprocess_image` and `ImagePreprocessResult` in `src/crisismmd/image_features.py` resolve dataset/HF/PIL/byte sources safely, reject traversal and symlink escapes, apply EXIF orientation, convert to detached RGB with white alpha compositing, and report missing/unsafe/corrupt/tiny states without filtering. Tests cover the source and image-mode edge cases. CI run [46062395898](https://github.com/gul952/datamining/actions/runs/46062395898) passed compileall, 148 tests and the synthetic acquisition smoke test.
+- **4B — CLIP image feature extractor** [High] — DONE (2026-11-28). `extract_clip_embeddings` uses OpenCLIP ViT-B/32 with OpenAI pretrained QuickGELU weights, device selection, eval/inference mode, the paired image transform, 512-d float32 L2-normalised output, and row-aligned zero/status records for invalid inputs. D30 pins architecture/checkpoint compatibility. CI run [46062878754](https://github.com/gul952/datamining/actions/runs/46062878754) passed compileall, 174 tests and synthetic acquisition smoke test. Real inference remains Colab-only.
+- **4C — ResNet-50 ablation extractor** [Medium-High] — DONE (2026-11-28). `extract_resnet50_embeddings` uses Torchvision `ResNet50_Weights.IMAGENET1K_V2` and its matching transform; replaces the classifier with Identity for 2048-d pooled output; runs eval/inference mode and L2-normalises float32 features. D31 pins the weight choice. Mock tests verify loader, output, row alignment and error behaviour. CI run [46063192900](https://github.com/gul952/datamining/actions/runs/46063192900) passed compileall, 198 tests and synthetic acquisition smoke test. Real inference remains Colab-only.
 - **4D — Extraction manifests, checkpoints, and file-size-safe persistence** [High]
-  - Implement `.npy`/sparse storage, row index, manifest hashes, shapes, dtypes, extractor metadata, part splitting, and resumable per-split checkpoints.
-  - Acceptance: round-trip tests verify hashes and reconstructed row order; simulated large arrays split below the repository file-size target.
-- **4E — Colab notebook: download and audit stages** [High]
+  - Implement dense `.npy` and sparse CSR `.npz` feature storage with ordered pair-ID index, manifest hashes, shapes, dtypes, extractor metadata, parts under the 90 MiB limit, and resumable per-split checkpoints.
+  - Acceptance: round-trip tests verify hashes and reconstructed row order; simulated large arrays split below the repository file-size target.- **4E — Colab notebook: download and audit stages** [High]
   - Build the first idempotent notebook segment to install dependencies, read Colab Secrets without printing tokens, download data, build tables, and run the audit.
   - Acceptance: notebook schema validates; cells can be rerun safely; failure messages point to the exact corrective action.
 - **4F — Colab notebook: feature extraction, validation, and push stages** [High]
