@@ -1,6 +1,6 @@
 # CrisisMMD dataset audit report (Chunk 2)
 
-**Status:** Audit implementation, report framework and notebook are complete. **Real-data execution remains pending.** No row counts, quality rates, duplicate rates or leakage counts in this report are presented as measured CrisisMMD results.
+**Status:** Consolidated report and integrated notebook are complete. CI run [46060272485](https://github.com/gul952/datamining/actions/runs/46060272485) passed compilation, **48 tests**, the notebook synthetic-fixture integration test and the synthetic acquisition smoke test. **Real-data execution remains pending.** No row counts, quality rates, duplicate rates or leakage counts in this report are presented as measured CrisisMMD results.
 
 ## 1. Purpose and audit boundary
 
@@ -87,7 +87,7 @@ JSON summaries include denominators, issue counts, configured thresholds and SHA
 |---|---|
 | 2D unit and synthetic-fixture tests | Passed in CI (39 total tests at that checkpoint) |
 | 2E duplicate/leakage/label fixtures | Passed in CI (45 total tests after 2E integration) |
-| Notebook format validation | Required by the 2F test suite |
+| Notebook format and synthetic execution | Passed: notebook validates; its 2D/2E cells execute against synthetic 2C tables in CI (included in 48 passing tests) |
 | Real CrisisMMD download and image materialisation | **Pending user-run Colab / network-enabled environment** |
 | Real master pair counts, class/event distributions, missingness, image decode rates, duplicates and cross-split leakage | **Pending execution on real files; no values are claimed here** |
 | Timestamp distribution | Not available in the locked 2C master schema |
