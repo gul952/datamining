@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -167,6 +168,7 @@ def test_pair_key_order_mismatch_is_reported_and_raises(tmp_path):
     ids = [f"{split}-pair-2", f"{split}-pair-1", f"{split}-pair-0"]
     matrix = _unit_rows(3, EXPECTED["text_mpnet"])
     matrix[1] = 0.0
+    shutil.rmtree(features / "text_mpnet" / split)
     write_feature_split(
         features / "text_mpnet" / split,
         matrix,
@@ -188,6 +190,7 @@ def test_expected_neural_dimension_is_enforced(tmp_path):
     ids = [f"{split}-pair-{i}" for i in range(3)]
     matrix = _unit_rows(3, 7)
     matrix[1] = 0.0
+    shutil.rmtree(features / "text_mpnet" / split)
     write_feature_split(
         features / "text_mpnet" / split,
         matrix,
@@ -280,6 +283,7 @@ def test_non_unit_feature_vectors_are_flagged(tmp_path):
     matrix = _unit_rows(3, EXPECTED["text_mpnet"])
     matrix[0] *= 2.0
     matrix[1] = 0.0
+    shutil.rmtree(features / "text_mpnet" / split)
     write_feature_split(
         features / "text_mpnet" / split,
         matrix,
