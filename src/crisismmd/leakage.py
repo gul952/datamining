@@ -93,7 +93,8 @@ def _atomic_csv(path: Path, rows: Sequence[Mapping[str, Any]], columns: Sequence
     fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="") as f:
-            w = csv.DictWriter(f, fieldnames=columns, extrasaction="ignore", lineterminator="\n")
+            w = csv.DictWriter(f, fieldnames=columns, extrasaction="ignore", lineterminator="
+")
             w.writeheader()
             w.writerows(rows)
         os.replace(tmp, path)
@@ -109,7 +110,8 @@ def _atomic_json(path: Path, value: Mapping[str, Any]) -> None:
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             json.dump(value, f, indent=2, sort_keys=True, ensure_ascii=False)
-            f.write("\n")
+            f.write("
+")
         os.replace(tmp, path)
     except Exception:
         try: os.unlink(tmp)
@@ -268,7 +270,11 @@ def run_leakage_audit(processed_dir: str | Path = "data/processed",
                           [master_by_key.get(label["pair_key"], {"pair_key": label["pair_key"], "source_split": label["source_split"]})],
                           f"{task}: index={idx_text}, name={label['label_name']!r}, expected={expected!r}.",
                           "Correct from authoritative dataset ClassLabel metadata; never guess a remapping.")
-            if label["pair_key"] not in master_by_key:\n                add_issue("label_pair_missing_from_master", "high", "pair_key", label["pair_key"],\n                          [label], f"{task} label references no master pair.",\n                          "Rebuild or reconcile the 2C master and task-label exports.")\n            if label["pair_key"] in master_by_key and label["source_split"] != master_by_key[label["pair_key"]]["source_split"]:
+            if label["pair_key"] not in master_by_key:
+                add_issue("label_pair_missing_from_master", "high", "pair_key", label["pair_key"],
+                          [label], f"{task} label references no master pair.",
+                          "Rebuild or reconcile the 2C master and task-label exports.")
+            if label["pair_key"] in master_by_key and label["source_split"] != master_by_key[label["pair_key"]]["source_split"]:
                 add_issue("label_master_split_mismatch", "high", "pair_key", label["pair_key"],
                           [master_by_key[label["pair_key"]], label],
                           f"{task} label split={label['source_split']} but master split={master_by_key[label['pair_key']]['source_split']}.",
@@ -279,7 +285,8 @@ def run_leakage_audit(processed_dir: str | Path = "data/processed",
                           f"Multiple {task} label rows reference the same pair_key.",
                           "Resolve duplicate/conflicting source rows before modelling.")
 
-    # Cross-task overlap is expected; the two tasks have distinct target spaces.\n    for task, by_key in labels_index.items():
+    # Cross-task overlap is expected; the two tasks have distinct target spaces.
+    for task, by_key in labels_index.items():
         for key, rows in by_key.items():
             distinct = {(r["label_index"], r["label_name"]) for r in rows}
             if len(distinct) > 1:
