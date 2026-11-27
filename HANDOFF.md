@@ -1,6 +1,6 @@
 # HANDOFF (for Person 2's Claude)
 
-Status: **Phase 1 is in progress.** Chunks 0 and 1, checkpoints 2A–2F, 3A–3C, 4A–4F and 5A–5C are implemented and CI-validated. Real-data execution of 4E/4F remains pending Colab. Remaining work is tracked in small checkpoints in `HANDOFF_PLAN.md` section 8 and `PROGRESS.md`.
+Status: **Phase 1 is in progress.** Chunks 0 and 1, checkpoints 2A–2F, 3A–3C, 4A–4F, 5A–5C and 6A are implemented and CI-validated. Real-data execution of 4E/4F remains pending Colab. Remaining work is tracked in small checkpoints in `HANDOFF_PLAN.md` section 8 and `PROGRESS.md`.
 The final feature and label contract is in `HANDOFF_PLAN.md` section 6. Do not assume the features or baseline artefacts have been produced yet.
 
 ## What exists now
@@ -8,7 +8,7 @@ The final feature and label contract is in `HANDOFF_PLAN.md` section 6. Do not a
 - Repository scaffold and configuration; inspect the current tree before relying on any placeholder.
 - Core data/audit, text/image extractors, feature storage, both Colab workflows (4E/4F), 5A structural validation, 5B numerical diagnostics, and 5C report generation are implemented and CI-validated. No claim is made that the real dataset or pretrained models have been run yet; the Colab acceptance gate is documented in `docs/04_colab_run_guide.md`.
 - `docs/01_problem_formulation.md` is complete for the current stage, including a read-aloud problem card.
-- `DECISIONS.md` records D01-D31.
+- `DECISIONS.md` records D01-D32.
 - `requirements-core.txt` is intended for lightweight sandbox tests; neural feature extraction dependencies/model weights are Colab-only.
 - `HANDOFF_PLAN.md` section 8 is the fine-grained checkpoint plan. The active-session workflow proceeds through successive checkpoints without a new user prompt between them; each checkpoint retains its own tests, review, documentation, push and remote-verification gate.
 
@@ -37,7 +37,8 @@ The final feature and label contract is in `HANDOFF_PLAN.md` section 6. Do not a
 - Run instructions and final acceptance checklist: `docs/04_colab_run_guide.md`.
 - Completed checkpoint: **5A — structural and pair-alignment validation**. See `src/crisismmd/validation.py`, `scripts/validate_features.py`, `tests/test_feature_validation.py`, and `docs/05_feature_validation.md`. CI run [46066009425](https://github.com/gul952/datamining/actions/runs/46066009425) passed compileall, **244 tests**, and synthetic acquisition smoke test at commit `6a4b4220cafe693bc50191c201d684316ba251ec`. This is synthetic-only evidence; real feature validation still requires Colab.\n- Completed checkpoint: **5B — numerical and representation diagnostics**. See `src/crisismmd/feature_diagnostics.py`, `scripts/diagnose_features.py`, `tests/test_feature_diagnostics.py`, and `docs/05_feature_validation.md`. CI run [46068740748](https://github.com/gul952/datamining/actions/runs/46068740748) passed compileall, **251 tests**, and synthetic acquisition smoke test at commit `1a16471462a1178ef51d57405e642857db6755de`. Diagnostics are read-only and synthetic tests do not establish real-data results.
 - Completed checkpoint: **5C — validation report and evidence outputs**. See `src/crisismmd/validation_report.py`, `scripts/build_feature_validation_report.py`, `tests/test_validation_report.py`, and `docs/05_feature_validation.md`. CI run [46069071860](https://github.com/gul952/datamining/actions/runs/46069071860) passed compileall, **254 tests**, and synthetic acquisition smoke test at commit `767db02a36faf771c1f127ab5f276235f9b71947`. The builder combines 5A/5B outputs and preserves explicit skipped/limitation statuses.
-- Next checkpoint: **6A — shared experiment and split contract**. Continue automatically during the active work session after each checkpoint's independent gates pass.
+- Completed checkpoint: **6A — shared experiment and split contract**. See `src/crisismmd/experiment.py`, `scripts/build_experiment_contract.py`, `tests/test_experiment_contract.py`, and `docs/06_unimodal_baselines.md`. CI run [46069367480](https://github.com/gul952/datamining/actions/runs/46069367480) passed compileall, **262 tests**, and synthetic acquisition smoke test at commit `3081af0e15464806f846ebad93aa1fbe320e095c`.
+- Next checkpoint: **6B — Logistic Regression baseline**. Continue automatically during the active work session after each checkpoint's independent gates pass.
 - Real CrisisMMD acquisition is not yet verified; synthetic tests do not represent dataset results. The 2D audit is implemented but its real-data counts remain pending Colab.
 
 ## How to run (existing baseline smoke tests)
@@ -76,3 +77,10 @@ Re-run these after inspecting the current code; the historical record reports 4 
 - The report builder requires `features/validation/feature_alignment_report.json`, `feature_alignment_by_split.csv`, `label_validation.csv`, plus `results/feature_diagnostics/feature_diagnostics.json` and `projection_coordinates.csv`.
 - Default command: `python scripts/build_feature_validation_report.py`. It writes `results/tables/feature_validation.csv`, `cross_modal_agreement.csv`, `feature_validation_manifest.json`, figures under `results/figures/`, and `results/feature_validation_report.md`.
 - The report builder will only accept a passing 5A report with zero issues and zero filtered rows, plus a complete 5B report with `source_features_modified: false`. These files must come from the real Colab data run before they are cited as CrisisMMD results.
+
+
+## 6A experiment contract notes
+
+- `build_experiment_contract` creates one task/feature/classifier contract and uses the selected feature store's exact row order. Its output includes per-split labelled-row indices and label indices, class counts, pair-order hashes, deterministic seeds, train-only balanced weights, and stable output paths.
+- `transform_feature_splits` supports the default `none` scaling policy and an optional sparse-compatible StandardScaler fitted on train only. D32 records the rationale for no extra scaling by default.
+- Run the contract CLI after real Colab features and label tables exist; it loads hash-verified feature indices and refuses cross-split overlap or class-map inconsistencies.
