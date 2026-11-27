@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -222,7 +223,12 @@ def test_download_uses_resolved_revision_and_exports_manifest(tmp_path):
     assert calls[0][0] == DATASET_ID
     assert calls[0][2]["revision"] == "a" * 40
     assert manifest["resolved_revision"] == "a" * 40
-    record = json.loads((tmp_path / "annotations" / "humanitarian_train.jsonl").read_text())
+    completed = manifest["completed"][0]
+    annotation_path = tmp_path / "annotations" / "humanitarian_train.jsonl"
+    assert completed["annotation_file_name"] == annotation_path.name
+    assert completed["annotation_size_bytes"] == annotation_path.stat().st_size
+    assert completed["annotation_sha256"] == hashlib.sha256(annotation_path.read_bytes()).hexdigest()
+    record = json.loads(annotation_path.read_text())
     assert record["label_name"] == "affected_individuals"
     assert record["source_row_index"] == 0
 
