@@ -346,11 +346,8 @@ def test_device_detection_prefers_cuda_then_mps_then_cpu(monkeypatch):
 def test_explicit_device_bypasses_accelerator_probe(monkeypatch):
     from crisismmd.image_features import _detect_clip_device
 
-    monkeypatch.setattr(
-        "crisismmd.image_features._detect_clip_device",
-        lambda preferred=None: "unexpected",
-    )
-    assert _detect_clip_device("cpu") == "unexpected"
+    monkeypatch.setitem(sys.modules, "torch", None)
+    assert _detect_clip_device("cpu") == "cpu"
 
 
 def test_lazy_loaded_encoder_path_uses_torch_inference_mode(monkeypatch):
