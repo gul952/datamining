@@ -613,6 +613,9 @@ def download_crisismmd(
                     "dataset_fingerprint": getattr(dataset, "_fingerprint", None),
                     "image_status_counts": dict(status_counts),
                     "annotation_file": str(output_file),
+                    "annotation_file_name": output_file.name,
+                    "annotation_sha256": _sha256_path(output_file),
+                    "annotation_size_bytes": output_file.stat().st_size,
                 })
         manifest["status"] = "complete"
         _atomic_write_json(manifest, manifest_path)
