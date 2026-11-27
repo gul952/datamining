@@ -84,6 +84,7 @@ def test_feature_notebook_extracts_all_modalities_and_checks_pair_alignment():
         "extract_resnet50_embeddings(",
         "write_feature_split(",
         "load_feature_split(",
+        "validate_feature_alignment(",
         "CPU_SAMPLE_SIZE = 200",
         "saved_ids == expected_ids",
         "FEATURES_ROOT = WORKSPACE / \"features\"",
@@ -124,3 +125,14 @@ def test_download_notebook_imports_json_before_rerun_cache_checks():
     assert "download_manifest_path" in "\n".join(code_cells)
     assert "cached_master" in "\n".join(code_cells)
     assert "audit_outputs_match" in "\n".join(code_cells)
+
+
+
+def test_feature_validation_cli_is_available_and_documented():
+    path = REPO_ROOT / "scripts" / "validate_features.py"
+    source = path.read_text(encoding="utf-8")
+    compile(source, str(path), "exec")
+    assert "validate_feature_alignment(" in source
+    assert "--processed-dir" in source
+    assert "--features-dir" in source
+    assert "--output-dir" in source
