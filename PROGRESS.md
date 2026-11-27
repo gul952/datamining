@@ -45,11 +45,12 @@ Work is intentionally performed **one lettered checkpoint per user prompt**. Aft
 
 ## Current branch and next action
 
-- Planning branch: `planning/fine-grained-workplan`.
+- Planning branch: `planning/fine-grained-workplan` (documentation-only snapshot).
+- Active implementation branch: `phase1/person1-work` (created from the updated planning branch). All upcoming checkpoints must be committed here, not on `main`.
 - Revised detailed workflow: `HANDOFF_PLAN.md`, section 8.
 - Instructor approval: **user confirmed obtained on 2026-11-27**; approval is no longer a blocker.
 - Repository access: connected GitHub App has push permission (verified 2026-11-27).
-- **Next prompt:** `Continue with checkpoint 2A only.`
+- **Next prompt:** `Continue with checkpoint 2A only.` Work on `phase1/person1-work`.
 - Do not start 2B until 2A is tested, pushed, verified, and reported.
 
 ## Completion and environment notes
