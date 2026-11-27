@@ -118,3 +118,18 @@ def test_default_mlp_seed_set_is_the_locked_five_seed_ensemble():
     assert result["metadata"]["seeds"]==[42,43,44,45,46]
     assert len(result["models"])==5
     assert result["test_probabilities"].shape==(len(test_data[1]),3)
+
+
+def test_mlp_config_matches_supported_backend_and_default_search():
+    import yaml
+    repo_root=Path(__file__).resolve().parents[1]
+    config=yaml.safe_load((repo_root/"configs"/"config.yaml").read_text(encoding="utf-8"))
+    settings=config["models"]["mlp"]
+    assert settings["backend"]=="sklearn"
+    assert settings["hidden_grid"]==[128,256,512]
+    assert settings["learning_rate_grid"]==[0.001,0.0003]
+    assert settings["seeds"]==[42,43,44,45,46]
+    assert settings["dropout"] is None
+    assert "dropout_grid" not in settings
+    assert settings["max_epochs"]==100
+    assert settings["early_stop_patience"]==10
