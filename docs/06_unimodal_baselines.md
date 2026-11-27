@@ -180,3 +180,63 @@ No real CrisisMMD model scores, timings, or feature quality findings are claimed
 
 
 6C is complete at the code/CI level. Real model fitting, model-selection metrics, timings and prediction arrays are not available until real feature files are generated and the baseline commands run. CI synthetic fixtures prove the code path only; do not quote them as CrisisMMD results.
+
+
+## 6D — Out-of-fold probabilities and probability artefacts
+
+Implementation: `generate_oof_probability_artifacts` in `src/crisismmd/probabilities.py`; CLI: `scripts/run_oof_probabilities.py`; tests: `tests/test_oof_probabilities.py`.
+
+### Train OOF design
+
+The CLI runs the relevant 6B/6C baseline to recover the selected hyperparameters and full-train dev/test probabilities, then generates **five-fold stratified out-of-fold predictions for the task-labelled train rows**.
+
+For each fold:
+
+- Validation rows are held out completely from model fitting and fold-level class-weight calculation.
+- Balanced class weights are recomputed from that fold's fit rows only.
+- Logistic Regression uses the dev-selected C and fits only on fold-train rows.
+- MLP uses the dev-selected hidden width/learning rate and five seeds. Each fold model is trained on fold-train rows and uses the fixed official dev split for epoch early stopping; its OOF validation fold is never used for stopping.
+- If optional standard scaling is selected, a fresh `StandardScaler(with_mean=False)` is fitted separately on each fold's fit rows and applied to that fold's validation rows (and to dev inputs for MLP stopping). It is not fitted on the full train matrix for OOF prediction.
+
+Every labelled training row must receive exactly one OOF prediction. The generator fails on missing/duplicate fold assignments, class support smaller than the requested fold count, split overlap, bad probability rows or pair-key misalignment.
+
+### Dev and test probabilities
+
+The dev and test arrays are supplied by the 6B/6C baseline:
+- Dev probabilities come from the selected model(s) fitted on train only.
+- Test probabilities come from the final model(s) refitted on train+dev.
+- The generator does **not** accept test labels. Test probabilities are inference outputs only; 7A is responsible for the final test evaluation.
+
+### Output contract
+
+For `model_id = {task}__{feature}__{classifier}`:
+
+- `results/probabilities/{model_id}_train_oof.npy`
+- `results/probabilities/{model_id}_dev.npy`
+- `results/probabilities/{model_id}_test.npy`
+- `results/probabilities/{model_id}_metadata.json`
+- `results/probabilities/classes.json`: model ID to ordered class-name mapping.
+- `results/predictions/{model_id}_{train_oof|dev|test}.csv`: pair key, local row, original feature-row index, predicted class/index, confidence, and the OOF fold for train rows.
+
+All probability arrays are float32, finite, row-normalised and column-aligned to the 6A `class_order`. Metadata stores per-split row counts and pair-key/index hashes, fold assignments, fit/validation pair-key hashes, fold-specific class weights/scaler metadata, model parameters, timing, file hashes and the explicit `test_labels_accepted: false` flag. Each output file is written atomically.
+
+Run one experiment:
+
+```bash
+python scripts/run_oof_probabilities.py \
+  --processed-dir data/processed \
+  --features-dir features \
+  --task humanitarian \
+  --feature text_mpnet \
+  --classifier logistic_regression
+```
+
+Use `--classifier mlp` for the five-seed MLP; `--folds` defaults to 5. If a class has fewer labelled training examples than the fold count, reduce `--folds` explicitly rather than allowing invalid stratification.
+
+### Verification and limitations
+
+Tests exercise LR OOF generation, MLP fold-specific dev stopping, fold-only class weights/scalers, exact one-fold-per-training-row coverage, probability sums, aligned prediction CSVs, persisted class mapping and checksums, insufficient class support, overlapping split keys, invalid probabilities, and the absence of any test-label argument.
+
+The latest verified branch-head CI run is [46071150134](https://github.com/gul952/datamining/actions/runs/46071150134), commit `3c9a8855d517d6ed38fbd5f5149ab6a4a47762a5`. It passed compileall, **281 tests**, and synthetic acquisition smoke test. Synthetic fixture success does not establish that the real CrisisMMD baseline probabilities have been generated.
+
+Person 2 should consume the arrays only when their metadata and class order match the chosen task/feature/model. Do not join probability arrays by row number across different models without verifying the saved pair-key SHA-256/order.
