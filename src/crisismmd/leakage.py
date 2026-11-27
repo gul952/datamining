@@ -155,8 +155,8 @@ def run_leakage_audit(processed_dir: str | Path = "data/processed",
                       short_word_threshold: int = 3,
                       overwrite: bool = False) -> dict[str, Any]:
     """Audit all master pairs and labels. Never removes or rewrites source rows."""
-    if not 0 <= phash_threshold <= 16:
-        raise ValueError("phash_threshold must be between 0 and 16 (inclusive).")
+    if not 0 <= phash_threshold <= 4:
+        raise ValueError("phash_threshold must be between 0 and 4 (inclusive).")
     if short_word_threshold < 1:
         raise ValueError("short_word_threshold must be positive.")
     processed, root, output = Path(processed_dir), Path(image_root), Path(output_dir)
