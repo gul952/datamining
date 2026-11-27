@@ -854,11 +854,13 @@ def build_master_tables(
     contradictory shared metadata fail before any output is written.
     """
     selected_configs = tuple(validate_config_name(c) for c in configs)
-    selected_splits = tuple(s for s in OFFICIAL_SPLITS if s in set(splits))
-    if not selected_configs:
-        raise ValueError("At least one supported config must be selected.")
-    if not selected_splits or len(selected_splits) != len(set(splits)):
-        raise ValueError(f"Splits must be a non-empty subset of {OFFICIAL_SPLITS}.")
+    requested_splits = tuple(splits)
+    if not selected_configs or len(set(selected_configs)) != len(selected_configs):
+        raise ValueError("Select each supported config once; duplicate configs are not allowed.")
+    if (not requested_splits or len(set(requested_splits)) != len(requested_splits)
+            or any(split not in OFFICIAL_SPLITS for split in requested_splits)):
+        raise ValueError(f"Splits must be a non-empty, duplicate-free subset of {OFFICIAL_SPLITS}.")
+    selected_splits = tuple(s for s in OFFICIAL_SPLITS if s in set(requested_splits))
 
     source_root = Path(input_dir)
     output_root = Path(output_dir)
