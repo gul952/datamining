@@ -182,7 +182,7 @@ def test_normalised_record_is_json_serialisable(tmp_path):
     )
     assert row["image_status"] == "written_from_bytes"
     encoded = json.dumps(row)
-    assert "bytes" not in encoded
+    assert "image" not in row and "bytes" not in row  # raw image payloads never enter JSONL
     assert json.loads(encoded)["label_name"] == "affected_individuals"
 
 
