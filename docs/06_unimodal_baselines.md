@@ -120,3 +120,60 @@ Each C candidate records fit and dev-predict time, convergence status and iterat
 Tests cover dense and sparse matrices, stable probability class ordering and row sums, deterministic C selection and predictions/probabilities, missing classes, invalid C, misaligned labels, dimension mismatch, and joblib+metadata round-trip.
 
 The latest verified branch-head CI run is [46069807377](https://github.com/gul952/datamining/actions/runs/46069807377), commit `dac38d1126ddf8b3086b379ca6e9b8f6532af9ad`. It passed compileall, **268 tests**, and synthetic acquisition smoke test. The initial determinism test compared wall-clock timings exactly; it was corrected to compare model selection/iteration/probability results while retaining timing capture. These are synthetic code-path tests, not real CrisisMMD performance results.
+
+
+## 6C — Weighted five-seed MLP baseline
+
+Implementation: `train_mlp_baseline` and its helpers in `src/crisismmd/models.py`; CLI: `scripts/run_mlp.py`; tests: `tests/test_mlp.py`.
+
+### Backend choice and weighted training
+
+D21 selects the lightweight scikit-learn backend for sandbox compatibility. The implementation uses `sklearn.neural_network.MLPClassifier` with a single ReLU hidden layer, Adam optimiser and log-loss (cross-entropy). Train-derived class weights from 6A are converted to per-row `sample_weight` values and passed on every training epoch.
+
+The training loop uses `partial_fit` for one epoch at a time and evaluates dev macro-F1 after each epoch. Scikit-learn documents `partial_fit` as a single iteration update and supports `sample_weight` on it from version 1.7; this is why `requirements-core.txt` requires scikit-learn 1.7 or newer. See the [MLPClassifier API](https://scikit-learn.org/stable/modules/generated/sklearn.neural_network.MLPClassifier.html).
+
+### Search and early stopping
+
+Default grid and controls follow `configs/config.yaml`:
+
+- Hidden widths: 128, 256, 512.
+- Learning rates: 0.001, 0.0003.
+- Seeds: 42, 43, 44, 45, 46.
+- Maximum 100 epochs; dev-macro-F1 patience 10; batch size 128; Adam; ReLU; `alpha=0.0001`.
+
+For every hidden-width/learning-rate candidate and every seed, the model trains on train only. After each epoch it computes dev macro-F1. The best per-seed checkpoint is retained, and training stops after the configured number of epochs without a meaningful improvement. Candidate selection uses the **mean best dev macro-F1 across the five seeds**; ties prefer the smaller hidden layer, then the higher learning rate.
+
+To bound memory, models for non-winning candidates are released after their per-seed metrics are recorded. Only the winning candidate's five best train-only checkpoints are retained long enough to create the dev probability ensemble.
+
+### Final refit and outputs
+
+For the winning candidate, the final five models are separately refitted on train+dev for the best epoch count found for each corresponding seed. The same class weights computed from train only are applied to both train and dev rows. Test labels are not accepted by the trainer.
+
+- Dev probabilities are the mean of the five best checkpoints trained only on train.
+- Test probabilities are the mean of the five final models refitted on train+dev.
+- Probability columns follow the locked 6A class order and each row is checked to be finite and sum to one.
+- The five final seed models are persisted separately (for example `{model_id}_seed42.joblib`) and a shared `.metadata.json` records search results, best epochs, class weights/order, seeds, timings, and the train/dev/test boundary.
+
+Run one experiment:
+
+```bash
+python scripts/run_mlp.py \
+  --processed-dir data/processed \
+  --features-dir features \
+  --task humanitarian \
+  --feature text_mpnet
+```
+
+`--hidden-grid`, `--learning-rate-grid`, `--seeds`, `--max-epochs`, `--patience`, `--batch-size`, and `--scaling` allow controlled alternatives. The default five seeds remain 42–46.
+
+### Dropout limitation (explicit)
+
+The selected scikit-learn MLPClassifier backend does not implement dropout. We therefore do **not** apply or simulate dropout, and the config sets `dropout: null` (D34). The search retains the hidden-width and learning-rate dimensions supported by this backend. This is a documented implementation trade-off, not a claim that dropout was evaluated.
+
+### Verification and evidence boundary
+
+Tests cover dense and sparse matrices, train-only class weights, dev early stopping metadata, five-seed default, deterministic candidate selection and probability outputs, probability class order/row sums, final seed-model serialization and invalid alignment/settings.
+
+The latest verified CI run before the final config-consistency test is [46070531243](https://github.com/gul952/datamining/actions/runs/46070531243), commit `c2dfe0e9641f7464e93f856847a0ac7111002cc0`. It passed compileall, **275 tests**, and synthetic acquisition smoke test. The config cleanup was a subsequent commit and is being covered by a YAML contract test before 6C is marked DONE.
+
+No real CrisisMMD model scores, timings, or feature quality findings are claimed from these synthetic tests.
