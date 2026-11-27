@@ -41,3 +41,5 @@ Add new decisions below as D18, D19, ... with date, decision, reason.
 
 
 | D29 | 2026-11-28 | 2E duplicate detection uses a conservative Unicode-normalised text key (NFKC, casefold, URL/@mention removal, punctuation/whitespace normalisation), byte-exact image MD5, and pHash Hamming-distance candidates (default threshold 4). These are review flags only; official splits and rows are never altered. Non-English detection is only a disclosed character-script heuristic. | Makes likely duplicate/leakage candidates reproducible while avoiding automatic language classification or destructive deduplication. |
+
+| D30 | 2026-11-28 | Load the OpenAI CLIP ViT-B/32 checkpoint through OpenCLIP using the `ViT-B-32-quickgelu` model definition and `pretrained: openai`; retain 512-d output and L2 normalisation. | The OpenAI checkpoint was trained with QuickGELU; OpenCLIP documents using its QuickGELU architecture for OpenAI pretrained weights to avoid an activation mismatch. This preserves the intended D05 encoder rather than silently changing weights or activation. |
