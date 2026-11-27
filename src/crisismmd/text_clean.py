@@ -9,12 +9,14 @@ from __future__ import annotations
 import re
 from typing import Any
 
+import pandas as pd
+
 _URL_RE = re.compile(r"""(?ix)
     (?:https?://|ftp://|www\.)   # URL scheme or www prefix
     [^\s<>()\[\]{}"']+         # URL body
 """)
 _MENTION_RE = re.compile(r"(?<![\w])@[\w_]+", flags=re.UNICODE)
-_RT_PREFIX_RE = re.compile(r"^\s*RT\b\s*:?[ \t]*", flags=re.IGNORECASE)
+_RT_PREFIX_RE = re.compile(r"^\s*RT\b\s*:?[ \t]*(?:@[\w_]+:?[ \t]*)?", flags=re.IGNORECASE)
 _WHITESPACE_RE = re.compile(r"\s+")
 
 
@@ -28,12 +30,8 @@ def _as_text(value: Any) -> str:
             return ""
     except (TypeError, ValueError):
         pass
-    try:
-        import pandas as pd
-        if value is pd.NA:
-            return ""
-    except ImportError:
-        pass
+    if value is pd.NA:
+        return ""
     return str(value)
 
 
