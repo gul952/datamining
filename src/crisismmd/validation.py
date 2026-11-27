@@ -339,10 +339,11 @@ def validate_feature_alignment(
         split: int((master["source_split"] == split).sum())
         for split in selected_splits
     }
-    if set(master["source_split"].unique()) != set(selected_splits):
+    available_splits = set(master["source_split"].unique())
+    missing_requested_splits = set(selected_splits) - available_splits
+    if missing_requested_splits:
         raise FeatureValidationError(
-            f"Master table splits {sorted(master['source_split'].unique())} do not equal "
-            f"requested splits {sorted(selected_splits)}."
+            f"Master table is missing requested splits: {sorted(missing_requested_splits)}."
         )
 
     label_summary, issues = _validate_task_labels(processed_root, master)
