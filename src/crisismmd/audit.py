@@ -9,7 +9,6 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
-import math
 import os
 import tempfile
 from collections import Counter, defaultdict
@@ -37,7 +36,7 @@ AUDIT_OUTPUTS = (
 )
 TEXT_COLUMNS = (
     "source_split", "event_name", "pair_count", "denominator",
-    "null_text_count", "empty_or_whitespace_text_count", "nonempty_text_count",
+    "null_or_empty_text_field_count", "whitespace_only_text_count", "nonempty_text_count",
     "char_min", "char_median", "char_mean", "char_max",
     "word_min", "word_median", "word_mean", "word_max",
 )
@@ -49,7 +48,7 @@ IMAGE_COLUMNS = (
 )
 PAIR_COLUMNS = (
     "pair_key", "tweet_id", "image_id", "source_split", "event_name",
-    "tweet_text", "text_is_null", "text_is_empty_or_whitespace",
+    "tweet_text", "text_is_null_or_empty_field", "text_is_whitespace_only",
     "text_char_count", "text_word_count", "image_path", "image_local_path",
     "image_quality_status", "image_decode_status", "image_width",
     "image_height", "has_humanitarian_label", "has_informative_label",
@@ -287,7 +286,8 @@ def run_core_audit(
 
     quality_rows: list[dict[str, Any]] = []
     image_rows: list[dict[str, Any]] = []
-    image_counts: Counter[str] = Counter()
+    image_decode_counts: Counter[str] = Counter()
+    image_dimension_counts: Counter[str] = Counter()
     text_groups: dict[tuple[str, str], dict[str, Any]] = defaultdict(
         lambda: {"pairs": 0, "null": 0, "empty": 0, "chars": [], "words": []}
     )
@@ -306,9 +306,9 @@ def run_core_audit(
         text_chars = len(str(text_value)) if not is_null else None
         text_words = len(str(text_value).split()) if not is_null else None
         image_info = _image_audit(row, images, tiny_threshold)
-        image_counts[str(image_info["decode_status"])] += 1
+        image_decode_counts[str(image_info["decode_status"])] += 1
         if image_info["decode_status"] == "decoded":
-            image_counts["dimension_tiny" if image_info["quality_status"] == "tiny" else "dimension_usable"] += 1
+            image_dimension_counts[str(image_info["quality_status"])] += 1
 
         quality_row = {
             "pair_key": key,
@@ -317,8 +317,8 @@ def run_core_audit(
             "source_split": split,
             "event_name": event,
             "tweet_text": "" if text_value is None else text_value,
-            "text_is_null": str(is_null).lower(),
-            "text_is_empty_or_whitespace": str(is_empty).lower(),
+            "text_is_null_or_empty_field": str(is_null).lower(),
+            "text_is_whitespace_only": str(is_empty).lower(),
             "text_char_count": "" if text_chars is None else text_chars,
             "text_word_count": "" if text_words is None else text_words,
             "image_path": row.get("image_path", ""),
@@ -363,8 +363,8 @@ def run_core_audit(
             "event_name": event,
             "pair_count": group["pairs"],
             "denominator": group["pairs"],
-            "null_text_count": group["null"],
-            "empty_or_whitespace_text_count": group["empty"],
+            "null_or_empty_text_field_count": group["null"],
+            "whitespace_only_text_count": group["empty"],
             "nonempty_text_count": len(group["chars"]),
             "char_min": char_stats["min"],
             "char_median": char_stats["median"],
@@ -487,8 +487,8 @@ def run_core_audit(
                 })
 
     pair_denominator = len(master_rows)
-    null_text_count = sum(row["text_is_null"] == "true" for row in quality_rows)
-    empty_text_count = sum(row["text_is_empty_or_whitespace"] == "true" for row in quality_rows)
+    null_text_count = sum(row["text_is_null_or_empty_field"] == "true" for row in quality_rows)
+    empty_text_count = sum(row["text_is_whitespace_only"] == "true" for row in quality_rows)
     usable_text_count = pair_denominator - null_text_count - empty_text_count
     text_char_stats, text_word_stats = _stats(all_text_chars), _stats(all_text_words)
     summary: dict[str, Any] = {
@@ -499,13 +499,15 @@ def run_core_audit(
         "input_master_pairs_sha256": _sha256(master_path),
         "pair_population_denominator": pair_denominator,
         "pair_quality_rows_written": len(quality_rows),
-        "missing_or_null_text_pairs": null_text_count,
-        "empty_or_whitespace_text_pairs": empty_text_count,
+        "null_or_empty_text_field_pairs": null_text_count,
+        "whitespace_only_text_pairs": empty_text_count,
         "nonempty_text_pairs": usable_text_count,
         "text_character_count_stats_nonempty_only": text_char_stats,
         "text_whitespace_word_count_stats_nonempty_only": text_word_stats,
-        "image_status_counts_over_all_master_pairs": dict(sorted(image_counts.items())),
-        "image_status_denominator": pair_denominator,
+        "image_decode_status_counts_over_all_master_pairs": dict(sorted(image_decode_counts.items())),
+        "image_decode_status_denominator": pair_denominator,
+        "decoded_image_dimension_quality_counts": dict(sorted(image_dimension_counts.items())),
+        "decoded_image_dimension_quality_denominator": sum(image_dimension_counts.values()),
         "event_counts": {split: dict(sorted(
             (event, count) for (group_split, event), count in event_counts.items()
             if group_split == split
