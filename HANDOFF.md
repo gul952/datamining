@@ -1,12 +1,12 @@
 # HANDOFF (for Person 2's Claude)
 
-Status: **Phase 1 is in progress.** Chunks 0 and 1 and checkpoints 2A–2F, 3A–3C and 4A–4D are complete. Remaining work is tracked in small checkpoints in `HANDOFF_PLAN.md` section 8 and `PROGRESS.md`.
+Status: **Phase 1 is in progress.** Chunks 0 and 1 and checkpoints 2A–2F, 3A–3C and 4A–4F are implemented and CI-validated. Real-data execution of 4E/4F remains pending Colab. Remaining work is tracked in small checkpoints in `HANDOFF_PLAN.md` section 8 and `PROGRESS.md`.
 The final feature and label contract is in `HANDOFF_PLAN.md` section 6. Do not assume the features or baseline artefacts have been produced yet.
 
 ## What exists now
 
 - Repository scaffold and configuration; inspect the current tree before relying on any placeholder.
-- Core data, audit, text/image extraction, and feature-storage modules are implemented through checkpoint 4D; remaining work is tracked in `PROGRESS.md` and `HANDOFF_PLAN.md`.
+- Core data/audit, text/image extractors, feature storage, and both Colab workflows (4E/4F) are implemented and CI-validated. No claim is made that the real dataset or pretrained models have been run yet; the Colab acceptance gate is documented in `docs/04_colab_run_guide.md`.
 - `docs/01_problem_formulation.md` is complete for the current stage, including a read-aloud problem card.
 - `DECISIONS.md` records D01-D29.
 - `requirements-core.txt` is intended for lightweight sandbox tests; neural feature extraction dependencies/model weights are Colab-only.
@@ -32,7 +32,10 @@ The final feature and label contract is in `HANDOFF_PLAN.md` section 6. Do not a
 - Completed checkpoint: **4B — CLIP image feature extractor**. See `extract_clip_embeddings` in `src/crisismmd/image_features.py`, tests in `tests/test_clip_features.py`, and the updated `docs/04_image_preprocessing.md`. It implements batched 512-d float32 L2-normalised CLIP features, lazy device/model loading, row-aligned zero vectors/status records for invalid inputs, and valid-row indices for the shared D05 filter. D30 fixes OpenAI checkpoint/QuickGELU compatibility. CI run [46062878754](https://github.com/gul952/datamining/actions/runs/46062878754) passed compileall, 174 tests and synthetic acquisition smoke test. Real weights/inference remain a Colab gate.
 - Completed checkpoint: **4C — ResNet-50 image ablation extractor**. See `extract_resnet50_embeddings` in `src/crisismmd/image_features.py`, tests in `tests/test_resnet_features.py`, and `docs/04_image_preprocessing.md`. It uses explicit Torchvision `IMAGENET1K_V2` weights, the associated inference transform, an Identity classification head, 2048-d float32 L2-normalised pooled features, and row-aligned status metadata. D31 records the reproducible weights/normalisation policy. CI run [46063192900](https://github.com/gul952/datamining/actions/runs/46063192900) passed compileall, 198 tests and synthetic acquisition smoke test. Real weights/inference remain a Colab gate.
 - Completed checkpoint: **4D — extraction manifests, checkpoints and file-size-safe persistence**. See `src/crisismmd/feature_store.py`, `tests/test_feature_store.py` and `docs/04_feature_storage.md`. Dense NumPy and sparse CSR matrices are stored in ordered `pair_key` rows with SHA-256 manifest/index/part integrity, atomic resumable parts and a 90 MiB part limit. CI run [46063748572](https://github.com/gul952/datamining/actions/runs/46063748572) passed compileall, 221 tests and synthetic acquisition smoke test.
-- Next checkpoint: **4E — Colab download and audit notebook stages**. Continue automatically during the current active work session after each checkpoint's gates pass.
+- Completed 4E notebook: `notebooks/04_colab_download_audit.ipynb`. It performs full official split/config download, table construction, 2D/2E audits, and hash-checked rerun reuse. Acquisition JSONL hashes/sizes are now included in the manifest. CI run [46065077188](https://github.com/gul952/datamining/actions/runs/46065077188) passed compileall and 228 tests. Real download/audit still needs a successful Colab run.
+- Completed 4F notebook: `notebooks/04_colab_feature_extraction.ipynb`. It extracts MPNet/TF-IDF/CLIP/ResNet, stores Drive-backed pair-aligned features, validates outputs, times CPU sample, and optionally pushes only derived `features/` under a Colab Secret. CI run [46064745567](https://github.com/gul952/datamining/actions/runs/46064745567) passed 228 tests. Real inference and push are pending Colab.
+- Run instructions and final acceptance checklist: `docs/04_colab_run_guide.md`.
+- Next checkpoint: **5A — structural and pair-alignment validation**. Continue automatically during the current active work session after each checkpoint's gates pass.
 - Real CrisisMMD acquisition is not yet verified; synthetic tests do not represent dataset results. The 2D audit is implemented but its real-data counts remain pending Colab.
 
 ## How to run (existing baseline smoke tests)
