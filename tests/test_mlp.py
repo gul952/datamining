@@ -103,3 +103,18 @@ def test_mlp_rejects_bad_alignment_missing_classes_and_settings():
         train_mlp_baseline(tr[0],tr[1],dev[0],dev[1],test[0],
             class_order=("a","b","c"),train_class_weights=weights,
             hidden_grid=(8,),learning_rate_grid=(.01,),seeds=(42,),max_epochs=3,patience=4)
+
+
+def test_default_mlp_seed_set_is_the_locked_five_seed_ensemble():
+    from crisismmd.models import DEFAULT_MLP_SEEDS
+    tr,dev,test_data=_data()
+    result=train_mlp_baseline(
+        tr[0],tr[1],dev[0],dev[1],test_data[0],
+        class_order=("a","b","c"),train_class_weights=_weights(tr[1]),
+        hidden_grid=(8,),learning_rate_grid=(.01,),
+        max_epochs=2,patience=1,batch_size=16,
+    )
+    assert DEFAULT_MLP_SEEDS==(42,43,44,45,46)
+    assert result["metadata"]["seeds"]==[42,43,44,45,46]
+    assert len(result["models"])==5
+    assert result["test_probabilities"].shape==(len(test_data[1]),3)
