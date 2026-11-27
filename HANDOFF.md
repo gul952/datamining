@@ -1,6 +1,6 @@
 # HANDOFF (for Person 2's Claude)
 
-Status: **Phase 1 is in progress.** Chunks 0 and 1 and checkpoint 2A are complete. Checkpoint 2B code is pushed and CI verification is pending. Remaining work is tracked in small checkpoints in `HANDOFF_PLAN.md` section 8 and `PROGRESS.md`.
+Status: **Phase 1 is in progress.** Chunks 0 and 1 and checkpoints 2A and 2B are complete. Remaining work is tracked in small checkpoints in `HANDOFF_PLAN.md` section 8 and `PROGRESS.md`.
 The final feature and label contract is in `HANDOFF_PLAN.md` section 6. Do not assume the features or baseline artefacts have been produced yet.
 
 ## What exists now
@@ -8,7 +8,7 @@ The final feature and label contract is in `HANDOFF_PLAN.md` section 6. Do not a
 - Repository scaffold and configuration; inspect the current tree before relying on any placeholder.
 - `src/crisismmd/config.py` and `utils.py` are implemented; other modules may still be placeholders until their checkpoints are completed.
 - `docs/01_problem_formulation.md` is complete for the current stage, including a read-aloud problem card.
-- `DECISIONS.md` records D01-D24.
+- `DECISIONS.md` records D01-D26.
 - `requirements-core.txt` is intended for lightweight sandbox tests; neural feature extraction dependencies/model weights are Colab-only.
 - `HANDOFF_PLAN.md` section 8 is the fine-grained checkpoint plan. The intended workflow is one checkpoint per user prompt, with tests, review, progress update, push, and remote verification before moving on.
 
