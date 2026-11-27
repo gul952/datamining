@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -104,7 +105,7 @@ def test_all_empty_input_does_not_load_model_or_require_torch():
     assert matrix.shape == (3, DEFAULT_MPNET_DIM)
     assert np.count_nonzero(matrix) == 0
     assert metadata["device"] == "not_loaded_all_inputs_empty"
-    assert metadata["time_per_input_ms"] is None
+    assert metadata["time_per_input_ms"] is not None
 
 
 def test_string_input_is_treated_as_one_row():
@@ -112,6 +113,12 @@ def test_string_input_is_treated_as_one_row():
     matrix = extract_mpnet_embeddings("single row", model=model, expected_dim=4)
     assert matrix.shape == (1, 4)
     assert len(model.calls) == 1
+
+
+def test_scalar_pandas_na_is_treated_as_one_empty_row():
+    matrix = extract_mpnet_embeddings(pd.NA, expected_dim=4)
+    assert matrix.shape == (1, 4)
+    assert np.count_nonzero(matrix) == 0
 
 
 @pytest.mark.parametrize("batch_size", [0, -1, True, 1.5])
@@ -149,7 +156,7 @@ def test_explicit_device_does_not_require_torch():
     assert detect_torch_device("cpu") == "cpu"
 
 
-def test_batch_checkpoints_resume_without_reencoding(tmp_path):
+def test_batch_checkpoints_resume_without_reencoding(tmp_path, monkeypatch):
     texts = ["alpha", "", "bravo", "charlie", "delta"]
     first_model = FakeSentenceTransformer()
     first, first_meta = extract_mpnet_embeddings(
@@ -163,19 +170,24 @@ def test_batch_checkpoints_resume_without_reencoding(tmp_path):
     assert len(first_model.calls) == 2
     assert first_meta["encoded_batches"] == 2
 
-    second_model = FakeSentenceTransformer()
+    import crisismmd.text_features as text_features
+
+    monkeypatch.setattr(
+        text_features,
+        "detect_torch_device",
+        lambda *_: pytest.fail("a complete checkpoint must not reload PyTorch or MPNet"),
+    )
     second, second_meta = extract_mpnet_embeddings(
         texts,
-        model=second_model,
         expected_dim=4,
         batch_size=2,
         checkpoint_dir=tmp_path / "mpnet",
         return_metadata=True,
     )
     assert np.array_equal(first, second)
-    assert second_model.calls == []
     assert second_meta["reused_batches"] == 2
     assert second_meta["encoded_batches"] == 0
+    assert second_meta["device"] == "checkpoint_cache_reuse_no_model_load"
 
     manifest = json.loads((tmp_path / "mpnet" / "checkpoint_manifest.json").read_text())
     assert manifest["input_sha256"]
