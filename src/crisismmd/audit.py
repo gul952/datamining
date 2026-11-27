@@ -114,7 +114,8 @@ def _safe_relative(value: Any) -> str | None:
 def _image_audit(row: Mapping[str, Any], image_root: Path, tiny_threshold: int) -> dict[str, Any]:
     local = row.get("image_local_path")
     original = row.get("image_path")
-    relative = _safe_relative(local) or _safe_relative(original)
+    path_value = local if not _is_missing(local) else original
+    relative = _safe_relative(path_value)
     result: dict[str, Any] = {
         "resolved_relative_path": relative or "",
         "file_exists": "false",
@@ -127,7 +128,7 @@ def _image_audit(row: Mapping[str, Any], image_root: Path, tiny_threshold: int) 
     }
     if relative is None:
         # A populated but unsafe path is different from a genuinely absent path.
-        if not _is_missing(local) or not _is_missing(original):
+        if not _is_missing(path_value):
             result["decode_status"] = "unsafe_path"
         return result
 
@@ -418,7 +419,7 @@ def run_core_audit(
             if label_index is not None and 0 <= label_index < len(expected) and label.get("label_name") == expected[label_index]:
                 label_mapping_matches += 1
             event = _event(master.get("event_name"))
-            split = master.get("source_split", "") or "__missing_split__"
+            split = label.get("source_split", "") or "__missing_split__"
             class_group_denominators[(task, split, event)] += 1
             display_index = label_index if label_index is not None else -1
             display_name = label.get("label_name") or "__missing_label__"
@@ -525,7 +526,7 @@ def run_core_audit(
         },
         "tiny_image_threshold_pixels": tiny_threshold,
         "rows_filtered": 0,
-        "warning": "Counts describe the input files only. Synthetic fixture counts are not CrisisMMD findings.",
+        "warning": "Counts describe the input files only. When inputs are synthetic fixtures, these counts are not CrisisMMD findings.",
         "output_files": {},
         "status": "complete",
     }
@@ -546,8 +547,4 @@ def run_core_audit(
         for name in output_rows
     }
     _write_json(summary, output / "dataset_audit.json")
-    summary["output_files"]["dataset_audit.json"] = {
-        "sha256": _sha256(output / "dataset_audit.json"),
-        "size_bytes": (output / "dataset_audit.json").stat().st_size,
-    }
     return summary
