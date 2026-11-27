@@ -299,3 +299,47 @@ def test_cli_synthetic_generation_smoke(tmp_path):
     assert completed.returncode == 0, completed.stderr
     assert "not CrisisMMD data" in completed.stdout
     assert len(list(tmp_path.glob("*.jsonl"))) == 6
+
+
+def test_snapshot_fallback_loads_json_and_validates_card_labels(tmp_path):
+    snapshot = tmp_path / "snapshot"
+    annotation = snapshot / "humanitarian" / "train.json"
+    annotation.parent.mkdir(parents=True)
+    annotation.write_text("[]", encoding="utf-8")
+    (snapshot / "README.md").write_text(
+        "---\ndataset_info:\n"
+        "  - config_name: humanitarian\n"
+        "    features:\n"
+        "      - name: label\n"
+        "        dtype:\n"
+        "          class_label:\n"
+        "            names: [affected_individuals, infrastructure_and_utility_damage, "
+        "injured_or_dead_people, missing_or_found_people, not_humanitarian, "
+        "other_relevant_information, rescue_volunteering_or_donation_effort, vehicle_damage]\n"
+        "---\nCard\n",
+        encoding="utf-8",
+    )
+    dataset = FakeDataset([source_row(image=None)])
+    calls = []
+
+    def loader(dataset_id, config=None, **kwargs):
+        calls.append((dataset_id, config, kwargs))
+        if dataset_id == DATASET_ID:
+            raise OSError("primary Hub route unavailable")
+        assert dataset_id == "json"
+        assert kwargs["data_files"]["train"] == str(annotation)
+        return dataset
+
+    class FakeApi:
+        def dataset_info(self, dataset_id, revision):
+            return SimpleNamespace(sha="d" * 40)
+
+    manifest = download_crisismmd(
+        output_dir=tmp_path / "annotations", image_root=tmp_path / "images",
+        configs=("humanitarian",), splits=("train",), retries=0,
+        load_dataset_fn=loader, snapshot_download_fn=lambda **kw: snapshot,
+        datasets_module=FakeDatasetsModule, image_feature_cls=FakeImageFeature,
+        hf_api_factory=FakeApi, sleep_fn=lambda _: None,
+    )
+    assert manifest["completed"][0]["loader_mode"] == "snapshot_json_fallback"
+    assert any(call[0] == "json" for call in calls)
