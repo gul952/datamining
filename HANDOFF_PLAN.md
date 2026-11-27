@@ -2,7 +2,7 @@
 
 > **Read this whole file first.** It is written so a fresh Claude session can continue Person 1's work with no other context. Check `PROGRESS.md` for the current state, then continue from the first chunk that is not marked DONE.
 
-Last updated: 2026-11-28 · Status: **Chunks 0 and 1 and checkpoints 2A, 2B and 2C complete; checkpoint 2D is next.** Check `PROGRESS.md` for the verified current state.
+Last updated: 2026-11-28 · Status: **Chunks 0 and 1 and checkpoints 2A–2D complete; checkpoint 2E implementation is in place (CI verification pending).** Check `PROGRESS.md` for the verified current state.
 
 ---
 
