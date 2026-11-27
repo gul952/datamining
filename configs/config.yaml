@@ -1,0 +1,65 @@
+# Central configuration for Person 1 (Phase 1). Decision IDs refer to DECISIONS.md.
+seed: 42                      # D11 global seed
+mlp_seeds: [42, 43, 44, 45, 46]   # D11 / D07
+
+dataset:
+  name: CrisisMMD v2.0
+  hf_repo: QCRI/CrisisMMD
+  configs: [humanitarian, informative]   # D01, D15 (damage config out of scope)
+  splits: [train, dev, test]             # D03 official splits
+  pair_key: "{tweet_id}_{image_id}"      # D02
+
+paths:
+  annotations: data/annotations
+  processed: data/processed
+  images: data_image                     # never committed
+  features: features
+  results: results
+  tables: results/tables
+  figures: results/figures
+  predictions: results/predictions
+  probabilities: results/probabilities
+  models: results/models
+  logs: results/logs
+
+features:
+  text_primary:   {name: all-mpnet-base-v2, hf_id: sentence-transformers/all-mpnet-base-v2, dim: 768, l2_normalise: true}   # D04
+  image_primary:  {name: clip-vit-b32, hf_id: openai/clip-vit-base-patch32, open_clip: ViT-B-32, dim: 512, l2_normalise: true}  # D05
+  text_ablation:  {name: tfidf, ngram_range: [1, 2], max_features: 20000, fit_on: train}            # D06
+  image_ablation: {name: resnet50-imagenet, dim: 2048}                                              # D06
+  max_npy_mb: 90                                                                                    # D12
+  float16_if_over_max: true
+
+text_cleaning:                 # D16
+  neural: {strip_urls: true, strip_mentions: true, strip_rt: true, drop_hash_symbol: true, emoji: keep, normalise_whitespace: true}
+  tfidf:  {lowercase: true, strip_urls: true, strip_mentions: true, strip_rt: true, drop_hash_symbol: true, stopwords: none, token_pattern: "\\w+"}
+  fallback_to_original_if_empty: true
+
+models:                        # D07, D14
+  class_weight: balanced
+  logreg:
+    C_grid: [0.01, 0.1, 1.0, 10.0, 100.0]
+    max_iter: 2000
+  mlp:
+    hidden: [256]              # grid on dev: width and dropout and lr
+    hidden_grid: [128, 256, 512]
+    dropout_grid: [0.0, 0.3]
+    lr_grid: [0.001, 0.0003]
+    max_epochs: 100
+    early_stop_patience: 10
+    batch_size: 128
+    weighted_cross_entropy: true
+    backend: torch             # fallback: sklearn MLPClassifier (log it)
+  oof_folds: 5                 # D08
+
+evaluation:                    # D08, D09, D17
+  primary_metric: macro_f1
+  bootstrap_resamples: 1000
+  ci: 0.95
+  tune_on: dev
+  score_test_once: true
+  per_event: true
+
+timing:                        # D10
+  cpu_sample_size: 200
+  fit_repeats: 3

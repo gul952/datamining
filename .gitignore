@@ -1,11 +1,28 @@
+# Python / notebooks
 __pycache__/
+*.pyc
 .ipynb_checkpoints/
+.pytest_cache/
+.venv/
+venv/
+
+# Secrets (never commit)
 .env
 *token*
 .git-credentials
+
+# Raw images (never commit, D12)
 data_image/
 *.jpg
 *.jpeg
+# PNGs are allowed only inside results/figures
+*.png
+!results/figures/*.png
+!results/figures/**/*.png
+
+# Model weights
 *.pt
+*.pth
 *.bin
 *.safetensors
+*.ckpt
