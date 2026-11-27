@@ -2,7 +2,7 @@
 
 > **Read this whole file first.** It is written so a fresh Claude session can continue Person 1's work with no other context. Check `PROGRESS.md` for the current state, then continue from the first chunk that is not marked DONE.
 
-Last updated: 2026-11-28 · Status: **Chunks 0 and 1, checkpoints 2A–2F, 3A–3C, 4A–4F and 5A implemented and CI-validated. Real Colab runs for 4E/4F remain pending.** Check `PROGRESS.md` for the verified current state.
+Last updated: 2026-11-28 · Status: **Chunks 0 and 1, checkpoints 2A–2F, 3A–3C, 4A–4F, 5A and 5B implemented and CI-validated. Real Colab runs for 4E/4F remain pending.** Check `PROGRESS.md` for the verified current state.
 
 ---
 
@@ -224,9 +224,7 @@ tests/
 ### Chunk 5 — Feature validation (Task 5) [overall effort: High]
 
 - **5A — Structural and alignment validation** [Medium-High] — **DONE**. `src/crisismmd/validation.py` validates master uniqueness/splits, task label subsets and class mapping, hash-verified dense/sparse feature stores, exact pair-key order/count, dimensions, finite values, L2 norms, MPNet empty-text zero semantics, and image sidecar integrity/status semantics. CLI: `scripts/validate_features.py`; tests: `tests/test_feature_validation.py`; integration: `notebooks/04_colab_feature_extraction.ipynb`; documentation: `docs/05_feature_validation.md`. CI run [46066009425](https://github.com/gul952/datamining/actions/runs/46066009425) at `6a4b4220cafe693bc50191c201d684316ba251ec` passed compileall, **244 tests**, and synthetic acquisition smoke test. Real-data validation remains pending Colab.
-- **5B — Numerical and representation diagnostics** [High]
-  - Validate L2 norms, per-dimension variance, duplicate embeddings, nearest-neighbour class purity, centroid separation, PCA/t-SNE (bounded subsamples), and cross-modal agreement where labels align.
-  - Acceptance: diagnostics run on controlled synthetic matrices, guard against too-small samples, and never alter source features.
+- **5B — Numerical and representation diagnostics** [High] — **DONE**. `src/crisismmd/feature_diagnostics.py`, `scripts/diagnose_features.py`, and `tests/test_feature_diagnostics.py` add per-dimension variance, duplicate-row counts, labelled cosine nearest-neighbour purity, class-centroid separation, bounded PCA/TruncatedSVD and t-SNE, and cross-modal pairwise-similarity agreement. The API performs a 5A preflight and leaves source features unchanged. CI run [46068740748](https://github.com/gul952/datamining/actions/runs/46068740748) at `1a16471462a1178ef51d57405e642857db6755de` passed compileall, **251 tests**, and synthetic acquisition smoke test. Real data diagnostics remain pending Colab.
 - **5C — Validation report and evidence outputs** [Medium]
   - Produce `results/tables/feature_validation.csv`, figures, and `docs/05_feature_validation.md` with explicit pass/fail and known limitations.
   - Acceptance: report paths and checks match the actual generated artefacts; all expected checks are represented.
