@@ -211,6 +211,11 @@ def preprocess_image(
             )
 
     if isinstance(payload, (str, Path)):
+        if _missing(payload):
+            return _failed_result(
+                status="missing_image", source_kind=source_kind,
+                tiny_threshold=threshold,
+            )
         raw_path = Path(payload).expanduser()
         if raw_path.is_absolute():
             candidate = raw_path.resolve()
