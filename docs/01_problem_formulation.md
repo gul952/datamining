@@ -52,7 +52,7 @@ Target: `label` from the Hugging Face config `humanitarian` (official `train`, `
 | `other_relevant_information` | Relevant to the disaster but fits none of the categories above. |
 | `not_humanitarian` | Not useful for humanitarian aid (unrelated, commentary, not informative). |
 
-Label names and index order are **verified from the real annotation files in Chunk 2**; any difference from this list is logged as a new decision. Class counts per split: `[REAL: see docs/02_dataset_audit.md]`.
+Label names and index order shown above match the **published Hugging Face dataset-card metadata**. The loader must verify the actual `Dataset.features["label"].names` mapping in checkpoint 2B; any mismatch is logged as a new decision. Class counts per split: `[REAL: see docs/02_dataset_audit.md]`.
 
 ## 5. Intended outcome: disaster-response triage
 
