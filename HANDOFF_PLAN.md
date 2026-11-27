@@ -2,7 +2,7 @@
 
 > **Read this whole file first.** It is written so a fresh Claude session can continue Person 1's work with no other context. Check `PROGRESS.md` for the current state, then continue from the first chunk that is not marked DONE.
 
-Last updated: 2026-11-28 · Status: **Chunks 0 and 1, checkpoints 2A–2F, 3A–3C, 4A–4F, 5A–5C and 6A implemented and CI-validated. Real Colab runs for 4E/4F remain pending.** Check `PROGRESS.md` for the verified current state.
+Last updated: 2026-11-28 · Status: **Chunks 0 and 1, checkpoints 2A–2F, 3A–3C, 4A–4F, 5A–5C and 6A–6B implemented and CI-validated. Real Colab runs for 4E/4F remain pending.** Check `PROGRESS.md` for the verified current state.
 
 ---
 
@@ -230,9 +230,7 @@ tests/
 ### Chunk 6 — Unimodal baselines (Task 6) [overall effort: Max]
 
 - **6A — Shared experiment and split contract** [Medium-High] — **DONE**. `src/crisismmd/experiment.py` and `scripts/build_experiment_contract.py` fix the official class order, train-only balanced weights, official split exclusivity, feature-index-authoritative row alignment, seeds, scaling policy and model/probability names. D32 chooses no extra scaling by default, with optional train-fitted StandardScaler(with_mean=False). Tests: `tests/test_experiment_contract.py`. CI run [46069367480](https://github.com/gul952/datamining/actions/runs/46069367480) at `3081af0e15464806f846ebad93aa1fbe320e095c` passed compileall, **262 tests**, and synthetic acquisition smoke test.
-- **6B — Logistic Regression baseline** [High]
-  - Implement LR for dense and sparse inputs; choose C using dev macro-F1 only; refit using the approved train policy; persist model and metadata.
-  - Acceptance: synthetic imbalanced multi-class tests verify class weights, deterministic tuning, and model serialization.
+- **6B — Logistic Regression baseline** [High] — **DONE**. `src/crisismmd/models.py` and `scripts/run_logistic_regression.py` implement dense/sparse Logistic Regression; C is selected on dev macro-F1 from train-fit candidates, with deterministic tie-break; the final estimator is refitted on train+dev using train-only weights, and test labels are not passed to the trainer (D33). Model and metadata persistence are covered in `tests/test_logistic_regression.py`. CI run [46069807377](https://github.com/gul952/datamining/actions/runs/46069807377) at `dac38d1126ddf8b3086b379ca6e9b8f6532af9ad` passed compileall, **268 tests**, and synthetic acquisition smoke test.
 - **6C — MLP baseline** [High]
   - Implement one-hidden-layer MLP with weighted loss, fixed seeds 42–46, early stopping on dev, and logged hyperparameters/timing.
   - Acceptance: tests verify reproducible seed handling, early-stopping boundary, and output class order.
