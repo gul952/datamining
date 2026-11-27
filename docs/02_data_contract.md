@@ -17,9 +17,9 @@
 | Licence | CC BY-NC-SA 4.0; non-commercial use, attribution and share-alike obligations apply |
 | Row meaning | One annotated tweet-image pair, not necessarily one unique tweet |
 
-The dataset card advertises 18,082 examples per configuration: 13,608 train, 2,237 dev and 2,237 test. Treat these as **metadata expectations**, not measured results from this repository. The same card separately reports 16,058 tweet texts and 18,082 images in its version 2.0 summary. A tweet can therefore be associated with more than one image; `tweet_id` alone must not be used as the row key.
+The dataset card advertises the following split sizes for both project configurations. These are **repository metadata expectations**, not measured results from this checkout.\n\n| Configuration | Train | Dev | Test | Total rows advertised |\n|---|---:|---:|---:|---:|\n| `humanitarian` | 13,608 | 2,237 | 2,237 | 18,082 |\n| `informative` | 13,608 | 2,237 | 2,237 | 18,082 |\n| `damage` (excluded) | 2,468 | 529 | 529 | 3,526 |\n\nThe card's v2.0 summary separately reports 16,058 tweet texts and 18,082 images. Keep that distinction explicit: a row represents an annotated tweet-image pairing, not necessarily a unique tweet, and `tweet_id` alone must not be used as the row key. Do not infer per-split counts of unique tweets from these example counts.
 
-Source: [official CrisisMMD dataset card and schema](https://huggingface.co/datasets/QCRI/CrisisMMD/blob/main/README.md).
+Source: [official CrisisMMD dataset card and schema](https://huggingface.co/datasets/QCRI/CrisisMMD/blob/main/README.md), especially the published `dataset_info` split sizes and `ClassLabel` feature definitions.
 
 ## 2. Expected row schema
 
