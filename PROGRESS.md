@@ -8,7 +8,7 @@ Work is intentionally performed **one lettered checkpoint per user prompt**. Aft
 | Problem | 1 — problem formulation | High | DONE (2026-11-27; existing tag `chunk1-done`) |
 | Data audit | 2A — reconnaissance and data contract | Low | DONE (2026-11-27; data contract + repo gap review committed) |
 | Data audit | 2B — robust dataset acquisition | Medium-High | DONE (2026-11-28; CI green, 20 tests passed) |
-| Data audit | 2C — pair keys, master table, label tables | High | NEXT |
+| Data audit | 2C — pair keys, master table, label tables | High | DONE (2026-11-28; CI green, 34 tests passed) |
 | Data audit | 2D — core data-quality audit | Medium-High | NEXT |
 | Data audit | 2E — duplicates, leakage, label consistency | High | NOT STARTED |
 | Data audit | 2F — report and notebook integration | Medium-High | NOT STARTED |
