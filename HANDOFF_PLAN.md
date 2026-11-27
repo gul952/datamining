@@ -2,14 +2,14 @@
 
 > **Read this whole file first.** It is written so a fresh Claude session can continue Person 1's work with no other context. Check `PROGRESS.md` for the current state, then continue from the first chunk that is not marked DONE.
 
-Last updated: 2026-11-28 · Status: **Chunks 0 and 1, checkpoints 2A–2F, 3A–3C and 4A complete.** Check `PROGRESS.md` for the verified current state.
+Last updated: 2026-11-28 · Status: **Chunks 0 and 1, checkpoints 2A–2F, 3A–3C and 4A–4B complete.** Check `PROGRESS.md` for the verified current state.
 
 ---
 
 ## 0. How to use this file (instructions to the next Claude)
 
 1. Read sections 1-4 (context, constraints, standing instructions, decisions), then use the lettered checkpoints in section 8 in order during the active continuation.
-2. Open `PROGRESS.md`. Continue at the first checkpoint not marked DONE; do exactly one checkpoint per user continuation prompt.
+2. Open `PROGRESS.md`. Continue at the first checkpoint not marked DONE. During an active user-authorised continuation, proceed through successive checkpoints in order; keep every checkpoint's acceptance gate independent.
 3. Push and verify after every checkpoint using the branch protocol in section 7; once a gate passes, proceed to the next checkpoint without waiting for a new user prompt during the active session.
 4. Update `PROGRESS.md`, `DECISIONS.md`, `HANDOFF.md`, `CHANGELOG.md` at the end of every chunk.
 5. **Do not ask the user project questions.** Make the decision that maximises the rubric, log it in `DECISIONS.md` with the reason, and continue. Only ask the user for things only they can do (section 12).
