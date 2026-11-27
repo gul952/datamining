@@ -51,7 +51,8 @@ Work is intentionally performed **one lettered checkpoint per user prompt**. Aft
 - Instructor approval: **user confirmed obtained on 2026-11-27**; approval is no longer a blocker.
 - Repository access: connected GitHub App has push permission (verified 2026-11-27).
 - **Next checkpoint:** `2C — pair keys, master table, label tables` on `phase1/person1-work`.
-- 2A completed: official schema and split metadata documented in `docs/02_data_contract.md`; implementation gaps recorded; class-label metadata verification decision D25 logged.\n- 2B completed: robust loader, CLI, image materialiser, retry/snapshot fallback, JSONL export and manifest are committed. CI run `46055341295` succeeded: `compileall` passed, **20 tests passed**, and synthetic CLI smoke test passed. Real Hub download remains unverified here; the sandbox cannot access `huggingface.co`.
+- 2A completed: official schema and split metadata documented in `docs/02_data_contract.md`; implementation gaps recorded; class-label metadata verification decision D25 logged.
+- 2B completed: robust loader, CLI, image materialiser, retry/snapshot fallback, JSONL export and manifest are committed. CI run `46055341295` succeeded: `compileall` passed, **20 tests passed**, and synthetic CLI smoke test passed. Real Hub download remains unverified here; the sandbox cannot access `huggingface.co`.
 
 ## Completion and environment notes
 
