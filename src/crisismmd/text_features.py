@@ -158,7 +158,10 @@ def extract_mpnet_embeddings(
     if isinstance(texts, (str, bytes)) or texts is None:
         source_texts = [texts]
     else:
-        source_texts = list(texts)
+        try:
+            source_texts = list(texts)
+        except TypeError:
+            source_texts = [texts]
     if isinstance(batch_size, bool) or not isinstance(batch_size, int) or batch_size < 1:
         raise ValueError("batch_size must be a positive integer")
     if isinstance(expected_dim, bool) or not isinstance(expected_dim, int) or expected_dim < 1:
@@ -183,12 +186,105 @@ def extract_mpnet_embeddings(
             "l2_normalized": bool(normalize),
             "batch_size": batch_size,
             "total_time_s": round(time.perf_counter() - started, 6),
-            "time_per_input_ms": None,
+            "time_per_input_ms": (
+                round((time.perf_counter() - started) * 1000 / len(cleaned), 6)
+                if cleaned else None
+            ),
             "checkpoint_dir": str(checkpoint_dir) if checkpoint_dir is not None else None,
             "reused_batches": 0,
             "encoded_batches": 0,
         }
         return (output, metadata) if return_metadata else output
+
+    # Fast path: if every batch is already present and verified, reuse the
+    # feature matrix without importing PyTorch or loading/downloading MPNet.
+    if checkpoint_dir is not None:
+        preflight_dir = Path(checkpoint_dir)
+        preflight_manifest_path = preflight_dir / "checkpoint_manifest.json"
+        if preflight_manifest_path.is_file():
+            try:
+                cached_manifest = json.loads(
+                    preflight_manifest_path.read_text(encoding="utf-8")
+                )
+            except (OSError, json.JSONDecodeError) as exc:
+                raise ValueError(
+                    f"Cannot read MPNet checkpoint manifest: {preflight_manifest_path}"
+                ) from exc
+            expected_contract = {
+                "format_version": 1,
+                "input_sha256": _input_fingerprint(cleaned),
+                "model_name": model_name,
+                "batch_size": batch_size,
+                "expected_dim": expected_dim,
+                "normalize": bool(normalize),
+                "row_count": len(cleaned),
+                "active_row_count": len(active_rows),
+            }
+            for key, value in expected_contract.items():
+                if cached_manifest.get(key) != value:
+                    raise ValueError(
+                        f"MPNet checkpoint is incompatible: {key} differs. "
+                        "Use a new checkpoint_dir or the original extraction inputs/settings."
+                    )
+            cached_batches = cached_manifest.get("batches")
+            if not isinstance(cached_batches, dict):
+                raise ValueError("MPNet checkpoint manifest has no valid batch map.")
+            expected_batch_count = (len(active_rows) + batch_size - 1) // batch_size
+            expected_keys = {str(i) for i in range(expected_batch_count)}
+            if expected_keys.issubset(cached_batches):
+                for batch_number, offset in enumerate(range(0, len(active_rows), batch_size)):
+                    row_indices = active_rows[offset : offset + batch_size]
+                    entry = cached_batches[str(batch_number)]
+                    filename = entry.get("file")
+                    if not isinstance(filename, str) or Path(filename).name != filename:
+                        raise ValueError(
+                            f"MPNet checkpoint batch {batch_number} has an unsafe filename."
+                        )
+                    chunk_path = preflight_dir / filename
+                    if entry.get("row_indices") != row_indices or not chunk_path.is_file():
+                        raise ValueError(
+                            f"MPNet checkpoint batch {batch_number} is missing or has incompatible row indices."
+                        )
+                    if _sha256_file(chunk_path) != entry.get("sha256"):
+                        raise ValueError(
+                            f"MPNet checkpoint batch {batch_number} failed SHA-256 verification."
+                        )
+                    chunk = np.load(chunk_path, allow_pickle=False)
+                    if (
+                        chunk.shape != (len(row_indices), expected_dim)
+                        or chunk.dtype != np.float32
+                        or entry.get("shape") != list(chunk.shape)
+                        or entry.get("dtype") != "float32"
+                    ):
+                        raise ValueError(
+                            f"MPNet checkpoint batch {batch_number} has an invalid shape or dtype."
+                        )
+                    if not np.isfinite(chunk).all():
+                        raise ValueError(
+                            f"MPNet checkpoint batch {batch_number} contains non-finite values."
+                        )
+                    output[row_indices] = chunk
+                total_time = time.perf_counter() - started
+                metadata = {
+                    "model_name": model_name,
+                    "device": "checkpoint_cache_reuse_no_model_load",
+                    "row_count": len(cleaned),
+                    "encoded_row_count": len(active_rows),
+                    "empty_row_count": len(cleaned) - len(active_rows),
+                    "embedding_dim": expected_dim,
+                    "dtype": "float32",
+                    "l2_normalized": bool(normalize),
+                    "batch_size": batch_size,
+                    "total_time_s": round(total_time, 6),
+                    "time_per_input_ms": (
+                        round(total_time * 1000 / len(cleaned), 6) if cleaned else None
+                    ),
+                    "checkpoint_dir": str(preflight_dir),
+                    "reused_batches": expected_batch_count,
+                    "encoded_batches": 0,
+                    "total_batches": expected_batch_count,
+                }
+                return (output, metadata) if return_metadata else output
 
     if model is None:
         selected_device = detect_torch_device(device)
