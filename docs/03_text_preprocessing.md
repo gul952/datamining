@@ -2,9 +2,7 @@
 
 ## Scope and status
 
-This checkpoint defines the two deterministic text-cleaning paths required by D16.
-It does **not** download models, fit a vectorizer, or claim anything about the real
-CrisisMMD corpus. Those are handled by checkpoints 3B, 3C and the later Colab run.
+This document records the deterministic D16 cleaning contract, the MPNet extractor (3B), and the train-only TF-IDF extractor (3C). It does **not** claim real CrisisMMD feature results; real acquisition and neural inference remain a Colab gate.
 
 Implementation: `src/crisismmd/text_clean.py`.
 
@@ -106,3 +104,80 @@ assert vectors.shape == (len(cleaned_texts), 768)
 ### Verification boundary
 
 CI tests inject a deterministic fake encoder to verify dimensions, float32 dtype, finite values, L2 norms, batching, row alignment, empty-text handling, model errors, checkpoint resume, and SHA-256 tamper detection. They do **not** download MPNet weights or constitute real CrisisMMD inference. Actual model loading, GPU/device behaviour, extraction timing and output validation remain a Colab verification gate.
+
+## Train-only TF-IDF features (Checkpoint 3C)
+
+Implementation: `src/crisismmd/text_features.py`.
+
+Use `fit_tfidf_features(train_texts, dev_texts=..., test_texts=...)` to fit the
+vectorizer on the training split and transform optional development/test splits.
+The function makes exactly one fitting call, `fit_transform(cleaned_train)`;
+development and test rows are passed only to `transform`. The fitted vocabulary
+and IDF weights are therefore determined by train text alone.
+
+Default settings follow D06 and D16:
+
+| Setting | Value |
+|---|---|
+| Analyzer | word |
+| N-gram range | (1, 2) |
+| Maximum vocabulary size | 20,000 |
+| Token pattern | `(?u)\b\w+\b` (single-character tokens allowed) |
+| Stopwords | none removed |
+| Normalisation | L2 |
+| Matrix dtype/format | float32 / SciPy CSR |
+| Text normaliser | `clean_text_tfidf` (lowercase, remove URLs/mentions/leading RT, keep hashtag words) |
+
+The function returns an insertion-ordered dictionary of matrices (train first,
+then dev/test if supplied), the fitted vectorizer, and metadata. Every matrix
+keeps the exact input row count and order. A token that appears only in dev or
+test cannot add a column; such a token contributes no non-zero value unless it
+also exists in the train-fitted vocabulary.
+
+### Persisted vectorizer artifacts
+
+Pass `artifact_dir="features/tfidf"` to persist:
+
+- `vectorizer.joblib`: the fitted scikit-learn vectorizer, including vocabulary and IDF weights.
+- `vocabulary.json`: explicit term-to-column-index mapping.
+- `metadata.json`: fit split, train-text fingerprint, row counts, parameters, library version, feature count, vocabulary/IDF hashes, and artifact file hashes.
+
+No tweet text is persisted. `load_tfidf_vectorizer(artifact_dir)` verifies the
+artifact hashes and the train-only metadata before returning the vectorizer.
+Only load joblib files from this repository or another trusted source because
+joblib uses Python object deserialisation.
+
+For a later split, use `transform_tfidf_features(fitted_vectorizer, split_texts)`;
+it never refits. The vectorizer must already be fitted.
+
+Example:
+
+```python
+from crisismmd.text_features import fit_tfidf_features, transform_tfidf_features
+
+matrices, vectorizer, metadata = fit_tfidf_features(
+    train_texts,
+    dev_texts=dev_texts,
+    test_texts=test_texts,
+    artifact_dir="features/tfidf",
+)
+# Later, after loading a trusted saved vectorizer:
+# dev_matrix = transform_tfidf_features(vectorizer, dev_texts)
+```
+
+### Verification boundary
+
+The tests use small controlled texts to prove that dev/test-only tokens do not
+enter the vocabulary, transforms do not mutate the vocabulary or IDF values,
+row counts/order are preserved, matrices are sparse float32 CSR, stopwords and
+one-character terms follow the configured token pattern, and persisted artifacts
+round-trip with hash checks. This verifies code behaviour only; final vocabulary
+size, real train/dev/test matrices, and corpus-specific text quality are pending
+the real-data Colab run.
+
+Run the focused tests with:
+
+```bash
+python -m pytest -q tests/test_tfidf_features.py
+python -m pytest -q tests
+```
