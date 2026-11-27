@@ -1,7 +1,7 @@
 # 02C. Pair keys, master table and task-label tables
 
 **Checkpoint:** 2C — pair key, master table, and label tables  
-**Status:** Implemented and tested with synthetic annotation exports. No CrisisMMD row counts are claimed.  
+**Status:** Implemented and verified in GitHub Actions (34 tests passed). Synthetic fixtures only; no CrisisMMD row counts are claimed.  
 **Scope boundary:** This step consumes the 2B JSONL files. It does not perform quality auditing, deduplication across splits by text/image hash, or filtering; those belong to 2D/2E.
 
 ## Pair identity
@@ -61,7 +61,7 @@ A pair present in only one configuration remains in the master table and in only
 - Rows are deterministically sorted by official split order (train, dev, test), event, tweet ID, image ID and pair key. CSV column order is fixed.
 - Existing outputs are protected unless --overwrite is passed.
 
-The manifest contains source file SHA-256 hashes and row counts, duplicate counts, unique pair count, cross-task overlap, missing-label coverage, per-split pair counts, per-task/split label counts, and output file SHA-256 hashes and sizes.
+The manifest contains source file SHA-256 hashes and row counts, duplicate counts, unique pair count, cross-task overlap, missing-label coverage, per-split pair counts, per-task/split label counts, and output file SHA-256 hashes and sizes. GitHub Actions run [46057236586](https://github.com/gul952/datamining/actions/runs/46057236586) passed: compilation, **34 tests**, and the existing synthetic downloader smoke test.
 
 ## Run
 
