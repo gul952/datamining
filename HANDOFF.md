@@ -1,12 +1,12 @@
 # HANDOFF (for Person 2's Claude)
 
-Status: **Phase 1 is in progress.** Chunks 0 and 1, checkpoints 2A–2F, 3A–3C, 4A–4F, and 5A are implemented and CI-validated. Real-data execution of 4E/4F remains pending Colab. Remaining work is tracked in small checkpoints in `HANDOFF_PLAN.md` section 8 and `PROGRESS.md`.
+Status: **Phase 1 is in progress.** Chunks 0 and 1, checkpoints 2A–2F, 3A–3C, 4A–4F, 5A and 5B are implemented and CI-validated. Real-data execution of 4E/4F remains pending Colab. Remaining work is tracked in small checkpoints in `HANDOFF_PLAN.md` section 8 and `PROGRESS.md`.
 The final feature and label contract is in `HANDOFF_PLAN.md` section 6. Do not assume the features or baseline artefacts have been produced yet.
 
 ## What exists now
 
 - Repository scaffold and configuration; inspect the current tree before relying on any placeholder.
-- Core data/audit, text/image extractors, feature storage, both Colab workflows (4E/4F), and the 5A structural validation gate are implemented and CI-validated. No claim is made that the real dataset or pretrained models have been run yet; the Colab acceptance gate is documented in `docs/04_colab_run_guide.md`.
+- Core data/audit, text/image extractors, feature storage, both Colab workflows (4E/4F), 5A structural validation, and 5B numerical diagnostics are implemented and CI-validated. No claim is made that the real dataset or pretrained models have been run yet; the Colab acceptance gate is documented in `docs/04_colab_run_guide.md`.
 - `docs/01_problem_formulation.md` is complete for the current stage, including a read-aloud problem card.
 - `DECISIONS.md` records D01-D31.
 - `requirements-core.txt` is intended for lightweight sandbox tests; neural feature extraction dependencies/model weights are Colab-only.
@@ -35,7 +35,8 @@ The final feature and label contract is in `HANDOFF_PLAN.md` section 6. Do not a
 - Completed 4E notebook: `notebooks/04_colab_download_audit.ipynb`. It performs full official split/config download, table construction, 2D/2E audits, and hash-checked rerun reuse. Acquisition JSONL hashes/sizes are now included in the manifest. CI run [46065077188](https://github.com/gul952/datamining/actions/runs/46065077188) passed compileall and 228 tests. Real download/audit still needs a successful Colab run.
 - Completed 4F notebook: `notebooks/04_colab_feature_extraction.ipynb`. It extracts MPNet/TF-IDF/CLIP/ResNet, stores Drive-backed pair-aligned features, validates outputs, times CPU sample, and optionally pushes only derived `features/` under a Colab Secret. CI run [46064745567](https://github.com/gul952/datamining/actions/runs/46064745567) passed 228 tests. Real inference and push are pending Colab.
 - Run instructions and final acceptance checklist: `docs/04_colab_run_guide.md`.
-- Completed checkpoint: **5A — structural and pair-alignment validation**. See `src/crisismmd/validation.py`, `scripts/validate_features.py`, `tests/test_feature_validation.py`, and `docs/05_feature_validation.md`. CI run [46066009425](https://github.com/gul952/datamining/actions/runs/46066009425) passed compileall, **244 tests**, and synthetic acquisition smoke test at commit `6a4b4220cafe693bc50191c201d684316ba251ec`. This is synthetic-only evidence; real feature validation still requires Colab.\n- Next checkpoint: **5B — numerical and representation diagnostics**. Continue automatically during the active work session after each checkpoint's independent gates pass.
+- Completed checkpoint: **5A — structural and pair-alignment validation**. See `src/crisismmd/validation.py`, `scripts/validate_features.py`, `tests/test_feature_validation.py`, and `docs/05_feature_validation.md`. CI run [46066009425](https://github.com/gul952/datamining/actions/runs/46066009425) passed compileall, **244 tests**, and synthetic acquisition smoke test at commit `6a4b4220cafe693bc50191c201d684316ba251ec`. This is synthetic-only evidence; real feature validation still requires Colab.\n- Completed checkpoint: **5B — numerical and representation diagnostics**. See `src/crisismmd/feature_diagnostics.py`, `scripts/diagnose_features.py`, `tests/test_feature_diagnostics.py`, and `docs/05_feature_validation.md`. CI run [46068740748](https://github.com/gul952/datamining/actions/runs/46068740748) passed compileall, **251 tests**, and synthetic acquisition smoke test at commit `1a16471462a1178ef51d57405e642857db6755de`. Diagnostics are read-only and synthetic tests do not establish real-data results.
+- Next checkpoint: **5C — validation report and evidence outputs**. Continue automatically during the active work session after each checkpoint's independent gates pass.
 - Real CrisisMMD acquisition is not yet verified; synthetic tests do not represent dataset results. The 2D audit is implemented but its real-data counts remain pending Colab.
 
 ## How to run (existing baseline smoke tests)
@@ -60,3 +61,10 @@ Re-run these after inspecting the current code; the historical record reports 4 
 - `validate_feature_alignment` is the common Python API; `scripts/validate_features.py` is the command-line entry point. The 4F notebook calls the API after feature extraction and refuses to proceed to timing/push if it fails or if any rows were filtered.
 - It supports dense and sparse stores through the hash-verifying feature-store loader, allows task-label subsets, enforces exact pair-key order within each selected official split, and distinguishes intentional zero-vector rows from invalid numerical output.
 - Its JSON/CSV reports are generated atomically. Do not interpret CI fixture counts as CrisisMMD corpus evidence.
+
+
+## 5B diagnostics notes
+
+- Run `python scripts/diagnose_features.py` after structural validation. Defaults cover the two tasks, all official splits, all four features and bounded t-SNE; use `--skip-tsne` for a faster first pass.
+- Output is written to `results/feature_diagnostics/feature_diagnostics.json` and `projection_coordinates.csv`. The module calls the 5A validator before analysing features, uses only task-labelled rows for class geometry, and does not alter source features.
+- Cross-modal agreement is the Spearman correlation between pairwise cosine-similarity structures on shared labelled, nonzero rows. It is a descriptive geometry measure, not a multimodal classifier score.
