@@ -10,7 +10,7 @@ from typing import Any, Iterable
 
 import numpy as np
 
-from crisismmd.text_clean import clean_text_neural
+from crisismmd.text_clean import clean_text_neural, clean_text_tfidf
 
 DEFAULT_MPNET_MODEL = "sentence-transformers/all-mpnet-base-v2"
 DEFAULT_MPNET_DIM = 768
