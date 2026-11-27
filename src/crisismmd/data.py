@@ -195,7 +195,7 @@ def materialise_image(
     root = Path(image_root).resolve()
     # Dataset paths are commonly rooted at data_image/. Strip that prefix once
     # when image_root already points at the local data_image directory.
-    if relative.parts and relative.parts[0] == root.name:
+    if relative.parts and relative.parts[0] == "data_image":
         relative = Path(*relative.parts[1:])
     if not relative.parts:
         return "missing_path", None
