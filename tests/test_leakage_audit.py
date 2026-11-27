@@ -43,7 +43,7 @@ def test_detects_id_text_image_split_and_cross_task_overlap(tmp_path):
     kinds={x["issue_type"] for x in read(out/"leakage_issues.csv")}
     assert "repeated_tweet_id" in kinds
     assert "split_leakage" in kinds
-    assert "normalised_text_duplicate" in kinds
+    assert any(row["entity_type"] == "normalised_text_duplicate" for row in read(out/"duplicate_entities.csv"))
     assert "possible_non_english_text" in kinds
     assert "perceptual_image_split_leakage" in kinds
     assert "retweet_marker" in kinds and "very_short_text" in kinds
