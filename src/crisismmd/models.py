@@ -359,6 +359,11 @@ def train_mlp_baseline(
                 best_rank=rank
                 selected_fits=seed_fits
             # Non-winning candidate seed models are released immediately to bound memory.
+    if best is None or selected_fits is None:
+        raise ModelTrainingError("MLP hyperparameter search produced no candidate model.")
+    selected_hidden=int(best["hidden_units"])
+    selected_rate=float(best["learning_rate"])
+    del fit
     dev_probabilities=np.mean(
         np.stack([fit["dev_probabilities"] for fit in selected_fits],axis=0),axis=0
     )
