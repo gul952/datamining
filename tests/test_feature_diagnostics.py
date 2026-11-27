@@ -127,16 +127,18 @@ def _write_small_store(root: Path):
     master = pd.DataFrame(master_rows)
     master.to_csv(processed / "master_pairs.csv", index=False)
     for task in ("humanitarian", "informative"):
-        names = (
-            ["affected_individuals", "vehicle_damage"]
-            if task == "humanitarian" else ["informative", "not_informative"]
-        )
+        if task == "humanitarian":
+            label_indices = [0] * 6 + [7] * 6
+            label_names = ["affected_individuals"] * 6 + ["vehicle_damage"] * 6
+        else:
+            label_indices = [0] * 6 + [1] * 6
+            label_names = ["informative"] * 6 + ["not_informative"] * 6
         pd.DataFrame([
             {
                 "pair_key": f"train-pair-{i}",
                 "source_split": "train",
-                "label_index": i // 6,
-                "label_name": names[i // 6],
+                "label_index": label_indices[i],
+                "label_name": label_names[i],
             }
             for i in range(12)
         ]).to_csv(processed / f"{task}_labels.csv", index=False)
