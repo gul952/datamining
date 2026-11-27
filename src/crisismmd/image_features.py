@@ -10,6 +10,8 @@ DEFAULT_TINY_THRESHOLD = 32
 DEFAULT_CLIP_MODEL_NAME = "ViT-B-32-quickgelu"
 DEFAULT_CLIP_PRETRAINED = "openai"
 DEFAULT_CLIP_DIM = 512
+DEFAULT_RESNET_WEIGHTS = "IMAGENET1K_V2"
+DEFAULT_RESNET_DIM = 2048
 DATASET_IMAGE_PREFIX = "data_image"
 
 
@@ -588,6 +590,268 @@ def extract_clip_embeddings(
     metadata = {
         "model_name": model_name,
         "pretrained": pretrained,
+        "device": selected_device or "not_loaded_no_valid_images",
+        "row_count": count,
+        "encoded_row_count": encoded_count,
+        "invalid_row_count": count - encoded_count,
+        "tiny_decoded_row_count": quality_status_counts.get("tiny", 0),
+        "valid_row_indices": valid_row_indices,
+        "image_status_counts": dict(sorted(image_status_counts.items())),
+        "quality_status_counts": dict(sorted(quality_status_counts.items())),
+        "rows": rows,
+        "embedding_dim": expected_dim,
+        "dtype": "float32",
+        "l2_normalized": bool(normalize),
+        "batch_size": batch_size,
+        "encoded_batch_count": encoded_batch_count,
+        "total_time_s": round(total_time, 6),
+        "time_per_input_ms": round(total_time * 1000 / count, 6) if count else None,
+        "time_per_encoded_image_ms": (
+            round(total_time * 1000 / encoded_count, 6) if encoded_count else None
+        ),
+        "tiny_threshold_pixels": tiny_threshold,
+    }
+    return (output, metadata) if return_metadata else output
+
+
+DEFAULT_RESNET_WEIGHTS = "IMAGENET1K_V2"
+DEFAULT_RESNET_DIM = 2048
+
+
+def _load_resnet50_encoder(
+    weights_name: str,
+    device: str,
+):
+    """Load the Torchvision ResNet-50 pooled feature extractor and its transform."""
+    try:
+        import torch
+        from torchvision.models import ResNet50_Weights, resnet50
+    except ImportError as exc:
+        raise RuntimeError(
+            "PyTorch and Torchvision are required for ResNet-50 inference. "
+            "Install requirements.txt and run neural extraction in Colab."
+        ) from exc
+    try:
+        if not hasattr(ResNet50_Weights, weights_name):
+            raise ValueError(f"Unknown ResNet-50 weights enum: {weights_name}")
+        weights = getattr(ResNet50_Weights, weights_name)
+        model = resnet50(weights=weights)
+        model.fc = torch.nn.Identity()
+        model = model.to(device)
+        model.eval()
+        return model, weights.transforms()
+    except Exception as exc:
+        raise RuntimeError(
+            f"Could not load Torchvision ResNet-50 with weights={weights_name!r} "
+            f"on device={device!r}. Check the Colab model cache, Torch/Torchvision "
+            "compatibility and available memory."
+        ) from exc
+
+
+def extract_resnet50_embeddings(
+    image_sources: Any,
+    *,
+    model: Any | None = None,
+    preprocess: Any | None = None,
+    weights_name: str = DEFAULT_RESNET_WEIGHTS,
+    batch_size: int = 32,
+    device: str | None = None,
+    normalize: bool = True,
+    expected_dim: int = DEFAULT_RESNET_DIM,
+    image_root: str | Path = "data_image",
+    tiny_threshold: int = DEFAULT_TINY_THRESHOLD,
+    return_metadata: bool = False,
+):
+    """Extract row-aligned 2048-d ImageNet ResNet-50 pooled features.
+
+    The same 4A image resolver/RGB policy used by CLIP is applied. The default
+    model is Torchvision ResNet-50 with the explicit IMAGENET1K_V2 weights;
+    its classification head is replaced by Identity so forward() returns the
+    2048-dimensional global-average-pooled representation. The corresponding
+    weights.transforms() callable provides the expected resize/crop/normalise
+    preprocessing.
+
+    Invalid image rows remain in their original position as all-zero vectors
+    and are described in per-row metadata. Tiny decoded images are retained
+    and encoded, with their tiny status recorded; the common D05 row selection
+    is performed downstream. Model weights/device runtime are loaded lazily
+    only when at least one image decodes successfully.
+
+    Tests may inject a fake callable model and preprocessing function. The
+    result is an (n_rows, expected_dim) float32 matrix; optional metadata
+    includes valid original row indices, status counts and timing information.
+    """
+    import time
+    import numpy as np
+
+    if isinstance(batch_size, bool) or not isinstance(batch_size, int) or batch_size < 1:
+        raise ValueError("batch_size must be a positive integer")
+    if isinstance(expected_dim, bool) or not isinstance(expected_dim, int) or expected_dim < 1:
+        raise ValueError("expected_dim must be a positive integer")
+    if not isinstance(weights_name, str) or not weights_name.strip():
+        raise ValueError("weights_name must be a non-empty string")
+    if model is not None and not callable(preprocess):
+        raise ValueError(
+            "When injecting a ResNet model for tests, also supply its preprocessing callable."
+        )
+
+    sources = _image_sources_list(image_sources)
+    count = len(sources)
+    output = np.zeros((count, expected_dim), dtype=np.float32)
+    rows: list[dict[str, Any]] = []
+    started = time.perf_counter()
+    loaded_model = model
+    image_transform = preprocess
+    selected_device = (
+        str(device) if device is not None
+        else (str(getattr(model, "device", "injected")) if model is not None else None)
+    )
+    encoded_count = 0
+    valid_row_indices: list[int] = []
+    image_status_counts: dict[str, int] = {}
+    quality_status_counts: dict[str, int] = {}
+    encoded_batch_count = 0
+
+    for offset in range(0, count, batch_size):
+        batch_sources = sources[offset : offset + batch_size]
+        batch_rows: list[int] = []
+        batch_tensors: list[Any] = []
+        decoded_images: list[Any] = []
+
+        for local_index, source in enumerate(batch_sources):
+            row_index = offset + local_index
+            result = preprocess_image(
+                source,
+                image_root=image_root,
+                tiny_threshold=tiny_threshold,
+            )
+            image_status_counts[result.status] = image_status_counts.get(result.status, 0) + 1
+            quality_status_counts[result.quality_status] = (
+                quality_status_counts.get(result.quality_status, 0) + 1
+            )
+            row = {
+                "row_index": row_index,
+                "image_status": result.status,
+                "quality_status": result.quality_status,
+                "feature_status": "not_encoded",
+                "source_kind": result.source_kind,
+                "resolved_path": result.resolved_path,
+                "width": result.width,
+                "height": result.height,
+                "original_mode": result.original_mode,
+                "image_format": result.image_format,
+                "notes": list(result.notes),
+            }
+            rows.append(row)
+
+            if not result.is_usable:
+                continue
+
+            if loaded_model is None:
+                try:
+                    selected_device = _detect_clip_device(device)
+                    loaded_model, image_transform = _load_resnet50_encoder(
+                        weights_name, selected_device
+                    )
+                except Exception:
+                    try:
+                        result.image.close()
+                    except Exception:
+                        pass
+                    raise
+            if image_transform is None:
+                try:
+                    result.image.close()
+                except Exception:
+                    pass
+                raise RuntimeError("Torchvision ResNet-50 did not provide inference transforms.")
+
+            try:
+                transformed = image_transform(result.image)
+                if transformed is None:
+                    raise ValueError("ResNet-50 image transform returned None")
+            except Exception:
+                row["feature_status"] = "preprocess_failed"
+                row["notes"].append("resnet_transform_failed")
+                try:
+                    result.image.close()
+                except Exception:
+                    pass
+                continue
+
+            batch_rows.append(row_index)
+            batch_tensors.append(transformed)
+            decoded_images.append(result.image)
+
+        if not batch_rows:
+            continue
+
+        try:
+            if loaded_model is None:
+                selected_device = _detect_clip_device(device)
+                loaded_model, image_transform = _load_resnet50_encoder(
+                    weights_name, selected_device
+                )
+            if not callable(loaded_model):
+                raise ValueError("ResNet-50 model must be callable.")
+            if model is None:
+                import torch
+
+                image_batch = torch.stack(batch_tensors).to(selected_device)
+                with torch.inference_mode():
+                    raw_features = loaded_model(image_batch)
+            else:
+                image_batch = np.stack(
+                    [_clip_to_numpy(value) for value in batch_tensors], axis=0
+                )
+                raw_features = loaded_model(image_batch)
+
+            features = _clip_to_numpy(raw_features)
+            if features.ndim != 2 or features.shape[0] != len(batch_rows):
+                raise ValueError(
+                    f"ResNet-50 batch {offset // batch_size} returned shape {features.shape}; "
+                    f"expected ({len(batch_rows)}, embedding_dim)."
+                )
+            try:
+                features = np.asarray(features, dtype=np.float32)
+            except (TypeError, ValueError) as exc:
+                raise ValueError("ResNet-50 output is not numeric.") from exc
+            if not np.isfinite(features).all():
+                raise ValueError(
+                    f"ResNet-50 batch {offset // batch_size} contains NaN or infinite values."
+                )
+            if features.shape[1] != expected_dim:
+                raise ValueError(
+                    f"ResNet-50 produced {features.shape[1]} dimensions; "
+                    f"expected {expected_dim}."
+                )
+            if normalize:
+                features = _normalise_feature_rows(features)
+
+            output[batch_rows] = features
+            for row_index in batch_rows:
+                rows[row_index]["feature_status"] = "encoded"
+                valid_row_indices.append(row_index)
+            encoded_count += len(batch_rows)
+            encoded_batch_count += 1
+        except (ValueError, RuntimeError):
+            raise
+        except Exception as exc:
+            raise RuntimeError(
+                f"ResNet-50 image encoding failed for batch {offset // batch_size}. "
+                "Check model/device memory and the Torchvision installation."
+            ) from exc
+        finally:
+            for image in decoded_images:
+                try:
+                    image.close()
+                except Exception:
+                    pass
+
+    total_time = time.perf_counter() - started
+    metadata = {
+        "model_name": "torchvision.resnet50",
+        "weights": weights_name,
         "device": selected_device or "not_loaded_no_valid_images",
         "row_count": count,
         "encoded_row_count": encoded_count,
