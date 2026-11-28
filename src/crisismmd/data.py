@@ -688,12 +688,59 @@ def write_synthetic_annotations(
 # Checkpoint 2C: deterministic pair identity and task-separated label tables
 # ---------------------------------------------------------------------------
 
+TASK_SPLIT_COLUMNS = {
+    "humanitarian": "humanitarian_source_split",
+    "informative": "informative_source_split",
+}
 MASTER_PAIR_COLUMNS = (
     "pair_key", "tweet_id", "image_id", "event_name", "tweet_text",
     "image_path", "image_local_path", "image_statuses", "source_configs",
-    "source_split", "has_humanitarian_label", "has_informative_label",
+    "humanitarian_source_split", "informative_source_split", "source_split",
+    "has_humanitarian_label", "has_informative_label",
 )
 TASK_LABEL_COLUMNS = ("pair_key", "source_split", "label_index", "label_name")
+
+
+def task_split_for_row(row: Mapping[str, Any], task: str) -> str | None:
+    """Return a pair's official split for one task, with legacy-table fallback."""
+    if task not in TASK_SPLIT_COLUMNS:
+        raise ValueError(f"Unsupported task {task!r}.")
+    column = TASK_SPLIT_COLUMNS[task]
+    value = row.get(column)
+    if value is None or str(value).strip() == "":
+        # Backward compatibility for pre-v2 master tables. New v2 tables always
+        # carry the task-specific columns and must not use the consensus field.
+        if column not in row:
+            value = row.get("source_split")
+    return str(value) if value is not None and str(value).strip() else None
+
+
+def pair_is_in_feature_split(
+    row: Mapping[str, Any], split: str, tasks: Sequence[str] = SUPPORTED_CONFIGS
+) -> bool:
+    """Whether a unique master pair belongs in a shared feature split.
+
+    Shared feature matrices contain the union of task-specific split populations.
+    A pair can therefore occur in more than one feature split when the official
+    task configurations assign it differently; labels remain task-specific.
+    """
+    return any(task_split_for_row(row, task) == split for task in tasks)
+
+
+def _stable_master_sort_key(row: Mapping[str, Any]) -> tuple[Any, ...]:
+    ranks = [
+        OFFICIAL_SPLITS.index(str(row[column]))
+        for column in TASK_SPLIT_COLUMNS.values()
+        if row.get(column) in OFFICIAL_SPLITS
+    ]
+    split_rank = min(ranks) if ranks else len(OFFICIAL_SPLITS)
+    return (
+        split_rank,
+        row.get("event_name") or "",
+        str(row["tweet_id"]),
+        str(row["image_id"]),
+        str(row["pair_key"]),
+    )
 
 
 class MasterTableError(DataAcquisitionError):
@@ -850,11 +897,13 @@ def build_master_tables(
     splits: Sequence[str] = OFFICIAL_SPLITS,
     overwrite: bool = False,
 ) -> dict[str, Any]:
-    """Union source rows by tweet-image pair and write separate task label tables.
+    """Union source rows by tweet-image pair and write task-specific label tables.
 
-    Duplicate identical rows within a task/split are collapsed and counted.
-    Conflicting labels, cross-split assignments, pair-key collisions, or
-    contradictory shared metadata fail before any output is written.
+    Each task retains its own official split assignment. A pair can legitimately
+    have different splits across task configurations; it appears in the union of
+    the relevant feature splits, while each task label table retains its own split.
+    Duplicate assignments within one task across different splits, conflicting
+    labels, pair-key collisions, and contradictory shared metadata still fail.
     """
     selected_configs = tuple(validate_config_name(c) for c in configs)
     requested_splits = tuple(splits)
@@ -886,7 +935,7 @@ def build_master_tables(
 
     pair_records: dict[str, dict[str, Any]] = {}
     pair_identity: dict[str, tuple[str, str]] = {}
-    pair_split: dict[str, str] = {}
+    pair_splits: dict[str, dict[str, str]] = {}
     task_labels: dict[str, dict[str, dict[str, Any]]] = {
         config: {} for config in selected_configs
     }
@@ -913,14 +962,14 @@ def build_master_tables(
                     )
                 pair_identity[key] = identity
 
-                previous_split = pair_split.get(key)
-                if previous_split is not None and previous_split != split:
+                previous_task_split = pair_splits.setdefault(key, {}).get(config_name)
+                if previous_task_split is not None and previous_task_split != split:
                     split_conflicts.append(
-                        f"{key}: {previous_split!r} versus {split!r} "
+                        f"{key}: {config_name} has {previous_task_split!r} versus {split!r} "
                         f"(new source {config_name}/{split})"
                     )
                 else:
-                    pair_split[key] = split
+                    pair_splits[key][config_name] = split
 
                 metadata = {
                     name: row[name] for name in (
@@ -931,7 +980,7 @@ def build_master_tables(
                     pair_records[key] = {
                         **{name: row[name] for name in MASTER_PAIR_COLUMNS
                            if name in row},
-                        "source_split": split,
+                        "source_splits": {},
                         "source_configs": set(),
                         "image_statuses": set(),
                     }
@@ -944,6 +993,7 @@ def build_master_tables(
                                 f"({config_name}/{split})"
                             )
                 pair_records[key]["source_configs"].add(config_name)
+                pair_records[key]["source_splits"][config_name] = split
                 pair_records[key]["image_statuses"].add(row["image_status"])
 
                 label_record = {
@@ -1008,11 +1058,19 @@ def build_master_tables(
             "image_local_path": record["image_local_path"],
             "image_statuses": ";".join(sorted(record["image_statuses"])),
             "source_configs": ";".join(sorted(configs_for_pair)),
-            "source_split": record["source_split"],
+            "humanitarian_source_split": record["source_splits"].get("humanitarian", ""),
+            "informative_source_split": record["source_splits"].get("informative", ""),
+            # Retain a consensus-only compatibility column. It is blank when
+            # task-specific official splits disagree and is never used for
+            # feature membership or task evaluation in schema v2.
+            "source_split": (
+                next(iter(set(record["source_splits"].values())))
+                if len(set(record["source_splits"].values())) == 1 else ""
+            ),
             "has_humanitarian_label": "true" if "humanitarian" in configs_for_pair else "false",
             "has_informative_label": "true" if "informative" in configs_for_pair else "false",
         })
-    master_rows.sort(key=_stable_pair_sort_key)
+    master_rows.sort(key=_stable_master_sort_key)
 
     label_rows_by_config: dict[str, list[dict[str, Any]]] = {}
     for config_name, labels in task_labels.items():
@@ -1025,8 +1083,8 @@ def build_master_tables(
         if row["has_humanitarian_label"] == "true"
         and row["has_informative_label"] == "true"
     )
-    counts_by_split = {
-        split: sum(1 for row in master_rows if row["source_split"] == split)
+    feature_pair_counts_by_split = {
+        split: sum(1 for row in master_rows if pair_is_in_feature_split(row, split, selected_configs))
         for split in selected_splits
     }
     label_counts = {
@@ -1058,7 +1116,7 @@ def build_master_tables(
         for path in output_files
     }
     manifest = {
-        "schema_version": 1,
+        "schema_version": 2,
         "dataset_id": DATASET_ID,
         "input_dir": str(source_root),
         "output_dir": str(output_root),
@@ -1075,8 +1133,15 @@ def build_master_tables(
         "pairs_missing_informative_label": sum(
             1 for row in master_rows if row["has_informative_label"] == "false"
         ),
-        "pair_counts_by_split": counts_by_split,
+        "pair_counts_by_split": feature_pair_counts_by_split,
+        "feature_pair_counts_by_split": feature_pair_counts_by_split,
         "label_counts_by_config_split": label_counts,
+        "cross_task_split_conflict_pairs": sum(
+            1 for row in master_rows
+            if row.get("humanitarian_source_split") and row.get("informative_source_split")
+            and row["humanitarian_source_split"] != row["informative_source_split"]
+        ),
+        "split_assignment_policy": "task_specific_official_splits; feature splits are the union across selected tasks",
         "output_files": output_hashes,
         "status": "complete",
     }
