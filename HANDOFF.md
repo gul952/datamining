@@ -145,3 +145,12 @@ Re-run these after inspecting the current code; the historical record reports 4 
 - `DEFENSE_QA.md` contains 35 evidence-linked viva answers. It avoids claims about metrics that have not been measured on real data.
 - `handoff_manifest.json` currently inventories source files with Git blob SHA-1 identifiers and explicitly marks the 12 feature stores pending with expected dimensions. After Colab features/results are pushed, regenerate with `python scripts/build_handoff_manifest.py --repo-root . --output handoff_manifest.json` to obtain SHA-256 file hashes and observed shapes.
 - CI [46132365812](https://github.com/gul952/datamining/actions/runs/46132365812) passed compileall, **310 tests**, Makefile smoke and clean-checkout CLI audit. Real-data gates remain pending.
+
+
+## Final code-level release status (2026-11-28)
+
+- Person 1 source implementation/checkpoint work through 11B is code-level complete on `phase1/person1-work`.
+- Latest final regression CI: [46132773576](https://github.com/gul952/datamining/actions/runs/46132773576), commit `66ecb6ac77cd2fc57a536ad4d7816c76983c4c6f`: **311 tests passed**, compileall passed, `make smoke` passed, fresh-checkout CLI/clean-tree audit passed, and compliance audit passed **22/22** checks.
+- The compliance scan found no tracked raw images, pretrained weights, secrets or files above 90 MiB. The working branch is the intended branch; `main` was not modified.
+- **Still required:** run both Colab notebooks on real CrisisMMD, inspect 2D/2E and 5A–5C reports, generate/push derived feature stores, run all 16 real baselines, generate final test/error/timing/overlap reports, regenerate `handoff_manifest.json` with SHA-256 hashes and observed feature shapes.
+- No `phase1-handover` tag was created because the real-data gates are not complete. This is intentional; synthetic CI must never be presented as empirical results.
