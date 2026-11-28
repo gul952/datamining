@@ -16,7 +16,7 @@ from pathlib import Path, PurePosixPath, PureWindowsPath
 from statistics import mean, median
 from typing import Any, Mapping, Sequence
 
-from .data import EXPECTED_LABEL_NAMES
+from .data import EXPECTED_LABEL_NAMES, TASK_SPLIT_COLUMNS, task_split_for_row
 
 
 class DatasetAuditError(RuntimeError):
@@ -35,26 +35,28 @@ AUDIT_OUTPUTS = (
     "dataset_audit.json",
 )
 TEXT_COLUMNS = (
-    "source_split", "event_name", "pair_count", "denominator",
+    "task", "source_split", "event_name", "pair_count", "denominator",
     "null_or_empty_text_field_count", "whitespace_only_text_count", "nonempty_text_count",
     "char_min", "char_median", "char_mean", "char_max",
     "word_min", "word_median", "word_mean", "word_max",
 )
 IMAGE_COLUMNS = (
-    "pair_key", "source_split", "event_name", "image_path",
+    "pair_key", "source_split", "humanitarian_source_split", "informative_source_split",
+    "event_name", "image_path",
     "image_local_path", "acquisition_statuses", "resolved_relative_path",
     "file_exists", "decode_status", "quality_status", "width", "height",
     "format", "min_dimension", "tiny_threshold_pixels",
 )
 PAIR_COLUMNS = (
-    "pair_key", "tweet_id", "image_id", "source_split", "event_name",
+    "pair_key", "tweet_id", "image_id", "source_split",
+    "humanitarian_source_split", "informative_source_split", "event_name",
     "text_is_null_or_empty_field", "text_is_whitespace_only",
     "text_char_count", "text_word_count", "image_path", "image_local_path",
     "image_quality_status", "image_decode_status", "image_width",
     "image_height", "has_humanitarian_label", "has_informative_label",
 )
 EVENT_COLUMNS = (
-    "source_split", "event_name", "pair_count", "split_denominator",
+    "task", "source_split", "event_name", "pair_count", "split_denominator",
     "share_of_split",
 )
 CLASS_COLUMNS = (
@@ -289,16 +291,17 @@ def run_core_audit(
     image_rows: list[dict[str, Any]] = []
     image_decode_counts: Counter[str] = Counter()
     image_dimension_counts: Counter[str] = Counter()
-    text_groups: dict[tuple[str, str], dict[str, Any]] = defaultdict(
+    text_groups: dict[tuple[str, str, str], dict[str, Any]] = defaultdict(
         lambda: {"pairs": 0, "null": 0, "empty": 0, "chars": [], "words": []}
     )
-    event_counts: Counter[tuple[str, str]] = Counter()
-    split_counts: Counter[str] = Counter()
+    event_counts: Counter[tuple[str, str, str]] = Counter()
+    split_counts: Counter[tuple[str, str]] = Counter()
     all_text_chars: list[int] = []
     all_text_words: list[int] = []
 
     for row in master_rows:
-        split = row.get("source_split", "") or "__missing_split__"
+        legacy_split = row.get("source_split", "") or "__missing_split__"
+        task_splits = {task: task_split_for_row(row, task) for task in tasks}
         event = _event(row.get("event_name"))
         key = row.get("pair_key", "")
         text_value = row.get("tweet_text")
@@ -311,11 +314,13 @@ def run_core_audit(
         if image_info["decode_status"] == "decoded":
             image_dimension_counts[str(image_info["quality_status"])] += 1
 
-        quality_row = {
+        quality_rows.append({
             "pair_key": key,
             "tweet_id": row.get("tweet_id", ""),
             "image_id": row.get("image_id", ""),
-            "source_split": split,
+            "source_split": legacy_split,
+            "humanitarian_source_split": task_splits.get("humanitarian") or "",
+            "informative_source_split": task_splits.get("informative") or "",
             "event_name": event,
             "text_is_null_or_empty_field": str(is_null).lower(),
             "text_is_whitespace_only": str(is_empty).lower(),
@@ -329,11 +334,12 @@ def run_core_audit(
             "image_height": image_info["height"],
             "has_humanitarian_label": row.get("has_humanitarian_label", ""),
             "has_informative_label": row.get("has_informative_label", ""),
-        }
-        quality_rows.append(quality_row)
+        })
         image_rows.append({
             "pair_key": key,
-            "source_split": split,
+            "source_split": legacy_split,
+            "humanitarian_source_split": task_splits.get("humanitarian") or "",
+            "informative_source_split": task_splits.get("informative") or "",
             "event_name": event,
             "image_path": row.get("image_path", ""),
             "image_local_path": row.get("image_local_path", ""),
@@ -341,24 +347,38 @@ def run_core_audit(
             **image_info,
             "tiny_threshold_pixels": tiny_threshold,
         })
-        group = text_groups[(split, event)]
-        group["pairs"] += 1
-        split_counts[split] += 1
-        event_counts[(split, event)] += 1
+
         if is_null:
-            group["null"] += 1
+            all_text_chars_for_row = None
         elif is_empty:
-            group["empty"] += 1
+            all_text_chars_for_row = None
         else:
-            group["chars"].append(text_chars)
-            group["words"].append(text_words)
             all_text_chars.append(text_chars)
             all_text_words.append(text_words)
 
+        # Text and event distributions are reported independently for each task,
+        # because the same pair can have different official splits across tasks.
+        for task, split_value in task_splits.items():
+            if not split_value:
+                continue
+            split = str(split_value)
+            group = text_groups[(task, split, event)]
+            group["pairs"] += 1
+            split_counts[(task, split)] += 1
+            event_counts[(task, split, event)] += 1
+            if is_null:
+                group["null"] += 1
+            elif is_empty:
+                group["empty"] += 1
+            else:
+                group["chars"].append(text_chars)
+                group["words"].append(text_words)
+
     text_rows: list[dict[str, Any]] = []
-    for (split, event), group in sorted(text_groups.items()):
+    for (task, split, event), group in sorted(text_groups.items()):
         char_stats, word_stats = _stats(group["chars"]), _stats(group["words"])
         text_rows.append({
+            "task": task,
             "source_split": split,
             "event_name": event,
             "pair_count": group["pairs"],
@@ -377,9 +397,10 @@ def run_core_audit(
         })
 
     event_rows: list[dict[str, Any]] = []
-    for (split, event), count in sorted(event_counts.items()):
-        denominator = split_counts[split]
+    for (task, split, event), count in sorted(event_counts.items()):
+        denominator = split_counts[(task, split)]
         event_rows.append({
+            "task": task,
             "source_split": split,
             "event_name": event,
             "pair_count": count,
@@ -411,7 +432,7 @@ def run_core_audit(
             if master is None:
                 continue
             matched += 1
-            if label.get("source_split") == master.get("source_split"):
+            if label.get("source_split") == (task_split_for_row(master, task) or ""):
                 split_matches += 1
             label_index = _number(label.get("label_index"))
             expected = EXPECTED_LABEL_NAMES[task]
@@ -512,11 +533,23 @@ def run_core_audit(
         "image_decode_status_denominator": pair_denominator,
         "decoded_image_dimension_quality_counts": dict(sorted(image_dimension_counts.items())),
         "decoded_image_dimension_quality_denominator": sum(image_dimension_counts.values()),
-        "event_counts": {split: dict(sorted(
-            (event, count) for (group_split, event), count in event_counts.items()
-            if group_split == split
-        )) for split in sorted(split_counts)},
-        "event_count_denominators": dict(sorted(split_counts.items())),
+        "event_counts": {
+            task: {
+                split: dict(sorted(
+                    (event, count) for (group_task, group_split, event), count in event_counts.items()
+                    if group_task == task and group_split == split
+                ))
+                for (group_task, split) in sorted(split_counts) if group_task == task
+            }
+            for task in tasks
+        },
+        "event_count_denominators": {
+            task: {
+                split: count for (group_task, split), count in sorted(split_counts.items())
+                if group_task == task
+            }
+            for task in tasks
+        },
         "task_label_audits": task_summary,
         "alignment_checks": alignment,
         "temporal_distribution": {
