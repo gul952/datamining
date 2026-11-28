@@ -45,3 +45,29 @@ python scripts/analyze_errors.py \
 ```
 
 Verification: branch-head CI run [46130899924](https://github.com/gul952/datamining/actions/runs/46130899924), commit `339b68d4162ce41809062806e68ee27c8035d459`, passed compileall, **295 tests**, and synthetic acquisition smoke test. Tests cover per-event groups including one-row events and absent classes, top confusions, safe-ID-only misclassified reports, artifact persistence and pair-key validation. Results are synthetic-code-path tests; real per-event findings require Colab features and baseline predictions.
+
+
+## 7C — Timing, comparison table and figures
+
+Implementation: `src/crisismmd/comparison.py`; CLI: `scripts/build_baseline_table.py`; tests: `tests/test_comparison.py`.
+
+The comparison builder requires a complete 6E suite manifest with zero failed experiments, each model's saved metadata, its final 7A test metrics report, and the feature-store manifest for its representation. It combines:
+
+- Task/configuration, modality, extractor, classifier and feature dimension.
+- Final test macro-F1 with bootstrap CI, accuracy and weighted-F1.
+- Final refit fit time and test prediction time from model metadata. MLP times are summed across its five final ensemble members.
+- Extraction time summed across train/dev/test only when all three split runtimes were measured and retained in the Colab feature-extraction summary.
+- CPU encoder time per input from the saved 200-row CPU timing sample when available.
+- Train/dev/test labelled row counts, selected hyperparameters, seed, device and batch size.
+
+Missing timing evidence is represented as an empty CSV value and marked `partially_unavailable`; it is never estimated from another device or fabricated. Cached feature splits may not have runtime records. TF-IDF CPU encoder timing is not applicable and remains empty. The MLP training metadata now also records final test prediction time per seed and the ensemble total.
+
+The builder writes the rubric-compatible `results/tables/baseline_table.csv`, a JSON evidence manifest, and (when Matplotlib is installed) per-task macro-F1 bar charts with bootstrap error bars under `results/figures/`.
+
+Run after all baseline experiments and their final test evaluation reports have been generated:
+
+```bash
+python scripts/build_baseline_table.py --results-dir results --features-dir features
+```
+
+Verification: branch-head CI run [46131150976](https://github.com/gul952/datamining/actions/runs/46131150976), commit `751844b670f2e3ad0836579d5a2058c3cd990caf`, passed compileall, **298 tests**, and synthetic acquisition smoke test. Tests verify evidence aggregation, dimension/metric/timing fields, strict refusal of incomplete suites and null (not fabricated) extraction timing. Real comparison rows and figures require Colab-generated feature timing, actual model runs and final test metrics.
