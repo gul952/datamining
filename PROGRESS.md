@@ -40,17 +40,16 @@ Work proceeds through successive checkpoints during an active user-authorized co
 | Handover | 10A — Person 2 feature/experiment contract | Medium-High | DONE (CI run 46132365812; 310 tests passed) |
 | Handover | 10B — defence preparation | High | DONE (35 evidence-linked Q&A; CI run 46132365812) |
 | Handover | 10C — Person 2 start-here and handoff review | Medium-High | DONE (manifest + start-here + verification; CI run 46132365812) |
-| Release | 11A — requirement-by-requirement compliance | High | NOT STARTED |
-| Release | 11B — regression and release verification | Max | NOT STARTED |
+| Release | 11A — requirement-by-requirement compliance | High | DONE at code level (CI 46132773576; 22/22 checks passed) |
+| Release | 11B — regression and release verification | Max | CODE-LEVEL DONE (311 tests, smoke, clean checkout); release tag blocked on real Colab outputs |
 
 ## Current branch and next action
 
-- Planning branch: `planning/fine-grained-workplan` (documentation-only snapshot).
-- Active implementation branch: `phase1/person1-work` (created from the updated planning branch). All upcoming checkpoints must be committed here, not on `main`.
+- Active implementation branch: `phase1/person1-work`; latest verified CI head before final tracking-doc updates: `66ecb6ac77cd2fc57a536ad4d7816c76983c4c6f`. Do not merge to `main` or create the handover tag until real-data gates pass.
 - Revised detailed workflow: `HANDOFF_PLAN.md`, section 8.
 - Instructor approval: **user confirmed obtained on 2026-11-27**; approval is no longer a blocker.
 - Repository access: connected GitHub App has push permission (verified 2026-11-27).
-- **Next checkpoint:** review Chunk 8 and Chunk 10 scope in `HANDOFF_PLAN.md`; continue Person 1-owned robustness and handover work, while preserving Person 2's fusion/missing-modality responsibilities.
+- **Next action:** user runs the two Colab notebooks per `docs/04_colab_run_guide.md`; then rerun 5A, 6E, 7A–7C, 8A–8B, regenerate the SHA-256 `handoff_manifest.json`, and complete the release gate. Person 2 then owns fusion/missing-modality/complexity integration.
 - 2A completed: official schema and split metadata documented in `docs/02_data_contract.md`; implementation gaps recorded; class-label metadata verification decision D25 logged.
 - 2C completed: `build_master_tables` and `make_pair_key` in `src/crisismmd/data.py`; `scripts/build_master_table.py`; outputs are one `master_pairs.csv`, independent humanitarian/informative label tables, and a SHA-256/count manifest. D27 locks exact-duplicate handling and hard-fail conflict rules. CI run `46057236586` passed compile, **34 tests**, and synthetic acquisition smoke test.
 - 2F completed: consolidated report `docs/02_dataset_audit.md`, integrated notebook `notebooks/02_dataset_audit.ipynb`, and `tests/test_audit_notebook.py`. The notebook runs 2D and 2E against the prebuilt 2C tables, checks acquisition provenance conservatively, displays summary/class/event/alignment/issue tables without raw tweet text, and retains all rows. GitHub Actions run [46060272485](https://github.com/gul952/datamining/actions/runs/46060272485) passed compilation, **48 tests**, the synthetic notebook integration test and synthetic acquisition smoke test. Real CrisisMMD findings remain pending.
@@ -105,3 +104,5 @@ Work proceeds through successive checkpoints during an active user-authorized co
 - 9A–9C completed: expanded `README.md`, corrected `Makefile`, added `scripts/reproducibility_audit.py`, `tests/test_reproducibility_docs.py`, `docs/09_reproducibility.md`, and CI steps for `make smoke` plus clean-checkout CLI audit. CI run [46131826776](https://github.com/gul952/datamining/actions/runs/46131826776) at `5065ff76b20a3f38843d40b9d53a5754e47de671` passed compileall, **306 tests**, Makefile smoke and clean-tree/CLI audit.
 
 - 10A–10C completed: `src/crisismmd/handoff.py`, `scripts/verify_person2_contract.py`, `scripts/build_handoff_manifest.py`, `tests/test_handoff.py`, `docs/10_handoff_contract.md`, `PERSON2_START_HERE.md`, `DEFENSE_QA.md` (35 Q&A), and `handoff_manifest.json` define the feature/label/probability contract, verify pair/class alignment, and inventory tracked files with hashes plus expected/pending feature-store shapes. CI run [46132365812](https://github.com/gul952/datamining/actions/runs/46132365812) at `0ca4d7dcbbea464666a14433bc0803fc95788b77` passed compileall, **310 tests**, Makefile smoke and clean-checkout/CLI audit. Real features and results remain explicitly pending Colab.
+
+- 11A/11B code-level release gate completed: `COMPLIANCE_CHECK.md` maps requirements to evidence; `scripts/compliance_audit.py` returned **22/22** checks passed. Final CI run [46132773576](https://github.com/gul952/datamining/actions/runs/46132773576) at `66ecb6ac77cd7c` passed compileall, **311 tests**, `make smoke`, fresh-checkout CLI/clean-tree audit and compliance audit. No raw images, pretrained weights, secrets or >90 MiB tracked files were found. Real Colab data/features/baselines/metrics remain pending; therefore no `phase1-handover` tag was created.
