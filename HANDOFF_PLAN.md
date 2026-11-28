@@ -2,7 +2,7 @@
 
 > **Read this whole file first.** It is written so a fresh Claude session can continue Person 1's work with no other context. Check `PROGRESS.md` for the current state, then continue from the first chunk that is not marked DONE.
 
-Last updated: 2026-11-28 · Status: **Chunks 0 and 1, checkpoints 2A–2F, 3A–3C, 4A–4F, 5A–5C and 6A–6E and 7A–7C implemented and CI-validated. Real Colab runs for 4E/4F remain pending.** Check `PROGRESS.md` for the verified current state.
+Last updated: 2026-11-28 · Status: **Chunks 0 and 1, checkpoints 2A–2F, 3A–3C, 4A–4F, 5A–5C and 6A–6E, 7A–7C, and 8A–8B implemented and CI-validated (real-data execution pending). Real Colab runs for 4E/4F remain pending.** Check `PROGRESS.md` for the verified current state.
 
 ---
 
@@ -247,12 +247,8 @@ tests/
 
 ### Chunk 8 — Secondary objective, ablations, and robustness [overall effort: Medium-High]
 
-- **8A — Informative task and extractor ablation pass** [Medium-High]
-  - Run/verify informative labels and TF-IDF/ResNet ablations using the same leakage-safe split/tuning policy.
-  - Acceptance: task/extractor rows align to the shared feature index and class metadata.
-- **8B — Dedup sensitivity and optional analyses** [Medium]
-  - Run train-overlap-filtered test sensitivity; optionally add merged-class view or calibration only if reliable and clearly labelled as supplementary.
-  - Acceptance: baseline and sensitivity populations are reported side by side; optional extras cannot replace required metrics.
+- **8A — Informative task and extractor ablation pass** [Medium-High] — **IMPLEMENTED / REAL RUN PENDING**. The default 6E suite covers both tasks × four features × two classifiers; `src/crisismmd/ablation.py` and `scripts/verify_ablation_coverage.py` verify class metadata, train OOF/dev/test probability dimensions, and pair-key order against the shared feature index. Tests: `tests/test_ablation.py`. CI run [46131431505](https://github.com/gul952/datamining/actions/runs/46131431505) passed compileall, **303 tests**, and synthetic acquisition smoke test. Run against real outputs after Colab.
+- **8B — Dedup sensitivity and optional analyses** [Medium] — **IMPLEMENTED / REAL RUN PENDING**. `src/crisismmd/sensitivity.py` and `scripts/run_overlap_sensitivity.py` derive train-overlap test exclusions from 2E cross-split duplicate groups and compare full-test vs filtered-test metrics on the same saved probabilities. Outputs are explicitly sensitivity-only. Tests: `tests/test_sensitivity.py`. CI run [46131431505](https://github.com/gul952/datamining/actions/runs/46131431505) passed compileall, **303 tests**, and synthetic acquisition smoke test. Real overlap analysis waits on the actual 2E report and model probabilities.
 
 ### Chunk 9 — Reproducibility and usability [overall effort: Medium]
 
