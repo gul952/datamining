@@ -6,10 +6,10 @@ Checkpoint 6A defines the experiment metadata and data-order contract consumed b
 
 ### Inputs and alignment
 
-The contract is built for one task, one feature representation and one classifier. Inputs are the task label tables split into train/dev/test and the ordered pair IDs from the selected feature-store split.
+The contract is built for one task, one feature representation and one classifier. Inputs are the requested task's label tables split into train/dev/test and the ordered pair IDs from the shared task-union feature stores.
 
 - Only the official splits `train`, `dev`, and `test` are accepted.
-- Feature pair IDs must be nonblank, unique within each split, and disjoint across the three splits.
+- Feature pair IDs must be nonblank and unique within each split. The shared feature stores are task-split unions, so a pair may appear in more than one split folder. This is safe because the experiment contract selects labelled rows from the requested task's own official split; selected labelled train/dev/test keys remain disjoint.
 - Label rows must be unique, use the matching `source_split`, refer to feature pair IDs, and have a legal class index/name pair.
 - The feature-store pair order is authoritative. Label CSVs are reordered to this sequence before producing row indices and target arrays.
 - Label tables may cover only the task-labelled subset of the shared master feature index; unlabelled pairs are not fabricated into targets.
@@ -72,7 +72,7 @@ contract = build_experiment_contract(
 
 ### Tests and verification
 
-Tests cover exact balanced weights, fixed class order, stable model IDs/probability paths, shuffled label-table rows, split overlap, orphan IDs, invalid class-index/name mappings, missing training classes, dev/test label changes not affecting training weights, and sparse train-only scaler fitting.
+Tests cover exact balanced weights, fixed class order, stable model IDs/probability paths, shuffled label-table rows, cross-task feature-index overlap with task-specific label isolation, orphan IDs, invalid class-index/name mappings, missing training classes, dev/test label changes not affecting training weights, and sparse train-only scaler fitting.
 
 The latest verified CI run is [46069367480](https://github.com/gul952/datamining/actions/runs/46069367480), commit `3081af0e15464806f846ebad93aa1fbe320e095c`. It passed compileall, **262 tests**, and the synthetic acquisition smoke test. The contract tests use synthetic inputs; real-data feature indices and labels remain pending Colab.
 
