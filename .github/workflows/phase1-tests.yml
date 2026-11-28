@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - "phase1/**"
+      -  main
     paths:
       - "src/**"
       - "scripts/**"
