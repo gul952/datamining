@@ -123,12 +123,13 @@ def _validate_task_labels(
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     label_summary: list[dict[str, Any]] = []
     issues: list[dict[str, Any]] = []
-    master_splits = {
-        str(row["pair_key"]): task_split_for_row(row, config)
-        for row in master.to_dict("records")
-    }
+    master_records = master.to_dict("records")
 
     for config, filename in LABEL_FILES.items():
+        master_splits = {
+            str(row["pair_key"]): task_split_for_row(row, config)
+            for row in master_records
+        }
         path = processed_root / filename
         if not path.is_file():
             issues.append({
