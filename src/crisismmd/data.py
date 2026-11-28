@@ -727,6 +727,19 @@ def pair_is_in_feature_split(
     return any(task_split_for_row(row, task) == split for task in tasks)
 
 
+def _stable_task_label_sort_key(
+    label: Mapping[str, Any], pair_record: Mapping[str, Any]
+) -> tuple[Any, ...]:
+    """Sort one task's labels using that task's split, not another task's split."""
+    return (
+        OFFICIAL_SPLITS.index(str(label["source_split"])),
+        pair_record.get("event_name") or "",
+        str(pair_record["tweet_id"]),
+        str(pair_record["image_id"]),
+        str(pair_record["pair_key"]),
+    )
+
+
 def _stable_master_sort_key(row: Mapping[str, Any]) -> tuple[Any, ...]:
     ranks = [
         OFFICIAL_SPLITS.index(str(row[column]))
@@ -1075,7 +1088,11 @@ def build_master_tables(
     label_rows_by_config: dict[str, list[dict[str, Any]]] = {}
     for config_name, labels in task_labels.items():
         rows = list(labels.values())
-        rows.sort(key=_stable_pair_sort_key)
+        rows.sort(
+            key=lambda label: _stable_task_label_sort_key(
+                label, pair_records[label["pair_key"]]
+            )
+        )
         label_rows_by_config[config_name] = rows
 
     overlap_count = sum(
