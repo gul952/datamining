@@ -10,7 +10,7 @@ The contract is built for one task, one feature representation and one classifie
 
 - Only the official splits `train`, `dev`, and `test` are accepted.
 - Feature pair IDs must be nonblank and unique within each split. The shared feature stores are task-split unions, so a pair may appear in more than one split folder. This is safe because the experiment contract selects labelled rows from the requested task's own official split; selected labelled train/dev/test keys remain disjoint.
-- Label rows must be unique, use the matching `source_split`, refer to feature pair IDs, and have a legal class index/name pair.
+- Label rows must be unique across the requested task's train/dev/test tables, use the matching task `source_split`, refer to feature pair IDs, and have a legal class index/name pair. A task label pair key cannot be assigned to more than one official split.
 - The feature-store pair order is authoritative. Label CSVs are reordered to this sequence before producing row indices and target arrays.
 - Label tables may cover only the task-labelled subset of the shared master feature index; unlabelled pairs are not fabricated into targets.
 
