@@ -50,7 +50,7 @@ Label files:
 - `data/processed/humanitarian_labels.csv`
 - `data/processed/informative_labels.csv`
 
-Columns: `pair_key, source_split, label_index, label_name`. Each task is a labelled subset of the shared master pair index. Join by `pair_key`; do not assume label CSV row order equals feature order.
+Columns: `pair_key, source_split, label_index, label_name`; `source_split` is authoritative within that task. `master_pairs.csv` separately stores `humanitarian_source_split` and `informative_source_split`. Feature split folders contain the union of both task populations, so a pair may occur in more than one folder if the tasks assign it differently. For a model, take the pair-key list for one feature split and join only that task's label rows with the same `source_split`; never infer its task split from the compatibility master `source_split` column. Join by `pair_key`; do not assume label CSV row order equals feature order.
 
 Locked class orders:
 
