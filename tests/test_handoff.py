@@ -57,6 +57,7 @@ def test_handoff_manifest_hashes_tracked_files_and_marks_missing_features_pendin
     subprocess.run(["git","commit","-m","fixture"],cwd=tmp_path,check=True,capture_output=True)
     manifest=build_handoff_manifest(tmp_path)
     assert manifest["tracked_file_count"]==1
+    assert manifest["self_entry_excluded"] is True
     assert manifest["tracked_files"][0]["path"]=="README.md"
     assert len(manifest["tracked_files"][0]["sha256"])==64
     assert len(manifest["feature_stores"])==12
