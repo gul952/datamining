@@ -80,6 +80,17 @@ def test_task_union_feature_splits_may_share_pair_but_labels_stay_task_specific(
     assert shared in dev_keys
     assert set(train_keys).isdisjoint(dev_keys)
 
+def test_contract_rejects_task_label_pair_repeated_across_split_tables():
+    ids,labels=_inputs()
+    shared=ids["train"][0]
+    ids["dev"][0]=shared
+    duplicate=labels["train"].iloc[[0]].copy()
+    duplicate.loc[:,"source_split"]="dev"
+    labels["dev"]=pd.concat([labels["dev"],duplicate],ignore_index=True)
+    with pytest.raises(ExperimentContractError,match="appears in both"):
+        build_experiment_contract("informative","text_mpnet","mlp",labels,ids)
+
+
 def test_contract_rejects_orphan_labels():
     ids,labels=_inputs()
     labels["test"].loc[0,"pair_key"]="missing-key"
