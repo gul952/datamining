@@ -41,7 +41,8 @@ The final feature and label contract is in `HANDOFF_PLAN.md` section 6. Do not a
 - Completed checkpoint: **6B — Logistic Regression baseline**. See `src/crisismmd/models.py`, `scripts/run_logistic_regression.py`, `tests/test_logistic_regression.py`, and `docs/06_unimodal_baselines.md`. CI run [46069807377](https://github.com/gul952/datamining/actions/runs/46069807377) passed compileall, **268 tests**, and synthetic acquisition smoke test at commit `dac38d1126ddf8b3086b379ca6e9b8f6532af9ad`. D33 records dev-only C selection and final train+dev refit; test labels are not passed to the trainer.
 - Completed checkpoint: **6C — MLP baseline**. See `src/crisismmd/models.py`, `scripts/run_mlp.py`, `tests/test_mlp.py`, `configs/config.yaml`, and `docs/06_unimodal_baselines.md`. CI run [46070691227](https://github.com/gul952/datamining/actions/runs/46070691227) passed compileall, **276 tests**, and synthetic acquisition smoke test at commit `8d65076b0be3018390d507b9e16fad4c53db2a68`. D34 records the sklearn backend and that dropout is not implemented/applied.
 - Completed checkpoint: **6D — out-of-fold probabilities and model artefacts**. See `src/crisismmd/probabilities.py`, `scripts/run_oof_probabilities.py`, `tests/test_oof_probabilities.py`, and `docs/06_unimodal_baselines.md`. CI run [46071150134](https://github.com/gul952/datamining/actions/runs/46071150134) passed compileall, **281 tests**, and synthetic acquisition smoke test at commit `3c9a8855d517d6ed38fbd5f5149ab6a4a47762a5`. Probability files are pair-key ordered and include classes/metadata/fold manifests; no test labels are accepted by the probability generator.
-- Next checkpoint: **6E — baseline orchestration across tasks and modalities**. Continue automatically during the active work session after each checkpoint's independent gates pass.
+- Completed checkpoint: **6E — baseline orchestration across tasks and modalities**. See `src/crisismmd/orchestration.py`, `scripts/run_baseline_suite.py`, `tests/test_baseline_orchestration.py`, and `docs/06_unimodal_baselines.md`. CI run [46071455761](https://github.com/gul952/datamining/actions/runs/46071455761) passed compileall, **285 tests**, and synthetic acquisition smoke test at commit `78b1d2296763560304314c14545089987c01001a`. The real 16-run suite remains pending real Colab features.
+- Next: inspect the remaining 6F/7A scope in `HANDOFF_PLAN.md`; do not claim empirical results until Colab artifacts exist.
 - Real CrisisMMD acquisition is not yet verified; synthetic tests do not represent dataset results. The 2D audit is implemented but its real-data counts remain pending Colab.
 
 ## How to run (existing baseline smoke tests)
@@ -110,3 +111,10 @@ Re-run these after inspecting the current code; the historical record reports 4 
 - Probability matrices: `results/probabilities/{model_id}_{train_oof|dev|test}.npy`, float32, row-normalised, ordered by the labelled subset of the feature store pair-key index. The matching `classes.json` defines probability-column order.
 - Prediction CSVs: `results/predictions/{model_id}_{train_oof|dev|test}.csv`, including `pair_key`, local row, feature row index, predicted class, confidence and OOF fold where relevant.
 - Metadata includes pair-key and feature-index hashes, fold hashes/assignments, fold-only weights/scalers, model settings, probability hashes and no-test-label flags. Person 2 must validate these before joining arrays or applying fusion.
+
+
+## 6E baseline suite handoff
+
+- After 4E/4F and 5A produce valid real feature stores, run `python scripts/run_baseline_suite.py` with the defaults to run all 16 task × feature × classifier experiments.
+- It validates all requested feature stores first, then runs each experiment sequentially. Default behaviour continues after failures and records them; use `--stop-on-error` to stop early.
+- Inspect `results/tables/baseline_suite_summary.csv` and `results/baseline_suite_manifest.json`; require 16 completed rows and zero failures before treating the baseline suite as complete. The manifest stores source input hashes and all experiment result paths.
