@@ -2,7 +2,7 @@
 
 > **Read this whole file first.** It is written so a fresh Claude session can continue Person 1's work with no other context. Check `PROGRESS.md` for the current state, then continue from the first chunk that is not marked DONE.
 
-Last updated: 2026-11-28 · Status: **Chunks 0 and 1, checkpoints 2A–2F, 3A–3C, 4A–4F, 5A–5C and 6A–6E and 7A implemented and CI-validated. Real Colab runs for 4E/4F remain pending.** Check `PROGRESS.md` for the verified current state.
+Last updated: 2026-11-28 · Status: **Chunks 0 and 1, checkpoints 2A–2F, 3A–3C, 4A–4F, 5A–5C and 6A–6E, 7A and 7B implemented and CI-validated. Real Colab runs for 4E/4F remain pending.** Check `PROGRESS.md` for the verified current state.
 
 ---
 
@@ -242,9 +242,7 @@ tests/
 ### Chunk 7 — Baseline evaluation and timing (Task 7) [overall effort: High]
 
 - **7A — Core metrics and confidence intervals** [High] — **DONE**. `src/crisismmd/evaluation.py` and `scripts/evaluate_probabilities.py` compute fixed-class metrics, per-class tables, confusion matrices and seeded stratified percentile bootstrap 95% macro-F1 CIs; reports enforce exact pair-key alignment and persist JSON/CSV outputs. Tests: `tests/test_evaluation.py`. CI run [46130587712](https://github.com/gul952/datamining/actions/runs/46130587712) passed compileall, **291 tests**, and synthetic acquisition smoke test.
-- **7B — Error analysis and per-event results** [Medium-High]
-  - Compute per-event macro-F1, top confusions, misclassified example tables with safe identifiers, and optional learning curves.
-  - Acceptance: tests cover absent classes/small event groups and ensure no private/raw image content is copied into reports.
+- **7B — Error analysis and per-event results** [Medium-High] — **DONE**. `src/crisismmd/error_analysis.py` and `scripts/analyze_errors.py` compute per-event macro-F1, top class confusions and misclassified-pair reports using safe identifiers only; reports join master event names by pair key and never export raw tweet/image data. Tests cover small event groups and absent classes. CI run [46130899924](https://github.com/gul952/datamining/actions/runs/46130899924) passed compileall, **295 tests**, and synthetic acquisition smoke test.
 - **7C — Timing, tables, and interpretation** [High]
   - Record extraction, fit, predict, CPU encoder timing, hardware, batch size, feature dimensions and hyperparameters; create the baseline comparison table and figures.
   - Acceptance: table schema matches section 6 exactly; unavailable timings are marked as unavailable, never fabricated; docs distinguish measured from estimated values.
