@@ -28,3 +28,11 @@ def test_fresh_checkout_audit_has_required_contract_and_cli_entrypoints():
     module=module_from_spec(spec);spec.loader.exec_module(module)
     assert all((ROOT/name).is_file() for name in module.REQUIRED_FILES)
     assert all((ROOT/"scripts"/name).is_file() for name in module.CLI_SCRIPTS)
+
+
+def test_defence_and_person2_handoff_are_non_placeholder_and_complete():
+    qa=(ROOT/"DEFENSE_QA.md").read_text(encoding="utf-8")
+    start=(ROOT/"PERSON2_START_HERE.md").read_text(encoding="utf-8")
+    assert sum(1 for line in qa.splitlines() if line.startswith("### "))>=30
+    assert "train_oof" in start and "classes.json" in start and "pair_key" in start
+    assert "fusion" in start.lower() and "missing-modality" in start.lower()
