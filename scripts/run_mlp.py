@@ -6,6 +6,7 @@ from pathlib import Path
 import pandas as pd
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"src"))
+from crisismmd.config import load_config
 from crisismmd.common_rows import resolve_excluded_pairs
 from crisismmd.experiment import build_experiment_contract,transform_feature_splits
 from crisismmd.feature_store import load_feature_split
@@ -50,6 +51,7 @@ def main(argv=None):
             hidden_grid=args.hidden_grid,learning_rate_grid=args.learning_rate_grid,seeds=args.seeds,
             max_epochs=args.max_epochs,patience=args.patience,batch_size=args.batch_size,
             model_path=contract["model_path"],model_id=contract["model_id"],
+            timing_repeats=load_config()["timing"]["fit_repeats"],
             extra_metadata={"contract_path":contract.get("contract_path"),"scaling":scale_meta},
         )
     except (ModelTrainingError,ValueError,FileNotFoundError) as exc:

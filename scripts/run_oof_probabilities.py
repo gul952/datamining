@@ -6,6 +6,7 @@ from pathlib import Path
 import pandas as pd
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"src"))
+from crisismmd.config import load_config
 from crisismmd.common_rows import resolve_excluded_pairs
 from crisismmd.experiment import build_experiment_contract,transform_feature_splits
 from crisismmd.feature_store import load_feature_split
@@ -52,6 +53,7 @@ def main(argv=None):
                 transformed["dev"],contract["splits"]["dev"]["label_indices"],transformed["test"],
                 class_order=class_order,train_class_weights=weights,
                 C_grid=DEFAULT_LOGREG_C_GRID,seed=args.seed,model_path=model_path,model_id=model_id,
+                timing_repeats=load_config()["timing"]["fit_repeats"],
                 extra_metadata={"contract_path":contract.get("contract_path"),"scaling":scale_meta},
             )
             family_parameters={"logistic_regression_C":baseline["selected_C"]}
@@ -63,7 +65,7 @@ def main(argv=None):
                 hidden_grid=DEFAULT_MLP_HIDDEN_GRID,learning_rate_grid=DEFAULT_MLP_LEARNING_RATE_GRID,
                 seeds=DEFAULT_MLP_SEEDS,max_epochs=DEFAULT_MLP_MAX_EPOCHS,
                 patience=DEFAULT_MLP_PATIENCE,batch_size=DEFAULT_MLP_BATCH_SIZE,
-                model_path=model_path,model_id=model_id,
+                model_path=model_path,model_id=model_id,timing_repeats=load_config()["timing"]["fit_repeats"],
                 extra_metadata={"contract_path":contract.get("contract_path"),"scaling":scale_meta},
             )
             family_parameters={

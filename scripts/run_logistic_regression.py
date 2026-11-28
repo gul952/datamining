@@ -6,6 +6,7 @@ from pathlib import Path
 import pandas as pd
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"src"))
+from crisismmd.config import load_config
 from crisismmd.common_rows import resolve_excluded_pairs
 from crisismmd.experiment import build_experiment_contract,transform_feature_splits
 from crisismmd.feature_store import load_feature_split
@@ -38,6 +39,7 @@ def main(argv=None):
             transformed["dev"],contract["splits"]["dev"]["label_indices"],transformed["test"],
             class_order=contract["class_order"],train_class_weights=contract["train_class_weights"],
             seed=contract["random_seeds"]["global"],model_path=contract["model_path"],
+            timing_repeats=load_config()["timing"]["fit_repeats"],
             model_id=contract["model_id"],
             extra_metadata={"contract_path":contract.get("contract_path"),"scaling":scaler_meta})
     except (ModelTrainingError,ValueError,FileNotFoundError) as exc:

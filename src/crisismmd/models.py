@@ -79,9 +79,13 @@ def train_logistic_regression_baseline(
     class_order:Sequence[str],train_class_weights:Mapping[str,float],
     C_grid:Sequence[float]=DEFAULT_LOGREG_C_GRID,max_iter:int=DEFAULT_LOGREG_MAX_ITER,
     seed:int=42,model_path:str|Path|None=None,model_id:str="logistic_regression",
-    extra_metadata:Mapping[str,Any]|None=None,
+    extra_metadata:Mapping[str,Any]|None=None,timing_repeats:int=1,
 )->dict[str,Any]:
-    """Tune C on dev, then refit train+dev for test inference; test labels are not accepted."""
+    """Tune C on dev, then refit train+dev for test inference; test labels are not accepted.
+
+    ``timing_repeats`` (D10/D41): final fit and test prediction are timed this many times and the median is
+    reported; repeat fits are discarded, so models and probabilities do not depend on it."""
+    if isinstance(timing_repeats,bool) or int(timing_repeats)<1: raise ModelTrainingError("timing_repeats must be >= 1.")
     classes=tuple(class_order)
     if not classes or len(set(classes))!=len(classes): raise ModelTrainingError("class_order must be unique and non-empty.")
     for name,matrix in (("X_train",X_train),("X_dev",X_dev),("X_test",X_test)): _matrix_ok(matrix,name)
@@ -123,10 +127,16 @@ def train_logistic_regression_baseline(
     y_train_dev=np.concatenate((ytr,ydev))
     final_model,final_fit_seconds,final_converged=_fit_one(
         X_train_dev,y_train_dev,C=best_C,class_weight=weight_map,max_iter=max_iter,seed=seed)
+    fit_runs=[float(final_fit_seconds)]
+    for _ in range(int(timing_repeats)-1):
+        fit_runs.append(float(_fit_one(X_train_dev,y_train_dev,C=best_C,class_weight=weight_map,max_iter=max_iter,seed=seed)[1]))
     start=time.perf_counter()
     test_probabilities=_aligned_probabilities(final_model,X_test,classes)
     test_predictions=np.argmax(test_probabilities,axis=1).astype(np.int64)
-    test_predict_seconds=time.perf_counter()-start
+    predict_runs=[float(time.perf_counter()-start)]
+    for _ in range(int(timing_repeats)-1):
+        start=time.perf_counter(); _aligned_probabilities(final_model,X_test,classes); predict_runs.append(float(time.perf_counter()-start))
+    final_fit_seconds=float(np.median(fit_runs)); test_predict_seconds=float(np.median(predict_runs))
     metadata={
         "schema_version":1,"model_id":str(model_id),"model_family":"logistic_regression",
         "class_order":list(classes),"class_weight_by_name":{k:float(v) for k,v in train_class_weights.items()},
@@ -138,7 +148,8 @@ def train_logistic_regression_baseline(
         "seed":int(seed),"train_rows":int(X_train.shape[0]),"dev_rows":int(X_dev.shape[0]),
         "final_fit_rows":int(X_train_dev.shape[0]),"test_rows":int(X_test.shape[0]),
         "feature_dimensions":int(X_train.shape[1]),"final_fit_time_s":float(final_fit_seconds),
-        "test_predict_time_s":float(test_predict_seconds),"final_converged":bool(final_converged),
+        "test_predict_time_s":float(test_predict_seconds),"timing_repeats":int(timing_repeats),
+        "timing_statistic":"median","final_fit_time_s_runs":fit_runs,"test_predict_time_s_runs":predict_runs,"final_converged":bool(final_converged),
         "final_n_iter":int(np.max(final_model.n_iter_)),
         "dev_probabilities_from":"train_only_selected_estimator",
         "test_probabilities_from":"final_train_plus_dev_estimator",
@@ -296,7 +307,7 @@ def train_mlp_baseline(
     seeds:Sequence[int]=DEFAULT_MLP_SEEDS,
     max_epochs:int=DEFAULT_MLP_MAX_EPOCHS,patience:int=DEFAULT_MLP_PATIENCE,
     batch_size:int=DEFAULT_MLP_BATCH_SIZE,seed_selection_min_delta:float=1e-4,
-    model_path:str|Path|None=None,model_id:str="mlp",
+    model_path:str|Path|None=None,model_id:str="mlp",timing_repeats:int=1,
     extra_metadata:Mapping[str,Any]|None=None,
 )->dict[str,Any]:
     """Tune MLP architecture/rate using mean dev macro-F1 over five seeds, then refit on train+dev.
@@ -375,21 +386,33 @@ def train_mlp_baseline(
     final_epochs_by_seed={fit["seed"]:fit["best_epoch"] for fit in selected_fits}
     selected_models=[fit["model"] for fit in selected_fits]
     del selected_fits
+    if isinstance(timing_repeats,bool) or int(timing_repeats)<1: raise ModelTrainingError("timing_repeats must be >= 1.")
     final_models=[]
     final_fit_seconds={}
     final_test_predict_seconds={}
+    fit_runs_by_seed={}
+    predict_runs_by_seed={}
     test_probabilities_by_seed=[]
     for seed_value in seed_values:
-        fitted,elapsed=_fit_mlp_fixed_epochs(
-            X_train_dev,y_train_dev,class_order=classes,sample_weights=final_sample_weights,
-            hidden_units=selected_hidden,learning_rate=selected_rate,seed=seed_value,
-            epochs=final_epochs_by_seed[seed_value],batch_size=batch_size,
-        )
+        def _final_fit(seed_value=seed_value):
+            return _fit_mlp_fixed_epochs(
+                X_train_dev,y_train_dev,class_order=classes,sample_weights=final_sample_weights,
+                hidden_units=selected_hidden,learning_rate=selected_rate,seed=seed_value,
+                epochs=final_epochs_by_seed[seed_value],batch_size=batch_size,
+            )
+        fitted,elapsed=_final_fit()
+        fit_runs=[float(elapsed)]
+        for _ in range(int(timing_repeats)-1): fit_runs.append(float(_final_fit()[1]))   # timing only, discarded
         final_models.append(fitted)
-        final_fit_seconds[str(seed_value)]=float(elapsed)
         predict_started=time.perf_counter()
         test_probabilities_by_seed.append(_aligned_mlp_probabilities(fitted,X_test,classes))
-        final_test_predict_seconds[str(seed_value)]=float(time.perf_counter()-predict_started)
+        predict_runs=[float(time.perf_counter()-predict_started)]
+        for _ in range(int(timing_repeats)-1):
+            predict_started=time.perf_counter(); _aligned_mlp_probabilities(fitted,X_test,classes)
+            predict_runs.append(float(time.perf_counter()-predict_started))
+        final_fit_seconds[str(seed_value)]=float(np.median(fit_runs))
+        final_test_predict_seconds[str(seed_value)]=float(np.median(predict_runs))
+        fit_runs_by_seed[str(seed_value)]=fit_runs; predict_runs_by_seed[str(seed_value)]=predict_runs
     test_probabilities=np.mean(np.stack(test_probabilities_by_seed,axis=0),axis=0)
     test_predictions=np.argmax(test_probabilities,axis=1).astype(np.int64)
     metadata={
@@ -417,6 +440,8 @@ def train_mlp_baseline(
         "feature_dimensions":int(X_train.shape[1]),
         "final_fit_epochs_by_seed":{str(k):int(v) for k,v in final_epochs_by_seed.items()},
         "final_fit_time_s_by_seed":final_fit_seconds,
+        "timing_repeats":int(timing_repeats),"timing_statistic":"median_per_seed; table value is the sum over the seed ensemble",
+        "final_fit_time_s_runs_by_seed":fit_runs_by_seed,"final_test_predict_time_s_runs_by_seed":predict_runs_by_seed,
         "final_test_predict_time_s_by_seed":final_test_predict_seconds,
         "final_test_predict_time_s":float(sum(final_test_predict_seconds.values())),
         "dev_probabilities_from":"mean of five selected train-only checkpoints",

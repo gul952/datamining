@@ -163,3 +163,38 @@ def test_end_to_end_text_and_image_use_identical_rows_through_evaluation(workspa
     cov = _run("verify_ablation_coverage.py", "--processed-dir", processed, "--features-dir", feats, "--results-dir", results,
                "--tasks", "informative", "--features", "text_mpnet", "image_clip", "--classifiers", "logistic_regression")
     assert cov.returncode == 0 and json.loads(cov.stdout)["status"] == "complete", cov.stderr
+
+
+# ---- D10/D41: median-of-N timing does not change models or probabilities -------------------------------
+def _toy(n=90, d=6, seed=3):
+    rng = np.random.default_rng(seed)
+    y = np.arange(n) % 3
+    X = rng.normal(size=(n, d)); X[:, 0] += y
+    return X, y
+
+
+def test_logistic_regression_timing_repeats_report_median_and_keep_probabilities():
+    from crisismmd.models import train_logistic_regression_baseline
+    X, y = _toy(); cls = ["a", "b", "c"]; w = {"a": 1.0, "b": 1.0, "c": 1.0}
+    kw = dict(class_order=cls, train_class_weights=w, seed=1)
+    one = train_logistic_regression_baseline(X[:60], y[:60], X[60:75], y[60:75], X[75:], timing_repeats=1, **kw)
+    three = train_logistic_regression_baseline(X[:60], y[:60], X[60:75], y[60:75], X[75:], timing_repeats=3, **kw)
+    meta = three["metadata"]
+    assert np.allclose(one["test_probabilities"], three["test_probabilities"])
+    assert meta["timing_repeats"] == 3 and len(meta["final_fit_time_s_runs"]) == 3 and len(meta["test_predict_time_s_runs"]) == 3
+    assert meta["final_fit_time_s"] == pytest.approx(float(np.median(meta["final_fit_time_s_runs"])))
+    assert meta["test_predict_time_s"] == pytest.approx(float(np.median(meta["test_predict_time_s_runs"])))
+    with pytest.raises(Exception, match="timing_repeats"):
+        train_logistic_regression_baseline(X[:60], y[:60], X[60:75], y[60:75], X[75:], timing_repeats=0, **kw)
+
+
+def test_mlp_timing_repeats_report_per_seed_median_and_keep_probabilities():
+    from crisismmd.models import train_mlp_baseline
+    X, y = _toy(); cls = ["a", "b", "c"]; w = {"a": 1.0, "b": 1.0, "c": 1.0}
+    kw = dict(class_order=cls, train_class_weights=w, hidden_grid=[8], learning_rate_grid=[0.01], seeds=[42, 43], max_epochs=3, patience=2, batch_size=32)
+    one = train_mlp_baseline(X[:60], y[:60], X[60:75], y[60:75], X[75:], timing_repeats=1, **kw)
+    three = train_mlp_baseline(X[:60], y[:60], X[60:75], y[60:75], X[75:], timing_repeats=3, **kw)
+    meta = three["metadata"]
+    assert np.allclose(one["test_probabilities"], three["test_probabilities"])
+    for seed, runs in meta["final_fit_time_s_runs_by_seed"].items():
+        assert len(runs) == 3 and meta["final_fit_time_s_by_seed"][seed] == pytest.approx(float(np.median(runs)))
