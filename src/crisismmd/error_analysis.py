@@ -49,7 +49,7 @@ def analyze_event_errors(
     top_confusions=[
         {"true_index":a,"true_label":classes[a],"predicted_index":b,
          "predicted_label":classes[b],"count":count}
-        for (a,b),count in sorted(confusion.items(),key=lambda item:(-item[1][1],item[0][0],item[0][1]))[:top_k]
+        for (a,b),count in sorted(confusion.items(),key=lambda item:(-item[1],item[0][0],item[0][1]))[:top_k]
     ]
     misclassified=[
         {"pair_key":keys[i],"event_name":events[i],"true_index":int(y[i]),
