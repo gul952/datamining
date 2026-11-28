@@ -1,40 +1,65 @@
-# Phase 1 pipeline. Run order: download -> master -> audit -> features -> validate -> baselines -> tables.
+# DS311 CrisisMMD pipeline targets. See README.md and docs/04_colab_run_guide.md.
 PY ?= python3
+PROCESSED ?= data/processed
+FEATURES ?= features
+RESULTS ?= results
+TASKS ?= humanitarian informative
+FEATURE_SET ?= text_mpnet text_tfidf image_clip image_resnet50
+CLASSIFIERS ?= logistic_regression mlp
 
-.PHONY: help setup test smoke download master audit text-features image-features validate baselines tables all clean
+.PHONY: help setup setup-colab test smoke download master audit audit-core audit-leakage validate baselines ablation-check evaluate errors sensitivity tables clean
 
 help:
-	@echo "Targets: setup test smoke download master audit text-features image-features validate baselines tables all"
+	@echo 'setup setup-colab test smoke download master audit validate baselines ablation-check evaluate errors sensitivity tables clean'
 
 setup:
+	$(PY) -m pip install -r requirements-core.txt
+
+setup-colab:
 	$(PY) -m pip install -r requirements.txt
 
 test:
 	$(PY) -m pytest -q tests
 
-# Full pipeline on synthetic data (no internet, no GPU). Implemented in Chunk 9.
 smoke:
-	$(PY) scripts/smoke_test.py
+	$(PY) -m compileall -q src scripts tests
+	@tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; $(PY) scripts/download_data.py --synthetic --output-dir "$$tmp/annotations"; test -s "$$tmp/annotations/synthetic_manifest.json"
 
-# Real-data steps (Colab). Scripts are added in Chunks 2-7.
 download:
 	$(PY) scripts/download_data.py
+
 master:
 	$(PY) scripts/build_master_table.py
-audit:
-	$(PY) scripts/audit_dataset.py
-text-features:
-	$(PY) scripts/extract_features.py --modality text
-image-features:
-	$(PY) scripts/extract_features.py --modality image
-validate:
-	$(PY) scripts/validate_features.py
-baselines:
-	$(PY) scripts/run_baselines.py
-tables:
-	$(PY) scripts/make_tables.py
 
-all: download master audit text-features image-features validate baselines tables
+audit-core:
+	$(PY) scripts/audit_dataset.py
+
+audit-leakage:
+	$(PY) scripts/audit_leakage.py
+
+audit: audit-core audit-leakage
+
+validate:
+	$(PY) scripts/validate_features.py --processed-dir $(PROCESSED) --features-dir $(FEATURES)
+
+baselines:
+	$(PY) scripts/run_baseline_suite.py --processed-dir $(PROCESSED) --features-dir $(FEATURES) --output-dir $(RESULTS)
+
+ablation-check:
+	$(PY) scripts/verify_ablation_coverage.py --processed-dir $(PROCESSED) --features-dir $(FEATURES) --results-dir $(RESULTS)
+
+evaluate:
+	@set -e; for task in $(TASKS); do for feature in $(FEATURE_SET); do for classifier in $(CLASSIFIERS); do model_id="$${task}__$${feature}__$${classifier}"; $(PY) scripts/evaluate_probabilities.py --processed-dir $(PROCESSED) --results-dir $(RESULTS) --task $$task --model-id $$model_id --split test; done; done; done
+
+errors:
+	@set -e; for task in $(TASKS); do for feature in $(FEATURE_SET); do for classifier in $(CLASSIFIERS); do model_id="$${task}__$${feature}__$${classifier}"; $(PY) scripts/analyze_errors.py --processed-dir $(PROCESSED) --results-dir $(RESULTS) --task $$task --model-id $$model_id --split test; done; done; done
+
+sensitivity:
+	@set -e; for task in $(TASKS); do for feature in $(FEATURE_SET); do for classifier in $(CLASSIFIERS); do model_id="$${task}__$${feature}__$${classifier}"; $(PY) scripts/run_overlap_sensitivity.py --processed-dir $(PROCESSED) --results-dir $(RESULTS) --task $$task --model-id $$model_id; done; done; done
+
+tables:
+	$(PY) scripts/build_baseline_table.py --results-dir $(RESULTS) --features-dir $(FEATURES)
 
 clean:
-	find . -name "__pycache__" -type d -prune -exec rm -rf {} +
+	find . -name '__pycache__' -type d -prune -exec rm -rf {} +
+	find . -name '*.pyc' -delete
