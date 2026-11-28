@@ -2,7 +2,7 @@
 
 > **Read this whole file first.** It is written so a fresh Claude session can continue Person 1's work with no other context. Check `PROGRESS.md` for the current state, then continue from the first chunk that is not marked DONE.
 
-Last updated: 2026-11-28 · Status: **Chunks 0 and 1, checkpoints 2A–2F, 3A–3C, 4A–4F, 5A–5C and 6A–6E, 7A–7C, and 8A–8B implemented and CI-validated (real-data execution pending). Real Colab runs for 4E/4F remain pending.** Check `PROGRESS.md` for the verified current state.
+Last updated: 2026-11-28 · Status: **Chunks 0 and 1, checkpoints 2A–2F, 3A–3C, 4A–4F, 5A–5C and 6A–6E, 7A–7C, 8A–8B and 9A–9C implemented and CI-validated (real-data execution pending). Real Colab runs for 4E/4F remain pending.** Check `PROGRESS.md` for the verified current state.
 
 ---
 
@@ -252,15 +252,9 @@ tests/
 
 ### Chunk 9 — Reproducibility and usability [overall effort: Medium]
 
-- **9A — README, setup, and data/licence instructions** [Medium]
-  - Document environment, data acquisition, licensing/attribution, exact execution order, expected outputs, seed policy, and Colab steps.
-  - Acceptance: a new team member can follow setup without undocumented knowledge; non-commercial licence restriction is visible.
-- **9B — Makefile, CLI, and synthetic smoke test** [Medium]
-  - Add/verify Makefile targets and a fast no-network synthetic smoke test covering the supported pipeline path.
-  - Acceptance: one documented command runs the smoke test from a clean checkout.
-- **9C — Fresh-checkout reproducibility audit** [Medium]
-  - Re-run from a fresh branch checkout; fix import/path/dependency problems; record platform-dependent steps.
-  - Acceptance: clean checkout smoke test passes and generated artefacts are reproducible within documented tolerances.
+- **9A — README, setup, and data/licence instructions** [Medium] — **DONE**. `README.md` now covers environment, CrisisMMD scope, CC BY-NC-SA 4.0 obligations, exact Colab/local execution order, expected outputs, and synthetic-vs-real evidence boundaries. See `docs/09_reproducibility.md`.
+- **9B — Makefile, CLI, and synthetic smoke test** [Medium] — **DONE**. Makefile targets now map to the actual pipeline CLIs; `make smoke` compiles and runs offline synthetic acquisition in a temporary directory. CI invokes this target. See `Makefile` and `docs/09_reproducibility.md`.
+- **9C — Fresh-checkout reproducibility audit** [Medium] — **DONE**. `scripts/reproducibility_audit.py` checks required files, compiles source/scripts/tests, runs every supported CLI `--help`, and can assert a clean Git tree. CI run [46131826776](https://github.com/gul952/datamining/actions/runs/46131826776) passed compileall, **306 tests**, `make smoke`, and clean-checkout CLI audit.
 
 ### Chunk 10 — Handover package [overall effort: High]
 
