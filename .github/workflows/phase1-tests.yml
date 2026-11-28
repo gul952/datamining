@@ -12,6 +12,15 @@ on:
       - "docs/**"
       - "requirements-core.txt"
       - "Makefile"
+      - "README.md"
+      - "PROGRESS.md"
+      - "HANDOFF.md"
+      - "HANDOFF_PLAN.md"
+      - "DECISIONS.md"
+      - "DEFENSE_QA.md"
+      - "PERSON2_START_HERE.md"
+      - "COMPLIANCE_CHECK.md"
+      - "handoff_manifest.json"
       - ".github/workflows/phase1-tests.yml"
   pull_request:
     branches:
