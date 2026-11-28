@@ -64,6 +64,8 @@ def build_handoff_manifest(repo_root:str|Path=".")->dict[str,Any]:
     if result.returncode!=0: raise HandoffContractError("git ls-files failed; run from a Git checkout.")
     paths=[Path(x.decode("utf-8")) for x in result.stdout.split(b"\0") if x]
     for relative in paths:
+        if relative.as_posix()=="handoff_manifest.json":
+            continue  # avoid a self-referential content hash
         path=root/relative
         if not path.is_file(): continue
         digest=hashlib.sha256()
@@ -90,6 +92,7 @@ def build_handoff_manifest(repo_root:str|Path=".")->dict[str,Any]:
     return {"schema_version":1,"branch":"phase1/person1-work",
         "purpose":"Person 2 handoff inventory; regenerate after real Colab features/results are committed.",
         "tracked_file_count":len(tracked),"tracked_files":tracked,
+        "self_entry_excluded":True,
         "feature_stores":stores,
         "expected_class_orders":{k:list(v) for k,v in EXPECTED_LABEL_NAMES.items()},
         "official_splits":list(OFFICIAL_SPLITS),
