@@ -240,3 +240,32 @@ Tests exercise LR OOF generation, MLP fold-specific dev stopping, fold-only clas
 The latest verified branch-head CI run is [46071150134](https://github.com/gul952/datamining/actions/runs/46071150134), commit `3c9a8855d517d6ed38fbd5f5149ab6a4a47762a5`. It passed compileall, **281 tests**, and synthetic acquisition smoke test. Synthetic fixture success does not establish that the real CrisisMMD baseline probabilities have been generated.
 
 Person 2 should consume the arrays only when their metadata and class order match the chosen task/feature/model. Do not join probability arrays by row number across different models without verifying the saved pair-key SHA-256/order.
+
+
+## 6E — Deterministic baseline suite
+
+Implementation: `src/crisismmd/orchestration.py`; CLI: `scripts/run_baseline_suite.py`; tests: `tests/test_baseline_orchestration.py`.
+
+The suite orchestrator runs the selected task × feature × classifier combinations in deterministic nested order. Defaults cover both tasks (`humanitarian`, `informative`), all four unimodal feature sets (`text_mpnet`, `text_tfidf`, `image_clip`, `image_resnet50`) and both classifiers (`logistic_regression`, `mlp`): 16 experiments total.
+
+Before starting any model process, it invokes the 5A feature-alignment validator over the requested features and all official splits. A failed, incomplete, nonzero-issue or filtered-row preflight aborts the suite before training. The input manifest hashes the master pair table, task-label tables and feature-store manifests.
+
+Each experiment runs the 6D OOF probability CLI as a subprocess. By default the suite continues after an individual failure, writes an updated summary CSV after every attempt, and records the failure text and elapsed time. `--stop-on-error` opts into stopping at the first failed experiment. The final JSON manifest records requested/attempted/completed/failed counts, settings, input hashes, preflight result and per-experiment artifact paths. A nonzero exit status is returned if any experiment fails.
+
+Run the full suite after the Colab feature extraction and validation steps:
+
+```bash
+python scripts/run_baseline_suite.py \
+  --processed-dir data/processed \
+  --features-dir features \
+  --output-dir results
+```
+
+Useful subsets can be run with `--tasks`, `--features`, and `--classifiers`. Use `--scaling standard` to request fold-local scaling and `--folds N` to adjust the OOF fold count where class support requires it.
+
+Outputs:
+- `results/tables/baseline_suite_summary.csv` — one row per attempted experiment.
+- `results/baseline_suite_manifest.json` — complete run settings, preflight and input hashes, per-experiment outcomes and paths.
+- Individual probability arrays, prediction CSVs and metadata remain under the 6D paths.
+
+Verification: branch-head CI run [46071455761](https://github.com/gul952/datamining/actions/runs/46071455761), commit `78b1d2296763560304314c14545089987c01001a`, passed source/script/test compilation, **285 tests**, and synthetic acquisition smoke test. The tests use mocked preflight/experiment subprocesses; the 16 real experiments have not yet been run against downloaded CrisisMMD features.
