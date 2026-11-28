@@ -20,13 +20,15 @@ REQUIRED_FILES=(
     "scripts/validate_features.py","scripts/run_baseline_suite.py",
     "scripts/evaluate_probabilities.py","scripts/analyze_errors.py",
     "scripts/build_baseline_table.py","scripts/verify_ablation_coverage.py",
-    "scripts/run_overlap_sensitivity.py",
+    "scripts/run_overlap_sensitivity.py","scripts/verify_person2_contract.py",
+    "scripts/build_handoff_manifest.py","DEFENSE_QA.md","PERSON2_START_HERE.md",
+    "handoff_manifest.json","docs/10_handoff_contract.md",
 )
 CLI_SCRIPTS=(
     "download_data.py","build_master_table.py","audit_dataset.py","audit_leakage.py",
     "validate_features.py","run_baseline_suite.py","evaluate_probabilities.py",
     "analyze_errors.py","build_baseline_table.py","verify_ablation_coverage.py",
-    "run_overlap_sensitivity.py",
+    "run_overlap_sensitivity.py","verify_person2_contract.py","build_handoff_manifest.py",
 )
 
 def _run(command:list[str])->subprocess.CompletedProcess:
