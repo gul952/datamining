@@ -28,12 +28,12 @@ Work proceeds through successive checkpoints during an active user-authorized co
 | Baselines | 6B — Logistic Regression | High | DONE (CI run 46069807377; 268 tests passed) |
 | Baselines | 6C — MLP | High | DONE (CI run 46070691227; 276 tests passed) |
 | Baselines | 6D — OOF probabilities and artefacts | High | DONE (CI run 46071150134; 281 tests passed) |
-| Baselines | 6E — orchestration across tasks/modalities | Max | NOT STARTED |
-| Evaluation | 7A — metrics and confidence intervals | High | NOT STARTED |
+| Baselines | 6E — orchestration across tasks/modalities | Max | DONE (CI run 46071455761; 285 tests passed) |
+| Evaluation | 7A — metrics and confidence intervals | High | DONE (CI run 46130587712; 291 tests passed) |
 | Evaluation | 7B — error analysis and per-event results | Medium-High | DONE (CI run 46130899924; 295 tests passed) |
-| Evaluation | 7C — timing, comparison tables, interpretation | High | NOT STARTED |
-| Extras | 8A — informative task and extractor ablations | Medium-High | NOT STARTED |
-| Extras | 8B — dedup sensitivity and optional analysis | Medium | NOT STARTED |
+| Evaluation | 7C — timing, comparison tables, interpretation | High | DONE (CI run 46131150976; 298 tests passed) |
+| Extras | 8A — informative task and extractor ablations | Medium-High | IMPLEMENTED; real-data verification pending Colab |
+| Extras | 8B — dedup sensitivity and optional analysis | Medium | IMPLEMENTED; real-data verification pending Colab |
 | Reproducibility | 9A — README/setup/licence instructions | Medium | NOT STARTED |
 | Reproducibility | 9B — Makefile/CLI/synthetic smoke test | Medium | NOT STARTED |
 | Reproducibility | 9C — fresh-checkout audit | Medium | NOT STARTED |
@@ -99,3 +99,5 @@ Work proceeds through successive checkpoints during an active user-authorized co
 - 7B completed: `src/crisismmd/error_analysis.py`, `scripts/analyze_errors.py`, `tests/test_error_analysis.py`, and `docs/07_evaluation.md` implement per-event metrics, top confusions, safe-ID-only misclassified reports and strict pair-key joins. CI run [46130899924](https://github.com/gul952/datamining/actions/runs/46130899924) at `339b68d4162ce41809062806e68ee27c8035d459` passed compileall, **295 tests**, and synthetic acquisition smoke test. Real per-event results remain pending Colab.
 
 - 7C completed: `src/crisismmd/comparison.py`, `scripts/build_baseline_table.py`, `tests/test_comparison.py`, and `docs/07_evaluation.md` build the baseline comparison table and figures from real test metrics and timing evidence, with unavailable values kept null. MLP final prediction timing is now recorded per seed. CI run [46131150976](https://github.com/gul952/datamining/actions/runs/46131150976) at `751844b670f2e3ad0836579d5a2058c3cd990caf` passed compileall, **298 tests**, and synthetic acquisition smoke test. Real results require Colab runs.
+
+- 8A/8B completed at code/test level: `src/crisismmd/ablation.py`, `scripts/verify_ablation_coverage.py`, `tests/test_ablation.py` verify both tasks × four representations × two classifiers against the shared feature index and locked class order. `src/crisismmd/sensitivity.py`, `scripts/run_overlap_sensitivity.py`, `tests/test_sensitivity.py` compare full-test and train-overlap-filtered test populations using the 2E audit. CI run [46131431505](https://github.com/gul952/datamining/actions/runs/46131431505) at `82d20ffe66534c8ec52f319ade018efec537ff14` passed compileall, **303 tests**, and synthetic acquisition smoke test. Real ablation/sensitivity metrics require Colab artifacts.
