@@ -707,7 +707,7 @@ def task_split_for_row(row: Mapping[str, Any], task: str) -> str | None:
         raise ValueError(f"Unsupported task {task!r}.")
     column = TASK_SPLIT_COLUMNS[task]
     value = row.get(column)
-    if value is None or str(value).strip() == "":
+    if value is None or str(value).strip().lower() in {"", "nan", "none"}:
         # Backward compatibility for pre-v2 master tables. New v2 tables always
         # carry the task-specific columns and must not use the consensus field.
         if column not in row:
