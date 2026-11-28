@@ -24,3 +24,24 @@ python scripts/evaluate_probabilities.py \
 Use `--split dev` for development diagnostics; `--bootstrap 1000 --seed 42` are the defaults.
 
 Verification: branch-head CI run [46130587712](https://github.com/gul952/datamining/actions/runs/46130587712), commit `7583794d90d6438cdb3752e90d1ad7fabde32bb2`, passed compileall, **291 tests**, and synthetic acquisition smoke test. Unit tests include hand-calculated metrics, absent predicted/true classes, deterministic stratified bootstrap, strict pair-key alignment and report persistence. These are synthetic tests; real test metrics remain pending the Colab data/features and baseline runs.
+
+## 7B — Per-event metrics and error analysis
+
+Implementation: `src/crisismmd/error_analysis.py`; CLI: `scripts/analyze_errors.py`; tests: `tests/test_error_analysis.py`.
+
+The analysis joins task labels and predictions by exact ordered `pair_key`, then maps each pair to `event_name` from the shared master pair table. It computes macro-F1, support, correct and error counts for each event. The macro-F1 uses the full task class order, so absent classes remain explicit zero-F1 contributions; small event groups are retained and clearly labelled with their sample count.
+
+The report also ranks the most frequent true-class/predicted-class confusions and lists misclassified examples with only safe identifiers (`pair_key`, event name), true/predicted class and confidence. It never exports tweet text, image paths or image contents. Outputs are per-event CSV, top-confusions CSV, misclassified-pairs CSV and a JSON summary under `results/error_analysis/{model_id}/`.
+
+Run after 7A for dev diagnostics or the final test report:
+
+```bash
+python scripts/analyze_errors.py \
+  --processed-dir data/processed \
+  --results-dir results \
+  --task humanitarian \
+  --model-id humanitarian__text_mpnet__logistic_regression \
+  --split test
+```
+
+Verification: branch-head CI run [46130899924](https://github.com/gul952/datamining/actions/runs/46130899924), commit `339b68d4162ce41809062806e68ee27c8035d459`, passed compileall, **295 tests**, and synthetic acquisition smoke test. Tests cover per-event groups including one-row events and absent classes, top confusions, safe-ID-only misclassified reports, artifact persistence and pair-key validation. Results are synthetic-code-path tests; real per-event findings require Colab features and baseline predictions.
