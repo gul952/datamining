@@ -52,7 +52,7 @@ def main(argv=None)->int:
         "status":"pass" if sum(line.startswith("### ") for line in qa.splitlines())>=30 else "missing",
         "description":"At least 30 viva questions are present."})
     git=_run(["git","ls-files","-z"])
-    tracked=[x.decode("utf-8") for x in git.stdout.split(b"\0") if x] if git.returncode==0 else []
+    tracked=[x for x in git.stdout.split("\0") if x] if git.returncode==0 else []
     forbidden=[]
     oversized=[]
     for name in tracked:
