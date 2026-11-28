@@ -15,7 +15,7 @@ The final feature and label contract is in `HANDOFF_PLAN.md` section 6. Do not a
 ## Current working branch and next checkpoint
 
 - Planning-only branch: `planning/fine-grained-workplan`.
-- Integrated branch: `main`. The earlier `phase1/person1-work` and `planning/fine-grained-workplan` branches were merged into it on 2026-11-28; all next checkpoints belong here.
+- Integrated branch: `main`. The earlier `phase1/person1-work` and `planning/fine-grained-workplan` branches were merged into it on 2026-11-28 and then deleted; `main` is the only branch. All next checkpoints belong here.
 - Instructor approval for CrisisMMD: **user confirmed obtained on 2026-11-27**.
 - GitHub App connection: repository push permission was verified on 2026-11-27.
 - Completed checkpoint: **2A — repository reconnaissance and data-contract lock**. See `docs/02_data_contract.md`.

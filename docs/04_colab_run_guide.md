@@ -8,7 +8,7 @@ results.
 
 ## Before starting
 
-Use branch `main`, which now holds all Person 1 code (the earlier `phase1/person1-work` branch was merged into it). The notebooks clone `main`. Creating the handover tag is still blocked until the real-data gates below pass.
+Use branch `main`, which now holds all Person 1 code (the earlier `phase1/person1-work` branch was merged into it and deleted). The notebooks clone `main`. Creating the handover tag is still blocked until the real-data gates below pass.
 Open the repository in GitHub and use the notebooks in this order:
 
 1. `notebooks/04_colab_download_audit.ipynb`

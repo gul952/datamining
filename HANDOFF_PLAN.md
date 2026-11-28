@@ -145,7 +145,7 @@ tests/
 
 ## 7. Git protocol (every checkpoint)
 
-- Branch history: the planning-only branch `planning/fine-grained-workplan` and the implementation branch `phase1/person1-work` were both merged (fast-forward, no conflicts) into **`main`** on 2026-11-28 after an independent verification. `main` is now the single integrated branch and the Colab notebooks clone it. Push further work to `main` (or to a short-lived branch merged straight back); do not recreate parallel long-lived branches. The handover tag is still withheld until the real Colab gates pass.
+- Branch history: the planning-only branch `planning/fine-grained-workplan` and the implementation branch `phase1/person1-work` were both merged (fast-forward, no conflicts) into **`main`** on 2026-11-28 after an independent verification. `main` is now the single integrated branch (the two old branches have been deleted) and the Colab notebooks clone it. Push further work to `main` (or to a short-lived branch merged straight back); do not recreate parallel long-lived branches. The handover tag is still withheld until the real Colab gates pass.
 - Before each checkpoint: fetch/pull the latest branch state, inspect the relevant files, and confirm assumptions against the actual repository. Never blindly overwrite files.
 - Keep each checkpoint focused. Prefer one cohesive commit per checkpoint; if GitHub's file API requires multiple commits, keep them sequential and clearly named. Never update the same path concurrently.
 - After each checkpoint: run the stated tests, inspect changed files/diffs, update `PROGRESS.md`, `DECISIONS.md` (only when a new decision is made), `HANDOFF.md`, and `CHANGELOG.md`; commit and push the completed work to the working branch.
