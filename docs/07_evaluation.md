@@ -71,3 +71,39 @@ python scripts/build_baseline_table.py --results-dir results --features-dir feat
 ```
 
 Verification: branch-head CI run [46131150976](https://github.com/gul952/datamining/actions/runs/46131150976), commit `751844b670f2e3ad0836579d5a2058c3cd990caf`, passed compileall, **298 tests**, and synthetic acquisition smoke test. Tests verify evidence aggregation, dimension/metric/timing fields, strict refusal of incomplete suites and null (not fabricated) extraction timing. Real comparison rows and figures require Colab-generated feature timing, actual model runs and final test metrics.
+
+
+## 8A — Informative task and extractor ablation coverage
+
+Implementation: `src/crisismmd/ablation.py`; CLI: `scripts/verify_ablation_coverage.py`; tests: `tests/test_ablation.py`.
+
+The 6E default suite includes both the primary eight-class humanitarian task and the secondary informative/not-informative task across all four representations and both classifier families. The 8A verifier checks the resulting 16 model identities, official task class order in both `classes.json` and model metadata, dev-only selection/test isolation metadata, feature-store row order, and train OOF/dev/test probability shape, finiteness and row-normalisation. It verifies each prediction CSV's pair-key sequence against the labelled subset of the shared feature-store index, rather than assuming label CSV order matches feature order.
+
+Run after the 6E suite has completed:
+
+```bash
+python scripts/verify_ablation_coverage.py
+```
+
+The verifier writes `results/tables/ablation_coverage.json` and fails on any missing model, class-order mismatch or alignment error. This is a coverage/contract check, not a claim that real data results exist. CI run [46131431505](https://github.com/gul952/datamining/actions/runs/46131431505), commit `82d20ffe66534c8ec52f319ade018efec537ff14`, passed compileall, **303 tests**, and synthetic acquisition smoke test.
+
+## 8B — Train-overlap-filtered test sensitivity
+
+Implementation: `src/crisismmd/sensitivity.py`; CLI: `scripts/run_overlap_sensitivity.py`; tests: `tests/test_sensitivity.py`.
+
+This supplementary sensitivity analysis does not alter the official split or retrain/select a model. It identifies test pair keys that share a 2E cross-split duplicate group with at least one train row. Included issue types are repeated tweet ID, normalised-text duplicate, exact-image duplicate (reported as `split_leakage` by 2E), and perceptual-image split leakage. It removes only the implicated test rows from the evaluation population and re-evaluates the same saved test probabilities on the remaining rows.
+
+For each model, the JSON report stores full-test and train-overlap-filtered metrics/95% bootstrap intervals, original/excluded/remaining counts, per-class population counts, and a hash of excluded test pair keys. It also writes an excluded-pair-key CSV with the exclusion reason. If no rows remain, the analysis fails clearly rather than reporting meaningless metrics. The official full-test results remain the primary results; this filtered population is labelled sensitivity-only and cannot replace them.
+
+Example:
+
+```bash
+python scripts/run_overlap_sensitivity.py \
+  --processed-dir data/processed \
+  --results-dir results \
+  --leakage-issues results/leakage_audit/leakage_issues.csv \
+  --task humanitarian \
+  --model-id humanitarian__text_mpnet__logistic_regression
+```
+
+CI run [46131431505](https://github.com/gul952/datamining/actions/runs/46131431505), commit `82d20ffe66534c8ec52f319ade018efec537ff14`, passed compileall, **303 tests**, and synthetic acquisition smoke test. Real overlap counts and sensitivity metrics require the actual 2E leakage audit and Colab-generated test probabilities.
