@@ -10,6 +10,24 @@ from crisismmd.evaluation import EvaluationError,evaluate_classification
 class OverlapSensitivityError(ValueError):
     """Raised when overlap audit or probability inputs are inconsistent."""
 
+def _has_same_task_train_test_overlap(value: str) -> bool:
+    """Accept legacy split lists or task-qualified assignments without cross-task conflation."""
+    by_task: dict[str, set[str]] = {}
+    legacy_splits: set[str] = set()
+    for token in (part.strip() for part in str(value).split(";")):
+        if not token:
+            continue
+        if ":" in token:
+            task, split = token.split(":", 1)
+            if task and split:
+                by_task.setdefault(task, set()).add(split)
+        else:
+            legacy_splits.add(token)
+    if {"train", "test"}.issubset(legacy_splits):
+        return True
+    return any({"train", "test"}.issubset(splits) for splits in by_task.values())
+
+
 def _overlap_test_keys(issues:pd.DataFrame)->set[str]:
     required={"issue_type","splits","pair_keys"}
     if not required.issubset(issues.columns):
@@ -18,8 +36,7 @@ def _overlap_test_keys(issues:pd.DataFrame)->set[str]:
     accepted={"split_leakage","perceptual_image_split_leakage"}
     for row in issues.itertuples(index=False):
         if str(row.issue_type) not in accepted: continue
-        splits={x for x in str(row.splits).split(";") if x}
-        if not {"train","test"}.issubset(splits): continue
+        if not _has_same_task_train_test_overlap(str(row.splits)): continue
         selected.update(x for x in str(row.pair_keys).split(";") if x)
     return selected
 
