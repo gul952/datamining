@@ -2,7 +2,7 @@
 
 > **Read this whole file first.** It is written so a fresh Claude session can continue Person 1's work with no other context. Check `PROGRESS.md` for the current state, then continue from the first chunk that is not marked DONE.
 
-Last updated: 2026-11-28 · Status: **Chunks 0 and 1, checkpoints 2A–2F, 3A–3C, 4A–4F, 5A–5C and 6A–6E, 7A–7C, 8A–8B and 9A–9C implemented and CI-validated (real-data execution pending). Real Colab runs for 4E/4F remain pending.** Check `PROGRESS.md` for the verified current state.
+Last updated: 2026-11-28 · Status: **Chunks 0 and 1, checkpoints 2A–2F, 3A–3C, 4A–4F, 5A–5C and 6A–6E, 7A–7C, 8A–8B, 9A–9C and 10A–10C implemented and CI-validated (real-data execution pending). Real Colab runs for 4E/4F remain pending.** Check `PROGRESS.md` for the verified current state.
 
 ---
 
@@ -258,15 +258,9 @@ tests/
 
 ### Chunk 10 — Handover package [overall effort: High]
 
-- **10A — Person 2 feature and experiment contract** [Medium-High]
-  - Verify feature index, labels, class order, split rules, probability paths, manifests, and baseline table; write exact consumption examples.
-  - Acceptance: examples load the committed artefacts and assert row/class alignment.
-- **10B — Defence preparation** [High]
-  - Create `DEFENSE_QA.md` with at least 30 likely viva/demo questions and defensible, evidence-linked answers; include limitations and failure cases.
-  - Acceptance: every answer matches implemented code/actual results and does not overclaim.
-- **10C — Person 2 start-here and handoff review** [Medium-High]
-  - Create `PERSON2_START_HERE.md`, final `HANDOFF.md`, and `handoff_manifest.json` with hashes/shapes/file inventory.
-  - Acceptance: a clean reader can continue fusion without redoing Person 1 preprocessing; handoff checklist is complete.
+- **10A — Person 2 feature and experiment contract** [Medium-High] — **DONE at code/contract level; real artifacts pending**. `docs/10_handoff_contract.md`, `PERSON2_START_HERE.md`, `src/crisismmd/handoff.py` and `scripts/verify_person2_contract.py` define and verify feature/label/probability alignment, class order and split rules. Synthetic tests load feature/probability artifacts and assert pair/class order. CI run [46132365812](https://github.com/gul952/datamining/actions/runs/46132365812) passed **310 tests**, compileall, smoke and checkout audit.
+- **10B — Defence preparation** [High] — **DONE**. `DEFENSE_QA.md` contains 35 evidence-linked questions/answers across problem, dataset, preprocessing, models, leakage, evaluation, timing, limitations and handoff. It explicitly distinguishes synthetic CI from real empirical results.
+- **10C — Person 2 start-here and handoff review** [Medium-High] — **DONE for source handoff; regenerate manifest after Colab**. `PERSON2_START_HERE.md` gives the complete file/class/pair/probability contract and stacking example. `handoff_manifest.json` inventories tracked files with Git blob hashes and marks all 12 real feature stores pending with expected dimensions (not observed shapes). `scripts/build_handoff_manifest.py` regenerates a SHA-256 inventory and records observed feature-store shapes when real outputs exist. `HANDOFF.md` carries the next steps. CI run [46132365812](https://github.com/gul952/datamining/actions/runs/46132365812) passed **310 tests**, compileall, smoke and checkout audit.
 
 ### Chunk 11 — Final compliance and release [overall effort: Max]
 
