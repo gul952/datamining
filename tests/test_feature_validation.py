@@ -162,6 +162,71 @@ def test_valid_feature_store_labels_and_pair_alignment_pass(tmp_path):
     assert (output / "label_validation.csv").is_file()
 
 
+def test_task_specific_split_union_allows_pair_in_multiple_feature_stores(tmp_path):
+    from scipy import sparse as sparse_module
+    from crisismmd.feature_store import load_feature_split
+
+    processed, features = _build_fixture(tmp_path)
+    master_path = processed / "master_pairs.csv"
+    master = pd.read_csv(master_path, dtype={"pair_key": str, "source_split": str})
+    master["humanitarian_source_split"] = master["source_split"]
+    master["informative_source_split"] = master["source_split"]
+    shared = "train-pair-0"
+    master.loc[master["pair_key"] == shared, "informative_source_split"] = "dev"
+    master.loc[
+        master["humanitarian_source_split"] != master["informative_source_split"],
+        "source_split",
+    ] = ""
+    master.to_csv(master_path, index=False)
+
+    labels_path = processed / "informative_labels.csv"
+    labels = pd.read_csv(labels_path, dtype={"pair_key": str, "source_split": str})
+    labels.loc[labels["pair_key"] == shared, "source_split"] = "dev"
+    labels.to_csv(labels_path, index=False)
+
+    # The dev feature split is the union of humanitarian-dev and informative-dev
+    # pairs, in master order. The shared pair therefore leads the dev feature index
+    # even though its humanitarian split remains train.
+    for feature in FEATURES:
+        train_matrix, train_ids, train_manifest = load_feature_split(features / feature / "train")
+        dev_matrix, dev_ids, dev_manifest = load_feature_split(features / feature / "dev")
+        assert train_ids[0] == shared
+        expected_dev_ids = [shared, *dev_ids]
+        if sparse.issparse(dev_matrix):
+            combined = sparse_module.vstack([train_matrix[:1], dev_matrix], format="csr")
+        else:
+            combined = np.vstack([train_matrix[:1], dev_matrix])
+        folder = features / feature / "dev"
+        shutil.rmtree(folder)
+        metadata = dict(dev_manifest["extractor_metadata"])
+        if feature in ("image_clip", "image_resnet50"):
+            train_sidecar = features / feature / "train" / "image_status.jsonl"
+            dev_sidecar = features / feature / "dev" / "image_status.jsonl"
+            train_rows = [json.loads(line) for line in train_sidecar.read_text().splitlines() if line.strip()]
+            dev_rows = [json.loads(line) for line in dev_sidecar.read_text().splitlines() if line.strip()]
+            # Save the old dev sidecar contents again after the folder reset.
+            dev_sidecar.parent.mkdir(parents=True, exist_ok=True)
+            combined_rows = [train_rows[0], *dev_rows]
+            dev_sidecar.write_text(
+                "".join(json.dumps(row, sort_keys=True) + "\\n" for row in combined_rows),
+                encoding="utf-8",
+            )
+            metadata["image_status_sha256"] = hashlib.sha256(dev_sidecar.read_bytes()).hexdigest()
+        write_feature_split(
+            folder, combined, expected_dev_ids, feature_name=feature, split="dev",
+            extractor_metadata=metadata,
+        )
+
+    report = _validate(processed, features)
+    assert report["status"] == "complete"
+    assert report["master_pair_rows"] == 9
+    assert report["master_pair_rows_by_split"] == {"train": 3, "dev": 4, "test": 3}
+    informative = {item["split"]: item for item in report["label_validation"] if item["task"] == "informative"}
+    assert informative["train"]["master_pair_rows"] == 2
+    assert informative["dev"]["master_pair_rows"] == 4
+    assert informative["dev"]["label_rows"] == 3
+
+
 def test_pair_key_order_mismatch_is_reported_and_raises(tmp_path):
     processed, features = _build_fixture(tmp_path)
     split = "train"
