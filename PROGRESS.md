@@ -30,7 +30,7 @@ Work proceeds through successive checkpoints during an active user-authorized co
 | Baselines | 6D — OOF probabilities and artefacts | High | DONE (CI run 46071150134; 281 tests passed) |
 | Baselines | 6E — orchestration across tasks/modalities | Max | NOT STARTED |
 | Evaluation | 7A — metrics and confidence intervals | High | NOT STARTED |
-| Evaluation | 7B — error analysis and per-event results | Medium-High | NOT STARTED |
+| Evaluation | 7B — error analysis and per-event results | Medium-High | DONE (CI run 46130899924; 295 tests passed) |
 | Evaluation | 7C — timing, comparison tables, interpretation | High | NOT STARTED |
 | Extras | 8A — informative task and extractor ablations | Medium-High | NOT STARTED |
 | Extras | 8B — dedup sensitivity and optional analysis | Medium | NOT STARTED |
@@ -50,7 +50,7 @@ Work proceeds through successive checkpoints during an active user-authorized co
 - Revised detailed workflow: `HANDOFF_PLAN.md`, section 8.
 - Instructor approval: **user confirmed obtained on 2026-11-27**; approval is no longer a blocker.
 - Repository access: connected GitHub App has push permission (verified 2026-11-27).
-- **Next checkpoint:** `7B — error analysis and per-event results`; continue automatically within the active work session after each checkpoint passes its gates.
+- **Next checkpoint:** `7C — timing, comparison tables and interpretation`; continue automatically within the active work session after each checkpoint passes its gates.
 - 2A completed: official schema and split metadata documented in `docs/02_data_contract.md`; implementation gaps recorded; class-label metadata verification decision D25 logged.
 - 2C completed: `build_master_tables` and `make_pair_key` in `src/crisismmd/data.py`; `scripts/build_master_table.py`; outputs are one `master_pairs.csv`, independent humanitarian/informative label tables, and a SHA-256/count manifest. D27 locks exact-duplicate handling and hard-fail conflict rules. CI run `46057236586` passed compile, **34 tests**, and synthetic acquisition smoke test.
 - 2F completed: consolidated report `docs/02_dataset_audit.md`, integrated notebook `notebooks/02_dataset_audit.ipynb`, and `tests/test_audit_notebook.py`. The notebook runs 2D and 2E against the prebuilt 2C tables, checks acquisition provenance conservatively, displays summary/class/event/alignment/issue tables without raw tweet text, and retains all rows. GitHub Actions run [46060272485](https://github.com/gul952/datamining/actions/runs/46060272485) passed compilation, **48 tests**, the synthetic notebook integration test and synthetic acquisition smoke test. Real CrisisMMD findings remain pending.
@@ -95,3 +95,5 @@ Work proceeds through successive checkpoints during an active user-authorized co
 - 6E completed: `src/crisismmd/orchestration.py`, `scripts/run_baseline_suite.py`, `tests/test_baseline_orchestration.py`, and `docs/06_unimodal_baselines.md` provide deterministic orchestration for 16 task/feature/classifier combinations, mandatory 5A preflight, per-experiment failure tracking, summary CSV and run manifest with input hashes. CI run [46071455761](https://github.com/gul952/datamining/actions/runs/46071455761) at branch head `78b1d2296763560304314c14545089987c01001a` passed compileall, **285 tests**, and synthetic acquisition smoke test. Real data suite execution remains pending Colab.
 
 - 7A completed: `src/crisismmd/evaluation.py`, `scripts/evaluate_probabilities.py`, `tests/test_evaluation.py`, and `docs/07_evaluation.md` implement fixed-class accuracy/macro-F1/weighted-F1, per-class metrics, confusion matrices, seeded stratified percentile bootstrap 95% CIs, exact pair-key alignment, and atomic reports. CI run [46130587712](https://github.com/gul952/datamining/actions/runs/46130587712) at `7583794d90d6438cdb3752e90d1ad7fabde32bb2` passed compileall, **291 tests**, and synthetic acquisition smoke test. Real-data metrics remain pending Colab features/baselines.
+
+- 7B completed: `src/crisismmd/error_analysis.py`, `scripts/analyze_errors.py`, `tests/test_error_analysis.py`, and `docs/07_evaluation.md` implement per-event metrics, top confusions, safe-ID-only misclassified reports and strict pair-key joins. CI run [46130899924](https://github.com/gul952/datamining/actions/runs/46130899924) at `339b68d4162ce41809062806e68ee27c8035d459` passed compileall, **295 tests**, and synthetic acquisition smoke test. Real per-event results remain pending Colab.
