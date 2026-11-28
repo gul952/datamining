@@ -78,7 +78,7 @@ def test_task_union_feature_splits_may_share_pair_but_labels_stay_task_specific(
     dev_keys=[ids["dev"][i] for i in contract["splits"]["dev"]["row_indices"]]
     assert shared not in train_keys
     assert shared in dev_keys
-    assert train_keys.isdisjoint(dev_keys) if hasattr(train_keys,"isdisjoint") else set(train_keys).isdisjoint(dev_keys)
+    assert set(train_keys).isdisjoint(dev_keys)
 
 def test_contract_rejects_orphan_labels():
     ids,labels=_inputs()
