@@ -114,3 +114,7 @@ make smoke
 ```
 
 See `Makefile` for supported pipeline targets. `make smoke` is offline and uses synthetic fixtures only.
+
+## Person 2 handover
+
+Before fusion, read `PERSON2_START_HERE.md` and `docs/10_handoff_contract.md`. Use `python scripts/verify_person2_contract.py --task humanitarian --feature text_mpnet --classifier logistic_regression` to validate a model's pair-key/class/probability contract. `handoff_manifest.json` records the current source inventory and explicitly pending real feature stores; regenerate it after Colab artifacts are committed with `python scripts/build_handoff_manifest.py`.
