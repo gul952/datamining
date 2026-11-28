@@ -52,6 +52,33 @@ def test_detects_id_text_image_split_and_cross_task_overlap(tmp_path):
     assert len(read(out/"duplicate_entities.csv")) >= 4
     assert json.loads((out/"leakage_audit.json").read_text())["rows_filtered"]==0
 
+def test_cross_task_split_difference_is_not_misreported_as_within_task_leakage(tmp_path):
+    p, im = fixture(tmp_path)
+    master_path = p / "master_pairs.csv"
+    rows = read(master_path)
+    for row in rows:
+        row["humanitarian_source_split"] = row["source_split"]
+        row["informative_source_split"] = row["source_split"]
+    # Pair a remains humanitarian/train but is officially informative/dev.
+    row_a = next(row for row in rows if row["pair_key"] == "a")
+    row_a["informative_source_split"] = "dev"
+    row_a["source_split"] = ""
+    write(master_path, tuple(rows[0]), rows)
+
+    info_path = p / "informative_labels.csv"
+    info_labels = read(info_path)
+    next(row for row in info_labels if row["pair_key"] == "a")["source_split"] = "dev"
+    write(info_path, tuple(info_labels[0]), info_labels)
+
+    summary = run_leakage_audit(p, im, tmp_path / "out")
+    issues = read(tmp_path / "out" / "leakage_issues.csv")
+    assert not any(
+        row["issue_type"] == "label_master_split_mismatch" and "a" in row["pair_keys"].split(";")
+        for row in issues
+    )
+    assert summary["rows_filtered"] == 0
+
+
 def test_normalisation_collapses_case_punctuation_url_and_mentions():
     assert normalise_text("Flood! @person https://x.test") == normalise_text("FLOOD")
 
