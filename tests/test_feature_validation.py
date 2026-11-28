@@ -209,7 +209,7 @@ def test_task_specific_split_union_allows_pair_in_multiple_feature_stores(tmp_pa
         if sidecar_combined_rows is not None:
             dev_sidecar.parent.mkdir(parents=True, exist_ok=True)
             dev_sidecar.write_text(
-                "".join(json.dumps(row, sort_keys=True) + "\\n" for row in sidecar_combined_rows),
+                "".join(json.dumps(row, sort_keys=True) + "\n" for row in sidecar_combined_rows),
                 encoding="utf-8",
             )
             metadata["image_status_sha256"] = hashlib.sha256(dev_sidecar.read_bytes()).hexdigest()
