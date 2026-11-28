@@ -104,8 +104,8 @@
   "tracked_files": [
     {
       "path": ".github/workflows/phase1-tests.yml",
-      "sha256": "9c54d2e0ebca99b6cdc4c6a3faa468a66690e731956448b193eb88f4d6fcd088",
-      "size_bytes": 1707
+      "sha256": "95f0b63f96bfdcfca870193e436b1df6b8de7c5b327ba5dab6948654dcfcf8a9",
+      "size_bytes": 1721
     },
     {
       "path": ".gitignore",
@@ -114,8 +114,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "3c9db1559519f8d088b98908663124e2aa5750d438afc6a33db47eb3871692a0",
-      "size_bytes": 21356
+      "sha256": "6634fb1ca7e2b060b8d3fce74300cdb04b107687ab12c30ae327cdd0db4f1b07",
+      "size_bytes": 21552
     },
     {
       "path": "COMPLIANCE_CHECK.md",
@@ -124,8 +124,8 @@
     },
     {
       "path": "DECISIONS.md",
-      "sha256": "fe9a0e7422c506989d473ad8ce83713504ced2e0a4ca2e2a90ff38915d8ce8cb",
-      "size_bytes": 14389
+      "sha256": "ce7251bee388a4681e217e4a9a2e9021fb4813966b1b84eb72c671583346bd2c",
+      "size_bytes": 14532
     },
     {
       "path": "DEFENSE_QA.md",
@@ -134,13 +134,13 @@
     },
     {
       "path": "HANDOFF.md",
-      "sha256": "2fbb33faada50ec599fe019997d12ddb85bc3dadb16d43272c69af6978e3932c",
-      "size_bytes": 25219
+      "sha256": "023db23d9d7bbfb571c2333f214174c00f2488d0288bc861235b5c171dd0f45a",
+      "size_bytes": 25263
     },
     {
       "path": "HANDOFF_PLAN.md",
-      "sha256": "ca81a11fbf982e0aa50cd89e4bd3f7f01f1d8d9208cded8bfa39925a9d220c2e",
-      "size_bytes": 47460
+      "sha256": "1d974932366a30d83fd8e48bb3cb21d9287a9a8715febf64a0646278424be544",
+      "size_bytes": 47501
     },
     {
       "path": "LICENSE_NOTE.md",
@@ -159,8 +159,8 @@
     },
     {
       "path": "PROGRESS.md",
-      "sha256": "29d975deb76cc4d67aa1ce6645c029ae8fadc6b401db0f8278d4800fd916111d",
-      "size_bytes": 25657
+      "sha256": "466fb01c7a7db37d45ca6cc2dbfaccd959a50fdafa7cbfa66e48581beba9df4b",
+      "size_bytes": 25700
     },
     {
       "path": "README.md",
@@ -224,8 +224,8 @@
     },
     {
       "path": "docs/04_colab_run_guide.md",
-      "sha256": "bafda653b67bdfac210f1888d7fe6e028f47c76213bf50fe32e9b2fbceec657d",
-      "size_bytes": 6815
+      "sha256": "b117a7c6309c8b80385a5ba01ac8f536bc40f38c887f22d04929f684d1bca7d4",
+      "size_bytes": 6827
     },
     {
       "path": "docs/04_feature_storage.md",
