@@ -34,9 +34,9 @@ Work proceeds through successive checkpoints during an active user-authorized co
 | Evaluation | 7C — timing, comparison tables, interpretation | High | DONE (CI run 46131150976; 298 tests passed) |
 | Extras | 8A — informative task and extractor ablations | Medium-High | IMPLEMENTED; real-data verification pending Colab |
 | Extras | 8B — dedup sensitivity and optional analysis | Medium | IMPLEMENTED; real-data verification pending Colab |
-| Reproducibility | 9A — README/setup/licence instructions | Medium | NOT STARTED |
-| Reproducibility | 9B — Makefile/CLI/synthetic smoke test | Medium | NOT STARTED |
-| Reproducibility | 9C — fresh-checkout audit | Medium | NOT STARTED |
+| Reproducibility | 9A — README/setup/licence instructions | Medium | DONE (CI run 46131826776; 306 tests passed) |
+| Reproducibility | 9B — Makefile/CLI/synthetic smoke test | Medium | DONE (CI run 46131826776; make smoke passed) |
+| Reproducibility | 9C — fresh-checkout audit | Medium | DONE (CI run 46131826776; clean tree and CLI checks passed) |
 | Handover | 10A — Person 2 feature/experiment contract | Medium-High | NOT STARTED |
 | Handover | 10B — defence preparation | High | NOT STARTED |
 | Handover | 10C — Person 2 start-here and handoff review | Medium-High | NOT STARTED |
@@ -101,3 +101,5 @@ Work proceeds through successive checkpoints during an active user-authorized co
 - 7C completed: `src/crisismmd/comparison.py`, `scripts/build_baseline_table.py`, `tests/test_comparison.py`, and `docs/07_evaluation.md` build the baseline comparison table and figures from real test metrics and timing evidence, with unavailable values kept null. MLP final prediction timing is now recorded per seed. CI run [46131150976](https://github.com/gul952/datamining/actions/runs/46131150976) at `751844b670f2e3ad0836579d5a2058c3cd990caf` passed compileall, **298 tests**, and synthetic acquisition smoke test. Real results require Colab runs.
 
 - 8A/8B completed at code/test level: `src/crisismmd/ablation.py`, `scripts/verify_ablation_coverage.py`, `tests/test_ablation.py` verify both tasks × four representations × two classifiers against the shared feature index and locked class order. `src/crisismmd/sensitivity.py`, `scripts/run_overlap_sensitivity.py`, `tests/test_sensitivity.py` compare full-test and train-overlap-filtered test populations using the 2E audit. CI run [46131431505](https://github.com/gul952/datamining/actions/runs/46131431505) at `82d20ffe66534c8ec52f319ade018efec537ff14` passed compileall, **303 tests**, and synthetic acquisition smoke test. Real ablation/sensitivity metrics require Colab artifacts.
+
+- 9A–9C completed: expanded `README.md`, corrected `Makefile`, added `scripts/reproducibility_audit.py`, `tests/test_reproducibility_docs.py`, `docs/09_reproducibility.md`, and CI steps for `make smoke` plus clean-checkout CLI audit. CI run [46131826776](https://github.com/gul952/datamining/actions/runs/46131826776) at `5065ff76b20a3f38843d40b9d53a5754e47de671` passed compileall, **306 tests**, Makefile smoke and clean-tree/CLI audit.
