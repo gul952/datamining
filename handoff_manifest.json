@@ -1,15 +1,15 @@
 {
   "schema_version": 1,
   "generated_from_branch": "phase1/person1-work",
-  "source_commit": "522f6c57e14e72b62881c95324ba063beb943213",
+  "source_commit": "6b7851045e4706f25cf6eb6d8731fd210d0abec9",
   "generated_at": "2026-11-28",
   "inventory_hash_algorithm": "git_blob_sha1",
-  "tracked_file_count": 122,
+  "tracked_file_count": 125,
   "tracked_files": [
     {
       "path": ".github/workflows/phase1-tests.yml",
-      "size_bytes": 1321,
-      "git_blob_sha1": "2c57c6df390e0aae0693ae74c35eec10bab59920"
+      "size_bytes": 1477,
+      "git_blob_sha1": "0e11fd14a6180e51fd546bb93f2512784f3d6555"
     },
     {
       "path": ".gitignore",
@@ -18,18 +18,18 @@
     },
     {
       "path": "CHANGELOG.md",
-      "size_bytes": 20482,
-      "git_blob_sha1": "05289c4c068eb2c2175bcc7b999454ab8021adb9"
+      "size_bytes": 20963,
+      "git_blob_sha1": "d36087fc95dfcaf7d204ba20a1ab1d1324898908"
     },
     {
       "path": "COMPLIANCE_CHECK.md",
-      "size_bytes": 102,
-      "git_blob_sha1": "4ffc764cdb3a7efb82822536c60ebab610ab494e"
+      "size_bytes": 6306,
+      "git_blob_sha1": "ae21fae087fddf1ba86168ac46bcf5bcd5ff09f0"
     },
     {
       "path": "DECISIONS.md",
-      "size_bytes": 12398,
-      "git_blob_sha1": "2fafe96ff9f262db8e589ab3e41ed32ea6fc75f0"
+      "size_bytes": 13247,
+      "git_blob_sha1": "9b38817c72426a1b8d4859796e02aa0bd581e19a"
     },
     {
       "path": "DEFENSE_QA.md",
@@ -38,13 +38,13 @@
     },
     {
       "path": "HANDOFF.md",
-      "size_bytes": 22839,
-      "git_blob_sha1": "fe51d71f184e5a9c0a9da66b4d959cb93f1222c9"
+      "size_bytes": 25180,
+      "git_blob_sha1": "a7d7d9cda0bae647d94cb398e10ad5c239d2792a"
     },
     {
       "path": "HANDOFF_PLAN.md",
-      "size_bytes": 46102,
-      "git_blob_sha1": "2686c5cb8e8c3ea53d9d3453a2f43aaa0b8503f9"
+      "size_bytes": 47268,
+      "git_blob_sha1": "d0d589a15590b1200ac1f827760ba8bca795150a"
     },
     {
       "path": "LICENSE_NOTE.md",
@@ -63,13 +63,13 @@
     },
     {
       "path": "PROGRESS.md",
-      "size_bytes": 24062,
-      "git_blob_sha1": "91e1a711f6baa3ff8bdbe8c8b80083cc5bb31a0d"
+      "size_bytes": 25651,
+      "git_blob_sha1": "d7439d72d092c5043e073c7ac2e72b434a17c77d"
     },
     {
       "path": "README.md",
-      "size_bytes": 7478,
-      "git_blob_sha1": "d2804826eeee81040611467ee93b1a2610fa5621"
+      "size_bytes": 7966,
+      "git_blob_sha1": "f9463da34c2b326fb0ea2c6fdc94d4e9c6358194"
     },
     {
       "path": "configs/config.yaml",
@@ -165,6 +165,11 @@
       "path": "docs/09_reproducibility.md",
       "size_bytes": 2114,
       "git_blob_sha1": "95535d31c1cb8026dc95beba1c9e08dae30f66d8"
+    },
+    {
+      "path": "docs/10_handoff_contract.md",
+      "size_bytes": 3513,
+      "git_blob_sha1": "b0befc22c802a1afc2599277905d9e8753bc5d49"
     },
     {
       "path": "features/.gitkeep",
@@ -277,6 +282,11 @@
       "git_blob_sha1": "0be4355767c8375110b6ca7e7e5aecba9153adc4"
     },
     {
+      "path": "scripts/compliance_audit.py",
+      "size_bytes": 6830,
+      "git_blob_sha1": "b22a5cce1c963beaa94b44bf88abd43b6d1c14bb"
+    },
+    {
       "path": "scripts/diagnose_features.py",
       "size_bytes": 2993,
       "git_blob_sha1": "ffe80486bbef80d0cabdae6a79a392307bca6128"
@@ -293,8 +303,8 @@
     },
     {
       "path": "scripts/reproducibility_audit.py",
-      "size_bytes": 3482,
-      "git_blob_sha1": "02037ced1fa886daa03fdefa3172b42f753280b6"
+      "size_bytes": 3795,
+      "git_blob_sha1": "7913b660cef4ef23c31e39f395f64d5be544e53a"
     },
     {
       "path": "scripts/run_baseline_suite.py",
@@ -398,8 +408,8 @@
     },
     {
       "path": "src/crisismmd/handoff.py",
-      "size_bytes": 5777,
-      "git_blob_sha1": "4a619bafe49ba95ddf2a990668dbb11bce537a48"
+      "size_bytes": 5932,
+      "git_blob_sha1": "d31763c1edaae8607e11ef1b2781e8a56fbf505e"
     },
     {
       "path": "src/crisismmd/image_features.py",
@@ -502,6 +512,11 @@
       "git_blob_sha1": "225553ee3abdae2481488b93e331bd4a667d9be4"
     },
     {
+      "path": "tests/test_compliance_audit.py",
+      "size_bytes": 599,
+      "git_blob_sha1": "39f070dab001c04f0047e446151ed907ca68e832"
+    },
+    {
       "path": "tests/test_config.py",
       "size_bytes": 1402,
       "git_blob_sha1": "f2a0fad05a291bdfe12ed3264dee4e5390cd97f1"
@@ -548,8 +563,8 @@
     },
     {
       "path": "tests/test_handoff.py",
-      "size_bytes": 2951,
-      "git_blob_sha1": "e5034cc616cc0caedd99c2d99bace3fdd85aefe3"
+      "size_bytes": 4007,
+      "git_blob_sha1": "056159ccd7cc434eade01ef799c3da6eb9cb8ef8"
     },
     {
       "path": "tests/test_image_preprocessing.py",
@@ -583,8 +598,8 @@
     },
     {
       "path": "tests/test_reproducibility_docs.py",
-      "size_bytes": 1497,
-      "git_blob_sha1": "fff7892810c17b4aac8906910b7f62f7c3158ce9"
+      "size_bytes": 1937,
+      "git_blob_sha1": "e4b60d93ab69f9f29247c5ce6b11f666df42c99b"
     },
     {
       "path": "tests/test_resnet_features.py",
@@ -617,6 +632,7 @@
       "git_blob_sha1": "4704fa4c1d935324440680f98e96f5c19d9b6c8c"
     }
   ],
+  "self_entry_excluded": true,
   "feature_store_contract": {
     "expected_stores": 12,
     "stores": [
@@ -740,6 +756,6 @@
     "test"
   ],
   "real_data_status": "pending_user_colab_run",
-  "probability_artifacts_status": "pending_real_baseline_suite",
-  "note": "The listed hashes are Git blob SHA-1 identifiers for tracked source files, not SHA-256 file-content hashes. The generator scripts/build_handoff_manifest.py computes SHA-256 hashes and observes real feature shapes when run in a local Git checkout. Missing feature stores are intentionally marked pending; expected dimensions are not observed dimensions."
+  "baseline_probability_artifacts_status": "pending_real_baseline_suite",
+  "note": "The listed inventory hashes are Git blob SHA-1 identifiers for tracked files, not SHA-256 file-content hashes. Run scripts/build_handoff_manifest.py in a local Git checkout after Colab artifacts are committed to regenerate SHA-256 hashes and observed feature-store shapes. Missing feature stores are intentionally marked pending; expected dimensions are not observed dimensions. This manifest excludes itself to avoid a self-referential hash."
 }
