@@ -49,3 +49,5 @@ jobs:
         run: make smoke
       - name: Audit fresh-checkout CLI and repository contract
         run: python scripts/reproducibility_audit.py --skip-tests --require-clean
+      - name: Run requirement-by-requirement compliance audit
+        run: python scripts/compliance_audit.py --output "$RUNNER_TEMP/compliance_audit.json"
