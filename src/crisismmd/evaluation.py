@@ -52,9 +52,10 @@ def stratified_bootstrap_macro_f1(
     if not np.isfinite(confidence_level) or not 0<confidence_level<1:
         raise EvaluationError("confidence_level must be between zero and one.")
     rng=np.random.default_rng(seed)
+    # Resample each observed true class independently. Declared but absent classes
+    # remain in the fixed macro-F1 label set and contribute zero F1.
     groups=[np.flatnonzero(y==c) for c in range(n_classes)]
-    if any(len(indices)==0 for indices in groups):
-        raise EvaluationError("Stratified bootstrap requires at least one true example per class.")
+    groups=[indices for indices in groups if len(indices)>0]
     scores=np.empty(n_resamples,dtype=np.float64)
     for i in range(n_resamples):
         sampled=np.concatenate([rng.choice(indices,size=len(indices),replace=True) for indices in groups])
