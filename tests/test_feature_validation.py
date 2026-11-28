@@ -197,18 +197,19 @@ def test_task_specific_split_union_allows_pair_in_multiple_feature_stores(tmp_pa
         else:
             combined = np.vstack([train_matrix[:1], dev_matrix])
         folder = features / feature / "dev"
-        shutil.rmtree(folder)
         metadata = dict(dev_manifest["extractor_metadata"])
+        sidecar_combined_rows = None
         if feature in ("image_clip", "image_resnet50"):
             train_sidecar = features / feature / "train" / "image_status.jsonl"
             dev_sidecar = features / feature / "dev" / "image_status.jsonl"
             train_rows = [json.loads(line) for line in train_sidecar.read_text().splitlines() if line.strip()]
             dev_rows = [json.loads(line) for line in dev_sidecar.read_text().splitlines() if line.strip()]
-            # Save the old dev sidecar contents again after the folder reset.
+            sidecar_combined_rows = [train_rows[0], *dev_rows]
+        shutil.rmtree(folder)
+        if sidecar_combined_rows is not None:
             dev_sidecar.parent.mkdir(parents=True, exist_ok=True)
-            combined_rows = [train_rows[0], *dev_rows]
             dev_sidecar.write_text(
-                "".join(json.dumps(row, sort_keys=True) + "\\n" for row in combined_rows),
+                "".join(json.dumps(row, sort_keys=True) + "\\n" for row in sidecar_combined_rows),
                 encoding="utf-8",
             )
             metadata["image_status_sha256"] = hashlib.sha256(dev_sidecar.read_bytes()).hexdigest()
