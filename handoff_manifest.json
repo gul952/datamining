@@ -1,0 +1,745 @@
+{
+  "schema_version": 1,
+  "generated_from_branch": "phase1/person1-work",
+  "source_commit": "522f6c57e14e72b62881c95324ba063beb943213",
+  "generated_at": "2026-11-28",
+  "inventory_hash_algorithm": "git_blob_sha1",
+  "tracked_file_count": 122,
+  "tracked_files": [
+    {
+      "path": ".github/workflows/phase1-tests.yml",
+      "size_bytes": 1321,
+      "git_blob_sha1": "2c57c6df390e0aae0693ae74c35eec10bab59920"
+    },
+    {
+      "path": ".gitignore",
+      "size_bytes": 360,
+      "git_blob_sha1": "68db4289a788be4aa017650b3968579f6d6f86b6"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "size_bytes": 20482,
+      "git_blob_sha1": "05289c4c068eb2c2175bcc7b999454ab8021adb9"
+    },
+    {
+      "path": "COMPLIANCE_CHECK.md",
+      "size_bytes": 102,
+      "git_blob_sha1": "4ffc764cdb3a7efb82822536c60ebab610ab494e"
+    },
+    {
+      "path": "DECISIONS.md",
+      "size_bytes": 12398,
+      "git_blob_sha1": "2fafe96ff9f262db8e589ab3e41ed32ea6fc75f0"
+    },
+    {
+      "path": "DEFENSE_QA.md",
+      "size_bytes": 11894,
+      "git_blob_sha1": "aad868e0cea4b225e2391a44806890a6d9debe7c"
+    },
+    {
+      "path": "HANDOFF.md",
+      "size_bytes": 22839,
+      "git_blob_sha1": "fe51d71f184e5a9c0a9da66b4d959cb93f1222c9"
+    },
+    {
+      "path": "HANDOFF_PLAN.md",
+      "size_bytes": 46102,
+      "git_blob_sha1": "2686c5cb8e8c3ea53d9d3453a2f43aaa0b8503f9"
+    },
+    {
+      "path": "LICENSE_NOTE.md",
+      "size_bytes": 1537,
+      "git_blob_sha1": "1d5babeb25b773856f550e20eb85edb197523eb1"
+    },
+    {
+      "path": "Makefile",
+      "size_bytes": 2730,
+      "git_blob_sha1": "04d82e77703ca1575ab77d13a7c9c619cf5a2f86"
+    },
+    {
+      "path": "PERSON2_START_HERE.md",
+      "size_bytes": 9902,
+      "git_blob_sha1": "33fd098e0cb0c920fcbeec51a18504d75858ca1b"
+    },
+    {
+      "path": "PROGRESS.md",
+      "size_bytes": 24062,
+      "git_blob_sha1": "91e1a711f6baa3ff8bdbe8c8b80083cc5bb31a0d"
+    },
+    {
+      "path": "README.md",
+      "size_bytes": 7478,
+      "git_blob_sha1": "d2804826eeee81040611467ee93b1a2610fa5621"
+    },
+    {
+      "path": "configs/config.yaml",
+      "size_bytes": 2725,
+      "git_blob_sha1": "cc1c1f7314870ec8bb24f49e169d5448197bf3b3"
+    },
+    {
+      "path": "data/annotations/.gitkeep",
+      "size_bytes": 0,
+      "git_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "data/processed/.gitkeep",
+      "size_bytes": 0,
+      "git_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "docs/01_problem_formulation.md",
+      "size_bytes": 11357,
+      "git_blob_sha1": "0b1fe8810f62251af65c5f462683292805581af7"
+    },
+    {
+      "path": "docs/02_core_dataset_audit.md",
+      "size_bytes": 5164,
+      "git_blob_sha1": "bc071812672c9aa4331f857177f3c16cf204c2e8"
+    },
+    {
+      "path": "docs/02_data_acquisition.md",
+      "size_bytes": 4931,
+      "git_blob_sha1": "93958b9c05edee34312916e9f672d64e5a850aae"
+    },
+    {
+      "path": "docs/02_data_contract.md",
+      "size_bytes": 10406,
+      "git_blob_sha1": "8b371743b85e53c94be2c1be3c0c0d6e64217149"
+    },
+    {
+      "path": "docs/02_dataset_audit.md",
+      "size_bytes": 12047,
+      "git_blob_sha1": "d37fe906847c33f6bd0e97c13f2ae11ba410bc34"
+    },
+    {
+      "path": "docs/02_leakage_audit.md",
+      "size_bytes": 2931,
+      "git_blob_sha1": "fff1304c1f830bc557747f03fdd840ffd864aac5"
+    },
+    {
+      "path": "docs/02_pair_tables.md",
+      "size_bytes": 4209,
+      "git_blob_sha1": "aa0269fa29e8ace6bb69a9bc1cc9fe9c49622dd4"
+    },
+    {
+      "path": "docs/03_text_preprocessing.md",
+      "size_bytes": 9102,
+      "git_blob_sha1": "4cc0e218bd9536edaddac1410e949d0f5c5621f1"
+    },
+    {
+      "path": "docs/04_colab_run_guide.md",
+      "size_bytes": 6696,
+      "git_blob_sha1": "191b25bfce041e92cd98604db9cf59ee154ac6fd"
+    },
+    {
+      "path": "docs/04_feature_storage.md",
+      "size_bytes": 4727,
+      "git_blob_sha1": "8ba0e61864034010424604b93b643b7424749728"
+    },
+    {
+      "path": "docs/04_image_preprocessing.md",
+      "size_bytes": 10409,
+      "git_blob_sha1": "a3981052b7bed0c2361acc9eacb7d77208f52125"
+    },
+    {
+      "path": "docs/05_feature_validation.md",
+      "size_bytes": 13134,
+      "git_blob_sha1": "f217e040149f24477fd8d13746fa4e3d2c38dfb4"
+    },
+    {
+      "path": "docs/06_unimodal_baselines.md",
+      "size_bytes": 19372,
+      "git_blob_sha1": "8d95b702e46812d1e1dc991fde26d71c0380f010"
+    },
+    {
+      "path": "docs/07_baseline_evaluation.md",
+      "size_bytes": 58,
+      "git_blob_sha1": "db6574f75886119b829ecbb806c10a345e955d9a"
+    },
+    {
+      "path": "docs/07_evaluation.md",
+      "size_bytes": 9752,
+      "git_blob_sha1": "b22c0e845d2c5a2a9158f46ac4794ad0084626f9"
+    },
+    {
+      "path": "docs/09_reproducibility.md",
+      "size_bytes": 2114,
+      "git_blob_sha1": "95535d31c1cb8026dc95beba1c9e08dae30f66d8"
+    },
+    {
+      "path": "features/.gitkeep",
+      "size_bytes": 0,
+      "git_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "notebooks/.gitkeep",
+      "size_bytes": 0,
+      "git_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "notebooks/02_dataset_audit.ipynb",
+      "size_bytes": 13341,
+      "git_blob_sha1": "4491506dcdd854cb256f8cc15cfe6f832270e8a1"
+    },
+    {
+      "path": "notebooks/04_colab_download_audit.ipynb",
+      "size_bytes": 21479,
+      "git_blob_sha1": "b93774eebb5be7c7eabd55fbf0a26273691173f0"
+    },
+    {
+      "path": "notebooks/04_colab_feature_extraction.ipynb",
+      "size_bytes": 36727,
+      "git_blob_sha1": "aeff8f01a000dff3795573541e043e6e35979c87"
+    },
+    {
+      "path": "requirements-core.txt",
+      "size_bytes": 414,
+      "git_blob_sha1": "a515af2ca9c7deb13bb10d9c485a1e1db3af6742"
+    },
+    {
+      "path": "requirements.txt",
+      "size_bytes": 601,
+      "git_blob_sha1": "e411472152fe660d81690342bdd346c7d086ac2c"
+    },
+    {
+      "path": "results/figures/.gitkeep",
+      "size_bytes": 0,
+      "git_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "results/logs/.gitkeep",
+      "size_bytes": 0,
+      "git_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "results/models/.gitkeep",
+      "size_bytes": 0,
+      "git_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "results/predictions/.gitkeep",
+      "size_bytes": 0,
+      "git_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "results/probabilities/.gitkeep",
+      "size_bytes": 0,
+      "git_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "results/tables/.gitkeep",
+      "size_bytes": 0,
+      "git_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "scripts/.gitkeep",
+      "size_bytes": 0,
+      "git_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "scripts/analyze_errors.py",
+      "size_bytes": 1929,
+      "git_blob_sha1": "db44982f284b0b0933bfc5026cad1e6e089b1cc5"
+    },
+    {
+      "path": "scripts/audit_dataset.py",
+      "size_bytes": 2167,
+      "git_blob_sha1": "7785d0ea94e6d3323624c1f0e9e4aa8431329c1d"
+    },
+    {
+      "path": "scripts/audit_leakage.py",
+      "size_bytes": 1812,
+      "git_blob_sha1": "db956035f16a28edf08bf66acb81a0c6a6799d64"
+    },
+    {
+      "path": "scripts/build_baseline_table.py",
+      "size_bytes": 1447,
+      "git_blob_sha1": "ed1ef6368ac372230ee6074f18b797f61e2ae0b7"
+    },
+    {
+      "path": "scripts/build_experiment_contract.py",
+      "size_bytes": 2387,
+      "git_blob_sha1": "ec721ea2a53aae0a649cf627a42d982021e855d7"
+    },
+    {
+      "path": "scripts/build_feature_validation_report.py",
+      "size_bytes": 1750,
+      "git_blob_sha1": "4677502157215328eb2065031cf56ad22d4a3372"
+    },
+    {
+      "path": "scripts/build_handoff_manifest.py",
+      "size_bytes": 1256,
+      "git_blob_sha1": "06b775b4bb297db2fbcf83ebf66a2570cc23ac81"
+    },
+    {
+      "path": "scripts/build_master_table.py",
+      "size_bytes": 2270,
+      "git_blob_sha1": "0be4355767c8375110b6ca7e7e5aecba9153adc4"
+    },
+    {
+      "path": "scripts/diagnose_features.py",
+      "size_bytes": 2993,
+      "git_blob_sha1": "ffe80486bbef80d0cabdae6a79a392307bca6128"
+    },
+    {
+      "path": "scripts/download_data.py",
+      "size_bytes": 3560,
+      "git_blob_sha1": "d3d2f07f54b5b28e5bae2d0d80d9aedb81661b3b"
+    },
+    {
+      "path": "scripts/evaluate_probabilities.py",
+      "size_bytes": 2272,
+      "git_blob_sha1": "22ffa578e97e357a400c2a71981190860ce42ee5"
+    },
+    {
+      "path": "scripts/reproducibility_audit.py",
+      "size_bytes": 3482,
+      "git_blob_sha1": "02037ced1fa886daa03fdefa3172b42f753280b6"
+    },
+    {
+      "path": "scripts/run_baseline_suite.py",
+      "size_bytes": 2452,
+      "git_blob_sha1": "25f62fb987c52e5d9947d703baee194a04e4f1f8"
+    },
+    {
+      "path": "scripts/run_logistic_regression.py",
+      "size_bytes": 3075,
+      "git_blob_sha1": "6c190204195cc92d4c60193684d9f07a0a0cc2ac"
+    },
+    {
+      "path": "scripts/run_mlp.py",
+      "size_bytes": 3999,
+      "git_blob_sha1": "976b1c4adef85d65e039390c11d0f072b6d678ed"
+    },
+    {
+      "path": "scripts/run_oof_probabilities.py",
+      "size_bytes": 5968,
+      "git_blob_sha1": "d8550c7afd2c17c52869c6bbd035fa5263092a9b"
+    },
+    {
+      "path": "scripts/run_overlap_sensitivity.py",
+      "size_bytes": 2216,
+      "git_blob_sha1": "52ca59a6eefb7c4d030e757269f7e88f13b5e487"
+    },
+    {
+      "path": "scripts/validate_features.py",
+      "size_bytes": 2431,
+      "git_blob_sha1": "4a7ac1f01a3225c8bad5cbed8fff1f2a7176cdc7"
+    },
+    {
+      "path": "scripts/verify_ablation_coverage.py",
+      "size_bytes": 1667,
+      "git_blob_sha1": "c3642c6ceec292661bca3a443baf5c2a5d5d8407"
+    },
+    {
+      "path": "scripts/verify_person2_contract.py",
+      "size_bytes": 1448,
+      "git_blob_sha1": "8788277906c23d0cd631ee41bddeac1a1407cc21"
+    },
+    {
+      "path": "src/crisismmd/__init__.py",
+      "size_bytes": 86,
+      "git_blob_sha1": "fe8ded59ecf1b532c2fdc0fa36b5ccdc13337242"
+    },
+    {
+      "path": "src/crisismmd/ablation.py",
+      "size_bytes": 5768,
+      "git_blob_sha1": "94fd98904385d27f174aa98bfea766e1865f524c"
+    },
+    {
+      "path": "src/crisismmd/audit.py",
+      "size_bytes": 23990,
+      "git_blob_sha1": "cb742a5b910cf36725a4c79ce9211b2d5bcfb772"
+    },
+    {
+      "path": "src/crisismmd/comparison.py",
+      "size_bytes": 11098,
+      "git_blob_sha1": "0918a9c940deb611dab99b888860d1fa6219095a"
+    },
+    {
+      "path": "src/crisismmd/config.py",
+      "size_bytes": 858,
+      "git_blob_sha1": "5cbed5cf544d69da4649b2f70dd9a1ce1d9f50b6"
+    },
+    {
+      "path": "src/crisismmd/data.py",
+      "size_bytes": 45078,
+      "git_blob_sha1": "dae53a6abe1ff5e0a5ac5f5c17f6f0e1e30b7a6d"
+    },
+    {
+      "path": "src/crisismmd/error_analysis.py",
+      "size_bytes": 6451,
+      "git_blob_sha1": "f231bc3bb5fc7e28d7ac7f8e56070c818e3ab0d8"
+    },
+    {
+      "path": "src/crisismmd/evaluate.py",
+      "size_bytes": 153,
+      "git_blob_sha1": "dd0d7d4ba33b92c3aa056f11ad4c9d2ef19e058c"
+    },
+    {
+      "path": "src/crisismmd/evaluation.py",
+      "size_bytes": 8774,
+      "git_blob_sha1": "d3990e23007baa1e11686bd21de1daca8c83415f"
+    },
+    {
+      "path": "src/crisismmd/experiment.py",
+      "size_bytes": 12012,
+      "git_blob_sha1": "7635f6db4a80ee306bc2957d3199995a5920bdef"
+    },
+    {
+      "path": "src/crisismmd/feature_diagnostics.py",
+      "size_bytes": 24317,
+      "git_blob_sha1": "8001e18155ec1ec360edfea122b33804ef8f8b1e"
+    },
+    {
+      "path": "src/crisismmd/feature_store.py",
+      "size_bytes": 21164,
+      "git_blob_sha1": "804d29ff0d0cc1b4e028764f74e7e9f4c3ba6ee3"
+    },
+    {
+      "path": "src/crisismmd/handoff.py",
+      "size_bytes": 5777,
+      "git_blob_sha1": "4a619bafe49ba95ddf2a990668dbb11bce537a48"
+    },
+    {
+      "path": "src/crisismmd/image_features.py",
+      "size_bytes": 33271,
+      "git_blob_sha1": "5d5cacdd25ca2ef6a41cb50f74f56222bec0932d"
+    },
+    {
+      "path": "src/crisismmd/leakage.py",
+      "size_bytes": 18470,
+      "git_blob_sha1": "65e515cc95936dd863a321c99e207ec4c9bbb279"
+    },
+    {
+      "path": "src/crisismmd/models.py",
+      "size_bytes": 25174,
+      "git_blob_sha1": "b7418ccbe9a6cf05437fae8b4d829c0ce6097a7d"
+    },
+    {
+      "path": "src/crisismmd/orchestration.py",
+      "size_bytes": 10354,
+      "git_blob_sha1": "531ef208f7fedaa72a42452461e6798fc79b3228"
+    },
+    {
+      "path": "src/crisismmd/probabilities.py",
+      "size_bytes": 18564,
+      "git_blob_sha1": "595396724f21201269a5e3d8d8d7dbbbadf401d6"
+    },
+    {
+      "path": "src/crisismmd/sensitivity.py",
+      "size_bytes": 4607,
+      "git_blob_sha1": "3e04fdb7838514193233de7234980d9b027a185c"
+    },
+    {
+      "path": "src/crisismmd/text_clean.py",
+      "size_bytes": 3110,
+      "git_blob_sha1": "1a9be2e6b4ddd6ff99c17942f47272a07657fc37"
+    },
+    {
+      "path": "src/crisismmd/text_features.py",
+      "size_bytes": 26686,
+      "git_blob_sha1": "29c5a7195e590f1afbefb1b91e383748cb94ab48"
+    },
+    {
+      "path": "src/crisismmd/timing.py",
+      "size_bytes": 127,
+      "git_blob_sha1": "b34344395b2370aba88b576967ce578837930a68"
+    },
+    {
+      "path": "src/crisismmd/utils.py",
+      "size_bytes": 1213,
+      "git_blob_sha1": "8d49d3b0fd7065ef2e1555045b2b82b700415fcc"
+    },
+    {
+      "path": "src/crisismmd/validate.py",
+      "size_bytes": 134,
+      "git_blob_sha1": "72fcac76a55a186da68166fa2cdabe816b8ff76f"
+    },
+    {
+      "path": "src/crisismmd/validation.py",
+      "size_bytes": 26083,
+      "git_blob_sha1": "9490898f203c0079438f9756e4c3e1cb00cd51a4"
+    },
+    {
+      "path": "src/crisismmd/validation_report.py",
+      "size_bytes": 14487,
+      "git_blob_sha1": "363f684e4d239d52903d3744b32fed729c850c7b"
+    },
+    {
+      "path": "tests/.gitkeep",
+      "size_bytes": 0,
+      "git_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "tests/test_ablation.py",
+      "size_bytes": 3201,
+      "git_blob_sha1": "5c86f6ffb3428a68b63628ee443fefa52c9bc7cd"
+    },
+    {
+      "path": "tests/test_audit_notebook.py",
+      "size_bytes": 5176,
+      "git_blob_sha1": "be16b56860c935844fd5bc112a1b8cdfa56df462"
+    },
+    {
+      "path": "tests/test_baseline_orchestration.py",
+      "size_bytes": 5287,
+      "git_blob_sha1": "0d988585d40c935d3f95e2b400f15129c90c1b2d"
+    },
+    {
+      "path": "tests/test_clip_features.py",
+      "size_bytes": 12057,
+      "git_blob_sha1": "83d61436f7ecbff0f308a205fc2b272662a8d261"
+    },
+    {
+      "path": "tests/test_colab_notebooks.py",
+      "size_bytes": 5658,
+      "git_blob_sha1": "54d6ebf15e0ad149eeb6b5ae75dc56104158d039"
+    },
+    {
+      "path": "tests/test_comparison.py",
+      "size_bytes": 3710,
+      "git_blob_sha1": "225553ee3abdae2481488b93e331bd4a667d9be4"
+    },
+    {
+      "path": "tests/test_config.py",
+      "size_bytes": 1402,
+      "git_blob_sha1": "f2a0fad05a291bdfe12ed3264dee4e5390cd97f1"
+    },
+    {
+      "path": "tests/test_data.py",
+      "size_bytes": 13320,
+      "git_blob_sha1": "2ff1ec8c4f4ea0c33986128ae76ba28b596a6145"
+    },
+    {
+      "path": "tests/test_dataset_audit.py",
+      "size_bytes": 9611,
+      "git_blob_sha1": "0b0242fed6d9e664ed47ccce5b2f5925a801b105"
+    },
+    {
+      "path": "tests/test_error_analysis.py",
+      "size_bytes": 2979,
+      "git_blob_sha1": "62076dcdc04900aed075c8b1dfd865136c29a8bc"
+    },
+    {
+      "path": "tests/test_evaluation.py",
+      "size_bytes": 3587,
+      "git_blob_sha1": "d2a13802d53a440f55c37250200eb00d1eaad186"
+    },
+    {
+      "path": "tests/test_experiment_contract.py",
+      "size_bytes": 5639,
+      "git_blob_sha1": "d0283f970000d6d46f3ae90c4ec2f278db1357d1"
+    },
+    {
+      "path": "tests/test_feature_diagnostics.py",
+      "size_bytes": 8490,
+      "git_blob_sha1": "9570000b87ae7e0a28d230e182f048d0cc4a18ba"
+    },
+    {
+      "path": "tests/test_feature_store.py",
+      "size_bytes": 13519,
+      "git_blob_sha1": "c530cee570d30eb176fd35da72879b4b7dba5849"
+    },
+    {
+      "path": "tests/test_feature_validation.py",
+      "size_bytes": 12690,
+      "git_blob_sha1": "3aafd4ccf5598b84cd9069a601c9b49792d14f02"
+    },
+    {
+      "path": "tests/test_handoff.py",
+      "size_bytes": 2951,
+      "git_blob_sha1": "e5034cc616cc0caedd99c2d99bace3fdd85aefe3"
+    },
+    {
+      "path": "tests/test_image_preprocessing.py",
+      "size_bytes": 8485,
+      "git_blob_sha1": "e32f188642311effd00c2d8c1eb5d4ec4f1cf60b"
+    },
+    {
+      "path": "tests/test_leakage_audit.py",
+      "size_bytes": 4960,
+      "git_blob_sha1": "564ec5a0fde23202e5e97a4decb1be8a5b2f9f62"
+    },
+    {
+      "path": "tests/test_logistic_regression.py",
+      "size_bytes": 4461,
+      "git_blob_sha1": "7e44773cb4fa5e347899e5ca03e288c355b33165"
+    },
+    {
+      "path": "tests/test_master_table.py",
+      "size_bytes": 11430,
+      "git_blob_sha1": "81ae0b4f0a2615c8c0b8dcbf70178976f7e14897"
+    },
+    {
+      "path": "tests/test_mlp.py",
+      "size_bytes": 6529,
+      "git_blob_sha1": "509a537a44f1992e816806343eb94f06fcc1ea0c"
+    },
+    {
+      "path": "tests/test_oof_probabilities.py",
+      "size_bytes": 6381,
+      "git_blob_sha1": "2dacd81712d9faf690ce2052785f93d18d8d2ce8"
+    },
+    {
+      "path": "tests/test_reproducibility_docs.py",
+      "size_bytes": 1497,
+      "git_blob_sha1": "fff7892810c17b4aac8906910b7f62f7c3158ce9"
+    },
+    {
+      "path": "tests/test_resnet_features.py",
+      "size_bytes": 11279,
+      "git_blob_sha1": "ca2ded3fe25495bb8705b64cee767508a492b4af"
+    },
+    {
+      "path": "tests/test_sensitivity.py",
+      "size_bytes": 3117,
+      "git_blob_sha1": "904318c1fb93d64593f30652e6d7eb063e3b4191"
+    },
+    {
+      "path": "tests/test_text_clean.py",
+      "size_bytes": 3280,
+      "git_blob_sha1": "96bf3583a09bb46496df0de5d67fa605e4c9cb7e"
+    },
+    {
+      "path": "tests/test_text_features.py",
+      "size_bytes": 9414,
+      "git_blob_sha1": "b76eb3ac190497d1220700834bce0822a8e5ed18"
+    },
+    {
+      "path": "tests/test_tfidf_features.py",
+      "size_bytes": 7713,
+      "git_blob_sha1": "40db5d59c426d071433576e9be28f831f9f4e4ee"
+    },
+    {
+      "path": "tests/test_validation_report.py",
+      "size_bytes": 4525,
+      "git_blob_sha1": "4704fa4c1d935324440680f98e96f5c19d9b6c8c"
+    }
+  ],
+  "feature_store_contract": {
+    "expected_stores": 12,
+    "stores": [
+      {
+        "feature": "text_mpnet",
+        "split": "train",
+        "status": "not_present_real_colab_output_pending",
+        "expected_dimension": 768,
+        "manifest_path": "features/text_mpnet/train/manifest.json",
+        "observed_shape": null
+      },
+      {
+        "feature": "text_mpnet",
+        "split": "dev",
+        "status": "not_present_real_colab_output_pending",
+        "expected_dimension": 768,
+        "manifest_path": "features/text_mpnet/dev/manifest.json",
+        "observed_shape": null
+      },
+      {
+        "feature": "text_mpnet",
+        "split": "test",
+        "status": "not_present_real_colab_output_pending",
+        "expected_dimension": 768,
+        "manifest_path": "features/text_mpnet/test/manifest.json",
+        "observed_shape": null
+      },
+      {
+        "feature": "text_tfidf",
+        "split": "train",
+        "status": "not_present_real_colab_output_pending",
+        "expected_dimension": null,
+        "manifest_path": "features/text_tfidf/train/manifest.json",
+        "observed_shape": null
+      },
+      {
+        "feature": "text_tfidf",
+        "split": "dev",
+        "status": "not_present_real_colab_output_pending",
+        "expected_dimension": null,
+        "manifest_path": "features/text_tfidf/dev/manifest.json",
+        "observed_shape": null
+      },
+      {
+        "feature": "text_tfidf",
+        "split": "test",
+        "status": "not_present_real_colab_output_pending",
+        "expected_dimension": null,
+        "manifest_path": "features/text_tfidf/test/manifest.json",
+        "observed_shape": null
+      },
+      {
+        "feature": "image_clip",
+        "split": "train",
+        "status": "not_present_real_colab_output_pending",
+        "expected_dimension": 512,
+        "manifest_path": "features/image_clip/train/manifest.json",
+        "observed_shape": null
+      },
+      {
+        "feature": "image_clip",
+        "split": "dev",
+        "status": "not_present_real_colab_output_pending",
+        "expected_dimension": 512,
+        "manifest_path": "features/image_clip/dev/manifest.json",
+        "observed_shape": null
+      },
+      {
+        "feature": "image_clip",
+        "split": "test",
+        "status": "not_present_real_colab_output_pending",
+        "expected_dimension": 512,
+        "manifest_path": "features/image_clip/test/manifest.json",
+        "observed_shape": null
+      },
+      {
+        "feature": "image_resnet50",
+        "split": "train",
+        "status": "not_present_real_colab_output_pending",
+        "expected_dimension": 2048,
+        "manifest_path": "features/image_resnet50/train/manifest.json",
+        "observed_shape": null
+      },
+      {
+        "feature": "image_resnet50",
+        "split": "dev",
+        "status": "not_present_real_colab_output_pending",
+        "expected_dimension": 2048,
+        "manifest_path": "features/image_resnet50/dev/manifest.json",
+        "observed_shape": null
+      },
+      {
+        "feature": "image_resnet50",
+        "split": "test",
+        "status": "not_present_real_colab_output_pending",
+        "expected_dimension": 2048,
+        "manifest_path": "features/image_resnet50/test/manifest.json",
+        "observed_shape": null
+      }
+    ]
+  },
+  "expected_class_orders": {
+    "humanitarian": [
+      "affected_individuals",
+      "infrastructure_and_utility_damage",
+      "injured_or_dead_people",
+      "missing_or_found_people",
+      "not_humanitarian",
+      "other_relevant_information",
+      "rescue_volunteering_or_donation_effort",
+      "vehicle_damage"
+    ],
+    "informative": [
+      "informative",
+      "not_informative"
+    ]
+  },
+  "official_splits": [
+    "train",
+    "dev",
+    "test"
+  ],
+  "real_data_status": "pending_user_colab_run",
+  "probability_artifacts_status": "pending_real_baseline_suite",
+  "note": "The listed hashes are Git blob SHA-1 identifiers for tracked source files, not SHA-256 file-content hashes. The generator scripts/build_handoff_manifest.py computes SHA-256 hashes and observes real feature shapes when run in a local Git checkout. Missing feature stores are intentionally marked pending; expected dimensions are not observed dimensions."
+}
