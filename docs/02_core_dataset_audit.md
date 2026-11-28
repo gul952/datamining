@@ -24,7 +24,7 @@ All files are generated locally under the requested output directory and are not
 | File | Contents and denominator |
 |---|---|
 | \`pair_quality.csv\` | One row for every master pair; text missing/whitespace indicators and lengths, source paths, decoded image status/dimensions, and task-coverage flags. Raw tweet text is not copied into this report table. |
-| \`text_quality.csv\` | Counts and character/whitespace-word length summaries by task, that task's official split, and event. A pair may contribute to different split groups for the two tasks. \`denominator\` is every master pair in that split/event group. Length statistics use nonempty text only; missing and whitespace-only rows remain in the counts. |
+| \`text_quality.csv\` | Counts and character/whitespace-word length summaries by task, that task's official split, and event. A pair may contribute to different split groups for the two tasks. \`denominator\` is every pair assigned to that task/split/event group. Length statistics use nonempty text only; missing and whitespace-only rows remain in the counts. |
 | \`image_quality.csv\` | One row per master pair; original/local paths, acquisition status, safe resolved relative path, file existence, decode outcome, dimensions, and tiny-image status. |
 | \`event_counts.csv\` | Event counts by task and that task's official split; \`split_denominator\` is all master pairs in that split and \`share_of_split\` is the event fraction. |
 | \`class_counts.csv\` | All expected classes, including zero-count classes, by task/split/event. Each denominator is the number of matching task-label rows in that task/split/event group. Unexpected label values are retained as explicit rows. |
