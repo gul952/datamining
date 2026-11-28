@@ -2,7 +2,7 @@
 
 > **Read this whole file first.** It is written so a fresh Claude session can continue Person 1's work with no other context. Check `PROGRESS.md` for the current state, then continue from the first chunk that is not marked DONE.
 
-Last updated: 2026-11-28 · Status: **Chunks 0 and 1, checkpoints 2A–2F, 3A–3C, 4A–4F, 5A–5C and 6A–6E implemented and CI-validated. Real Colab runs for 4E/4F remain pending.** Check `PROGRESS.md` for the verified current state.
+Last updated: 2026-11-28 · Status: **Chunks 0 and 1, checkpoints 2A–2F, 3A–3C, 4A–4F, 5A–5C and 6A–6E and 7A implemented and CI-validated. Real Colab runs for 4E/4F remain pending.** Check `PROGRESS.md` for the verified current state.
 
 ---
 
@@ -241,9 +241,7 @@ tests/
 
 ### Chunk 7 — Baseline evaluation and timing (Task 7) [overall effort: High]
 
-- **7A — Core metrics and confidence intervals** [High]
-  - Compute macro-F1, accuracy, weighted-F1, per-class precision/recall/F1, confusion matrices, and seeded bootstrap 95% CIs.
-  - Acceptance: unit tests compare metrics against hand-computed small examples and verify deterministic bootstrap output.
+- **7A — Core metrics and confidence intervals** [High] — **DONE**. `src/crisismmd/evaluation.py` and `scripts/evaluate_probabilities.py` compute fixed-class metrics, per-class tables, confusion matrices and seeded stratified percentile bootstrap 95% macro-F1 CIs; reports enforce exact pair-key alignment and persist JSON/CSV outputs. Tests: `tests/test_evaluation.py`. CI run [46130587712](https://github.com/gul952/datamining/actions/runs/46130587712) passed compileall, **291 tests**, and synthetic acquisition smoke test.
 - **7B — Error analysis and per-event results** [Medium-High]
   - Compute per-event macro-F1, top confusions, misclassified example tables with safe identifiers, and optional learning curves.
   - Acceptance: tests cover absent classes/small event groups and ensure no private/raw image content is copied into reports.
