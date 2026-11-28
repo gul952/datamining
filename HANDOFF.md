@@ -136,3 +136,12 @@ Re-run these after inspecting the current code; the historical record reports 4 
 - `make setup`, `make test`, `make smoke` are the quick local commands. `make smoke` is synthetic/offline only.
 - `scripts/reproducibility_audit.py --skip-tests --require-clean` validates the checkout's required files, all CLI help entry points and clean Git state; CI runs this after the full test suite and Makefile smoke.
 - Chunk 9 CI: [46131826776](https://github.com/gul952/datamining/actions/runs/46131826776), **306 tests**, compileall, `make smoke`, clean checkout and CLI audit all passed.
+
+
+## Chunk 10 — Person 2 handover package
+
+- `PERSON2_START_HERE.md` is the paste-ready teammate guide. It explains the authoritative per-feature/per-split `row_index.jsonl`, manifests, task label subsets, locked class orders, train OOF/dev/test probability semantics, stacking protocol, image status sidecars and real-data blockers.
+- `docs/10_handoff_contract.md` formalises the contract. `scripts/verify_person2_contract.py` verifies one model's pair-key/class/probability alignment; `scripts/verify_ablation_coverage.py` checks a grid.
+- `DEFENSE_QA.md` contains 35 evidence-linked viva answers. It avoids claims about metrics that have not been measured on real data.
+- `handoff_manifest.json` currently inventories source files with Git blob SHA-1 identifiers and explicitly marks the 12 feature stores pending with expected dimensions. After Colab features/results are pushed, regenerate with `python scripts/build_handoff_manifest.py --repo-root . --output handoff_manifest.json` to obtain SHA-256 file hashes and observed shapes.
+- CI [46132365812](https://github.com/gul952/datamining/actions/runs/46132365812) passed compileall, **310 tests**, Makefile smoke and clean-checkout CLI audit. Real-data gates remain pending.
