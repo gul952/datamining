@@ -5,7 +5,7 @@ import json
 import os
 import re
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any, Collection, Mapping, Sequence
 import numpy as np
 import pandas as pd
 from scipy import sparse
@@ -92,8 +92,12 @@ def build_experiment_contract(
     mlp_seeds:Sequence[int]=MLP_SEEDS,
     scaling_policy:str="none",
     output_dir:str|Path|None=None,
+    excluded_pair_ids:Collection[str]|None=None,
 )->dict[str,Any]:
-    """Create deterministic row/class order and train-only weight contract."""
+    """Create deterministic row/class order and train-only weight contract.
+
+    ``excluded_pair_ids`` implements the D05 common-row policy: those pairs are removed from every split of every
+    configuration (and counted), so text, image and fused experiments use identical rows."""
     if task not in EXPECTED_LABEL_NAMES: raise ExperimentContractError(f"Unsupported task: {task!r}.")
     if feature_name not in SUPPORTED_FEATURES: raise ExperimentContractError(f"Unsupported feature name: {feature_name!r}.")
     if classifier not in SUPPORTED_CLASSIFIERS: raise ExperimentContractError(f"Unsupported classifier: {classifier!r}.")
@@ -116,6 +120,7 @@ def build_experiment_contract(
             if pair_id in seen:
                 raise ExperimentContractError(f"Pair {pair_id!r} occurs in both {seen[pair_id]} and {split} feature splits.")
             seen[pair_id]=split
+    excluded=frozenset(str(x) for x in excluded_pair_ids) if excluded_pair_ids is not None else frozenset()
     split_payload={}
     train_indices=[]
     for split in OFFICIAL_SPLITS:
@@ -124,7 +129,8 @@ def build_experiment_contract(
         missing=sorted(set(label_map)-set(feature_ids))
         if missing: raise ExperimentContractError(f"{split} has labels for pair IDs absent from the feature index: {missing[:5]}")
         # Feature-index order is authoritative, independent of label CSV row order.
-        selected=[(row,key,label_map[key]) for row,key in enumerate(feature_ids) if key in label_map]
+        selected=[(row,key,label_map[key]) for row,key in enumerate(feature_ids) if key in label_map and key not in excluded]
+        d05_dropped=sum(1 for key in feature_ids if key in label_map and key in excluded)
         if not selected: raise ExperimentContractError(f"{split} has no labelled rows aligned to the feature index.")
         row_indices=[int(row) for row,_,_ in selected]
         pair_keys=[key for _,key,_ in selected]
@@ -134,6 +140,7 @@ def build_experiment_contract(
         split_payload[split]={
             "feature_row_count":len(feature_ids),
             "labelled_row_count":len(row_indices),
+            "d05_excluded_labelled_rows":d05_dropped,
             "row_indices":row_indices,
             "label_indices":y,
             "label_names":names,
@@ -154,6 +161,7 @@ def build_experiment_contract(
         "feature_name":feature_name,
         "classifier":classifier,
         "class_order":list(class_names),
+        "common_row_policy":"d05_drop_invalid_image_pairs" if excluded_pair_ids is not None else "none_applied",
         "class_weight_policy":"balanced_train_only",
         "train_class_weights":weights,
         "train_class_counts":split_payload["train"]["class_counts"],

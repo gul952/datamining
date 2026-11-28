@@ -121,11 +121,13 @@ def evaluate_probability_artifact(
     probability_path:str|Path,label_table:str|Path,prediction_path:str|Path,
     class_order:Sequence[str],*,split:str,model_id:str,output_dir:str|Path="results",
     n_bootstrap:int=1000,seed:int=42,confidence_level:float=.95,
+    excluded_pair_ids=None,
 )->dict[str,Any]:
     """Join probabilities to labels by pair_key, fail on any order/key mismatch, persist reports."""
     if split not in ("dev","test"): raise EvaluationError("Only dev and test probability artifacts can be evaluated here.")
     labels=pd.read_csv(label_table,dtype={"pair_key":str,"source_split":str,"label_name":str})
     labels=labels.loc[labels.source_split==split].copy()
+    if excluded_pair_ids is not None: labels=labels.loc[~labels.pair_key.isin(set(excluded_pair_ids))].copy()  # D05
     predictions=pd.read_csv(prediction_path,dtype={"pair_key":str})
     if "pair_key" not in labels or "label_index" not in labels or "pair_key" not in predictions:
         raise EvaluationError("Label and prediction tables must contain pair_key and label_index.")

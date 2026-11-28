@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any
 import numpy as np
 import pandas as pd
+from crisismmd.common_rows import resolve_excluded_pairs
 from crisismmd.ablation import AblationCoverageError,verify_ablation_coverage
 from crisismmd.data import EXPECTED_LABEL_NAMES,OFFICIAL_SPLITS
 from crisismmd.feature_store import load_feature_split
@@ -25,11 +26,12 @@ def verify_person2_contract(
     processed,feature_root,result_root=Path(processed_dir),Path(features_dir),Path(results_dir)
     labels=pd.read_csv(processed/f"{task}_labels.csv",dtype={"pair_key":str,"source_split":str})
     classes=list(EXPECTED_LABEL_NAMES[task])
+    excluded=resolve_excluded_pairs(feature_root) or set()  # D05
     splits={}
     for split in OFFICIAL_SPLITS:
         matrix,ids,manifest=load_feature_split(feature_root/feature/split)
         selected=labels.loc[labels.source_split==split]
-        selected_ids=[key for key in ids if key in set(selected.pair_key)]
+        selected_ids=[key for key in ids if key in set(selected.pair_key) and key not in excluded]
         suffix="train_oof" if split=="train" else split
         prediction_path=result_root/"predictions"/f"{task}__{feature}__{classifier}_{suffix}.csv"
         prediction=pd.read_csv(prediction_path,dtype={"pair_key":str})

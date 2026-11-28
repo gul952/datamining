@@ -5,11 +5,14 @@ import argparse,json,sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"src"))
+from crisismmd.common_rows import resolve_excluded_pairs
 from crisismmd.sensitivity import OverlapSensitivityError,run_overlap_sensitivity
 
 def main(argv=None):
     p=argparse.ArgumentParser(description="Run train-overlap-filtered test sensitivity from the 2E audit.")
     p.add_argument("--processed-dir",type=Path,default=Path("data/processed"))
+    p.add_argument("--features-dir",type=Path,default=Path("features"),help="where features/common_rows.json (D05) is looked up")
+    p.add_argument("--common-rows",type=Path,default=None)
     p.add_argument("--results-dir",type=Path,default=Path("results"))
     p.add_argument("--leakage-issues",type=Path,default=Path("results/leakage_audit/leakage_issues.csv"))
     p.add_argument("--task",choices=["humanitarian","informative"],required=True)
@@ -25,6 +28,7 @@ def main(argv=None):
             args.results_dir/"predictions"/f"{args.model_id}_test.csv",
             args.leakage_issues,classes,task=args.task,model_id=args.model_id,
             output_dir=args.results_dir,n_bootstrap=args.bootstrap,seed=args.seed,
+            excluded_pair_ids=resolve_excluded_pairs(args.features_dir,args.common_rows),
         )
     except (OSError,KeyError,ValueError,OverlapSensitivityError) as exc:
         print(f"Overlap sensitivity failed: {exc}",file=sys.stderr);return 1

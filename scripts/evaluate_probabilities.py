@@ -5,11 +5,14 @@ import argparse,json,sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"src"))
+from crisismmd.common_rows import resolve_excluded_pairs
 from crisismmd.evaluation import EvaluationError,evaluate_probability_artifact
 
 def main(argv=None):
     p=argparse.ArgumentParser(description="Evaluate one model's probability artefact on dev or final test.")
     p.add_argument("--processed-dir",type=Path,default=Path("data/processed"))
+    p.add_argument("--features-dir",type=Path,default=Path("features"),help="where features/common_rows.json (D05) is looked up")
+    p.add_argument("--common-rows",type=Path,default=None)
     p.add_argument("--results-dir",type=Path,default=Path("results"))
     p.add_argument("--task",choices=["humanitarian","informative"],required=True)
     p.add_argument("--model-id",required=True)
@@ -27,6 +30,7 @@ def main(argv=None):
             root/"predictions"/f"{args.model_id}_{args.split}.csv",
             classes,split=args.split,model_id=args.model_id,output_dir=root,
             n_bootstrap=args.bootstrap,seed=args.seed,
+            excluded_pair_ids=resolve_excluded_pairs(args.features_dir,args.common_rows),
         )
     except (OSError,KeyError,ValueError,EvaluationError) as exc:
         print(f"Evaluation failed: {exc}",file=sys.stderr);return 1

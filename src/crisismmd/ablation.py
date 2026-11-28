@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any,Sequence
 import numpy as np
 import pandas as pd
+from crisismmd.common_rows import resolve_excluded_pairs
 from crisismmd.data import EXPECTED_LABEL_NAMES,OFFICIAL_SPLITS
 from crisismmd.experiment import SUPPORTED_CLASSIFIERS,SUPPORTED_FEATURES
 from crisismmd.feature_store import load_feature_split
@@ -18,6 +19,7 @@ def verify_ablation_coverage(
     features:Sequence[str]=SUPPORTED_FEATURES,classifiers:Sequence[str]=SUPPORTED_CLASSIFIERS,
 )->dict[str,Any]:
     processed,feature_root,result_root=Path(processed_dir),Path(features_dir),Path(results_dir)
+    excluded=resolve_excluded_pairs(feature_root) or set()  # D05
     tasks=tuple(tasks);features=tuple(features);classifiers=tuple(classifiers)
     if not tasks or set(tasks)-set(EXPECTED_LABEL_NAMES): raise AblationCoverageError("Unsupported or empty task selection.")
     if not features or set(features)-set(SUPPORTED_FEATURES): raise AblationCoverageError("Unsupported or empty feature selection.")
@@ -52,7 +54,7 @@ def verify_ablation_coverage(
                         raise AblationCoverageError("model metadata violates dev-only selection/test isolation")
                     for split in OFFICIAL_SPLITS:
                         split_labels=labels.loc[labels.source_split==split]
-                        expected=[key for key in ordered_ids[split] if key in set(split_labels.pair_key)]
+                        expected=[key for key in ordered_ids[split] if key in set(split_labels.pair_key) and key not in excluded]
                         prob_path=result_root/"probabilities"/f"{model_id}_{'train_oof' if split=='train' else split}.npy"
                         pred_path=result_root/"predictions"/f"{model_id}_{'train_oof' if split=='train' else split}.csv"
                         probabilities=np.load(prob_path,allow_pickle=False)

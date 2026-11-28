@@ -26,10 +26,11 @@ def _overlap_test_keys(issues:pd.DataFrame)->set[str]:
 def run_overlap_sensitivity(
     probability_path:str|Path,label_table:str|Path,prediction_path:str|Path,
     leakage_issues_path:str|Path,class_order:Sequence[str],*,task:str,model_id:str,
-    output_dir:str|Path="results",n_bootstrap:int=1000,seed:int=42,
+    output_dir:str|Path="results",n_bootstrap:int=1000,seed:int=42,excluded_pair_ids=None,
 )->dict[str,Any]:
     labels=pd.read_csv(label_table,dtype={"pair_key":str,"source_split":str})
     labels=labels.loc[labels.source_split=="test"].copy()
+    if excluded_pair_ids is not None: labels=labels.loc[~labels.pair_key.isin(set(excluded_pair_ids))].copy()  # D05
     predictions=pd.read_csv(prediction_path,dtype={"pair_key":str})
     if labels.pair_key.duplicated().any() or predictions.pair_key.duplicated().any():
         raise OverlapSensitivityError("Test labels and predictions must have unique pair keys.")

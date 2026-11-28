@@ -6,6 +6,7 @@ from pathlib import Path
 import pandas as pd
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"src"))
+from crisismmd.common_rows import resolve_excluded_pairs
 from crisismmd.experiment import build_experiment_contract,transform_feature_splits
 from crisismmd.feature_store import load_feature_split
 from crisismmd.models import (
@@ -19,6 +20,7 @@ def main(argv=None):
     p=argparse.ArgumentParser(description="Generate OOF train plus selected-model dev/test probabilities.")
     p.add_argument("--processed-dir",type=Path,default=Path("data/processed"))
     p.add_argument("--features-dir",type=Path,default=Path("features"))
+    p.add_argument("--common-rows",type=Path,default=None,help="D05 exclusion file; defaults to <features-dir>/common_rows.json when present")
     p.add_argument("--task",choices=["humanitarian","informative"],required=True)
     p.add_argument("--feature",choices=["text_mpnet","text_tfidf","image_clip","image_resnet50"],required=True)
     p.add_argument("--classifier",choices=["logistic_regression","mlp"],required=True)
@@ -35,7 +37,8 @@ def main(argv=None):
         for split in ("train","dev","test"):
             matrices[split],ids[split],_=load_feature_split(args.features_dir/args.feature/split)
         contract=build_experiment_contract(args.task,args.feature,args.classifier,labels,ids,
-            scaling_policy=args.scaling,output_dir=args.output_dir/"experiments")
+            scaling_policy=args.scaling,output_dir=args.output_dir/"experiments",
+            excluded_pair_ids=resolve_excluded_pairs(args.features_dir,args.common_rows))
         selected={s:matrices[s][contract["splits"][s]["row_indices"]] for s in ("train","dev","test")}
         transformed,_,scale_meta=transform_feature_splits(selected,scaling_policy=args.scaling)
         weights=contract["train_class_weights"]; class_order=contract["class_order"]

@@ -157,3 +157,11 @@ def test_notebook_cells_do_not_use_undefined_module_aliases(name):
                 defined.update((a.asname or a.name) for a in node.names)
         used = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name) and n.id in aliases}
         assert used <= defined, f"{name} code cell {index} uses {sorted(used - defined)} before importing it"
+
+
+def test_extraction_notebook_writes_common_rows_before_push():
+    notebook = nbformat.read(REPO_ROOT / "notebooks" / "04_colab_feature_extraction.ipynb", as_version=4)
+    code = [cell.source for cell in notebook.cells if cell.cell_type == "code"]
+    common = next(i for i, src in enumerate(code) if "write_common_rows" in src)
+    push = next(i for i, src in enumerate(code) if '"git", "add", "-f"' in src)
+    assert common < push, "D05 common_rows.json must exist in features/ before the push cell stages it"

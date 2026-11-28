@@ -75,11 +75,12 @@ def _atomic_json(path:Path,payload:dict[str,Any])->None:
 def analyze_error_artifacts(
     probability_path:str|Path,label_table:str|Path,master_table:str|Path,
     prediction_path:str|Path,class_order:Sequence[str],*,split:str,model_id:str,
-    output_dir:str|Path="results",top_k:int=20,
+    output_dir:str|Path="results",top_k:int=20,excluded_pair_ids=None,
 )->dict[str,str|dict[str,Any]]:
     if split not in ("dev","test"): raise ErrorAnalysisError("Only dev/test splits are supported.")
     labels=pd.read_csv(label_table,dtype={"pair_key":str,"source_split":str})
     labels=labels.loc[labels.source_split==split].copy()
+    if excluded_pair_ids is not None: labels=labels.loc[~labels.pair_key.isin(set(excluded_pair_ids))].copy()  # D05
     master=pd.read_csv(master_table,dtype={"pair_key":str,"event_name":str})
     predictions=pd.read_csv(prediction_path,dtype={"pair_key":str})
     for frame,name in ((labels,"labels"),(master,"master"),(predictions,"predictions")):
