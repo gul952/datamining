@@ -1075,7 +1075,7 @@ def build_master_tables(
     label_rows_by_config: dict[str, list[dict[str, Any]]] = {}
     for config_name, labels in task_labels.items():
         rows = list(labels.values())
-        rows.sort(key=lambda row: _stable_pair_sort_key(pair_records[row["pair_key"]]))
+        rows.sort(key=_stable_pair_sort_key)
         label_rows_by_config[config_name] = rows
 
     overlap_count = sum(
