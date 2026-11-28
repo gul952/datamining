@@ -377,6 +377,7 @@ def train_mlp_baseline(
     del selected_fits
     final_models=[]
     final_fit_seconds={}
+    final_test_predict_seconds={}
     test_probabilities_by_seed=[]
     for seed_value in seed_values:
         fitted,elapsed=_fit_mlp_fixed_epochs(
@@ -386,7 +387,9 @@ def train_mlp_baseline(
         )
         final_models.append(fitted)
         final_fit_seconds[str(seed_value)]=float(elapsed)
+        predict_started=time.perf_counter()
         test_probabilities_by_seed.append(_aligned_mlp_probabilities(fitted,X_test,classes))
+        final_test_predict_seconds[str(seed_value)]=float(time.perf_counter()-predict_started)
     test_probabilities=np.mean(np.stack(test_probabilities_by_seed,axis=0),axis=0)
     test_predictions=np.argmax(test_probabilities,axis=1).astype(np.int64)
     metadata={
@@ -414,6 +417,8 @@ def train_mlp_baseline(
         "feature_dimensions":int(X_train.shape[1]),
         "final_fit_epochs_by_seed":{str(k):int(v) for k,v in final_epochs_by_seed.items()},
         "final_fit_time_s_by_seed":final_fit_seconds,
+        "final_test_predict_time_s_by_seed":final_test_predict_seconds,
+        "final_test_predict_time_s":float(sum(final_test_predict_seconds.values())),
         "dev_probabilities_from":"mean of five selected train-only checkpoints",
         "test_probabilities_from":"mean of five final train_plus_dev refit models",
     }
