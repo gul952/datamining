@@ -29,9 +29,9 @@
 
 ## Code-level verification
 
-Latest handoff-package CI run before this final audit: [46132365812](https://github.com/gul952/datamining/actions/runs/46132365812), branch `phase1/person1-work`, commit `0ca4d7dcbbea464666a14433bc0803fc95788b77`. It passed compileall, **310 tests**, `make smoke`, and the fresh-checkout CLI/clean-tree audit. The subsequent compliance-audit code is separately tested in the next branch-head CI run.
+Final branch-head CI run: [46132773576](https://github.com/gul952/datamining/actions/runs/46132773576), commit `66ecb6ac77cd2fc57a536ad4d7816c76983c4c6f`. It passed compileall, **311 tests**, `make smoke`, the fresh-checkout CLI/clean-tree audit, and the compliance command. The compliance report returned `code_compliant_real_data_pending`, with **22/22 code-level checks passed** and seven explicitly pending real-data gates.
 
-The final compliance command is `python scripts/compliance_audit.py`. It checks evidence paths, licence visibility, 30+ defence questions, tracked raw-image/weight/secret files and oversized files. It writes a JSON report; in CI its output is directed to a temporary runner path.
+The final compliance command is `python scripts/compliance_audit.py`. It checks evidence paths, licence visibility, 30+ defence questions, tracked raw-image/weight/secret files and oversized files. It writes a JSON report; in CI its output is directed to a temporary runner path. The current report passed all 22 checks.
 
 ## Explicitly pending real-data gates
 
