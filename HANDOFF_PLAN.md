@@ -2,7 +2,7 @@
 
 > **Read this whole file first.** It is written so a fresh Claude session can continue Person 1's work with no other context. Check `PROGRESS.md` for the current state, then continue from the first chunk that is not marked DONE.
 
-Last updated: 2026-11-28 · Status: **Chunks 0 and 1, checkpoints 2A–2F, 3A–3C, 4A–4F, 5A–5C and 6A–6E, 7A–7C, 8A–8B, 9A–9C and 10A–10C implemented and CI-validated (real-data execution pending). Real Colab runs for 4E/4F remain pending.** Check `PROGRESS.md` for the verified current state.
+Last updated: 2026-11-28 · Status: **Chunks 0 and 1, checkpoints 2A–2F, 3A–3C, 4A–4F, 5A–5C and 6A–6E, 7A–7C, 8A–8B, 9A–9C and 10A–10C and 11A–11B implemented and CI-validated at code level; real-data execution remains pending Colab. Real Colab runs for 4E/4F remain pending.** Check `PROGRESS.md` for the verified current state.
 
 ---
 
@@ -264,12 +264,8 @@ tests/
 
 ### Chunk 11 — Final compliance and release [overall effort: Max]
 
-- **11A — Requirement-by-requirement compliance audit** [High]
-  - Map every handout/task-distribution requirement to code, docs, outputs, or an explicit exception; fix gaps where feasible.
-  - Acceptance: no requirement is marked complete without a path and evidence.
-- **11B — Final regression, branch verification, and handover tag** [Max]
-  - Run all unit tests, synthetic smoke tests, feature validation, notebook validation, fresh-checkout checks, inspect repository status and file sizes, and verify real-data outputs separately.
-  - Acceptance: all feasible checks pass; real-data-only checks are explicitly pending until Colab is run; handoff files are consistent; only then create/push `phase1-handover`.
+- **11A — Requirement-by-requirement compliance audit** [High] — **DONE at code level**. `COMPLIANCE_CHECK.md` maps each Person 1 requirement to evidence and explicitly marks Colab-only findings pending. `scripts/compliance_audit.py` checks 22 source/licence/defence/security/file-inventory requirements. Latest CI [46132773576](https://github.com/gul952/datamining/actions/runs/46132773576) passed **311 tests**, compileall, smoke, checkout audit and **22/22 compliance checks**.
+- **11B — Final regression, branch verification, and handover tag** [Max] — **CODE-LEVEL REGRESSION DONE; RELEASE TAG BLOCKED ON REAL DATA**. Latest branch-head CI [46132773576](https://github.com/gul952/datamining/actions/runs/46132773576) passed **311 tests**, compileall, `make smoke`, clean-checkout CLI audit and 22/22 compliance checks. Branch head was verified on `phase1/person1-work`; no raw image/weight/secret or oversized tracked files were found. The real Colab data/features/baseline/evaluation gates remain pending, so do **not** create `phase1-handover` until they pass and `handoff_manifest.json` is regenerated with observed shapes and SHA-256 hashes.
 
 **Dependencies and real-data gate:** Most code can be tested with synthetic fixtures. Model downloads, real image reads, final audit counts, and final benchmark metrics require a successful Colab execution because this sandbox cannot access `huggingface.co` and has no GPU. A checkpoint depending on that run must remain marked **BLOCKED: user Colab run required** rather than being falsely marked DONE. After the user runs Colab and commits the outputs, resume with the real-data verification checkpoints identified in `PROGRESS.md`.
 
