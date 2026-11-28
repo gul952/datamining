@@ -12,7 +12,7 @@ from collections import defaultdict
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any, Mapping, Sequence
 
-from .data import EXPECTED_LABEL_NAMES
+from .data import EXPECTED_LABEL_NAMES, TASK_SPLIT_COLUMNS, task_split_for_row
 
 
 class LeakageAuditError(RuntimeError):
@@ -24,6 +24,7 @@ LABEL_REQUIRED = ("pair_key", "source_split", "label_index", "label_name")
 ISSUE_COLUMNS = ("issue_id", "issue_type", "severity", "entity_type", "entity_value",
                 "pair_keys", "splits", "tasks", "details", "recommended_handling")
 ENTITY_COLUMNS = ("entity_type", "entity_value", "pair_key", "tweet_id", "source_split",
+                  "humanitarian_source_split", "informative_source_split",
                   "event_name", "image_md5", "image_phash")
 LABEL_COLUMNS = ("task", "pair_key", "source_split", "label_index", "label_name",
                  "status", "expected_label_name", "details")
@@ -117,6 +118,25 @@ def _atomic_json(path: Path, value: Mapping[str, Any]) -> None:
         raise
 
 
+def _cross_split_tasks(left: Mapping[str, Any], right: Mapping[str, Any]) -> list[str]:
+    """Tasks for which two records occupy different official splits."""
+    result = []
+    for task in TASK_SPLIT_COLUMNS:
+        left_split = task_split_for_row(left, task)
+        right_split = task_split_for_row(right, task)
+        if left_split and right_split and left_split != right_split:
+            result.append(task)
+    return result
+
+
+def _split_assignments(row: Mapping[str, Any]) -> list[str]:
+    return [
+        f"{task}:{split}"
+        for task in TASK_SPLIT_COLUMNS
+        if (split := task_split_for_row(row, task))
+    ]
+
+
 def _phash_cross_split_pairs(records: list[dict[str, Any]], threshold: int) -> list[tuple[dict[str, Any], dict[str, Any], int]]:
     """Candidate generation by sixteen 4-bit bands; <=4 bit differences share a band."""
     buckets: dict[tuple[int, int], list[int]] = defaultdict(list)
@@ -133,7 +153,7 @@ def _phash_cross_split_pairs(records: list[dict[str, Any]], threshold: int) -> l
             candidates.update(buckets[(band, (bits >> (band * 4)) & 0xF)])
         for j in candidates:
             other = records[j]
-            if rec["source_split"] == other["source_split"]:
+            if not _cross_split_tasks(rec, other):
                 continue
             pair = (j, i)
             if pair in found: continue
@@ -184,7 +204,7 @@ def run_leakage_audit(processed_dir: str | Path = "data/processed",
     def add_issue(kind: str, severity: str, entity: str, value: str,
                   rows: Sequence[Mapping[str, Any]], details: str, handling: str) -> None:
         pair_keys = sorted({str(r.get("pair_key", "")) for r in rows})
-        splits = sorted({str(r.get("source_split", "")) for r in rows})
+        splits = sorted({assignment for row in rows for assignment in _split_assignments(row)})
         tasks = sorted({t for r in rows for t in r.get("_tasks", [])})
         issues.append({
             "issue_id": f"I{len(issues)+1:05d}", "issue_type": kind, "severity": severity,
@@ -205,14 +225,20 @@ def run_leakage_audit(processed_dir: str | Path = "data/processed",
                         ("image_md5", "exact_image_duplicate")):
         for value, rows in sorted(grouped(field).items()):
             if len(rows) < 2: continue
-            cross = len({r["source_split"] for r in rows}) > 1
+            cross_tasks = sorted({
+                task
+                for index, left in enumerate(rows)
+                for right in rows[index + 1:]
+                for task in _cross_split_tasks(left, right)
+            })
+            cross = bool(cross_tasks)
             entities.extend({k: r.get(k, "") for k in ENTITY_COLUMNS} | {
                 "entity_type": kind, "entity_value": value,
             } for r in rows)
             add_issue("split_leakage" if cross else kind,
                       "high" if cross else "review", kind, value, rows,
-                      f"{len(rows)} master rows share this identity; splits={sorted({r['source_split'] for r in rows})}.",
-                      "Keep official splits unchanged; inspect group and report dedup-sensitivity separately.")
+                      f"{len(rows)} master rows share this identity; cross-split tasks={cross_tasks or 'none'}.",
+                      "Keep official task splits unchanged; inspect group and report dedup-sensitivity separately.")
 
     for left, right, distance in _phash_cross_split_pairs(records, phash_threshold):
         add_issue("perceptual_image_split_leakage", "high", "image_phash",
@@ -272,10 +298,10 @@ def run_leakage_audit(processed_dir: str | Path = "data/processed",
                 add_issue("label_pair_missing_from_master", "high", "pair_key", label["pair_key"],
                           [label], f"{task} label references no master pair.",
                           "Rebuild or reconcile the 2C master and task-label exports.")
-            if label["pair_key"] in master_by_key and label["source_split"] != master_by_key[label["pair_key"]]["source_split"]:
+            if label["pair_key"] in master_by_key and label["source_split"] != (task_split_for_row(master_by_key[label["pair_key"]], task) or ""):
                 add_issue("label_master_split_mismatch", "high", "pair_key", label["pair_key"],
                           [master_by_key[label["pair_key"]], label],
-                          f"{task} label split={label['source_split']} but master split={master_by_key[label['pair_key']]['source_split']}.",
+                          f"{task} label split={label['source_split']} but master {task} split={task_split_for_row(master_by_key[label['pair_key']], task)!r}.",
                           "Resolve from source annotations; do not alter official splits silently.")
             if len(labels_index[task][label["pair_key"]]) > 1:
                 add_issue("duplicate_task_label_row", "high", "pair_key", label["pair_key"],
