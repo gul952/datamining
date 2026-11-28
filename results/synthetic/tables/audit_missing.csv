@@ -1,0 +1,8 @@
+check,count
+empty or null text,1
+null event,5
+null humanitarian label (in task),0
+null informative label (in task),0
+image file missing,1
+image corrupt/unreadable (file exists),1
+image tiny (min side < 32px),1

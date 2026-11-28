@@ -1,0 +1,5 @@
+check,value
+retweet share,0.23214285714285715
+very short text (<3 words after cleaning) share,0.0027472527472527475
+mostly non-Latin script (>50% letters) share,0.0013736263736263737
+text empty after cleaning count,1.0

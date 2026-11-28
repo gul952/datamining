@@ -1,0 +1,12 @@
+check,value
+pairs (tweet-image),728
+unique tweets,700
+unique image ids,728
+tweets with >1 image,28
+max images per tweet,2
+image ids shared by >1 tweet,0
+pairs with empty image path,0
+pairs in humanitarian only,0
+pairs in informative only,158
+pairs in both tasks,570
+pairs whose split differs between tasks,0

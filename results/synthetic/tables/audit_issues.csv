@@ -1,0 +1,25 @@
+issue,count,severity,handling
+empty or null text,1,High,Keep pair (image still informative for the image model); text model input falls back to a placeholder; row counted in report. D25
+null event,5,Low,Keep; event set to 'unknown' for per-event breakdown. D26
+image file missing,1,High,Drop pair from ALL configurations so every config uses identical rows (D05); count logged.
+image corrupt/unreadable (file exists),1,High,Drop pair from ALL configurations (D05); count logged.
+image tiny (min side < 32px),1,Low,Keep; CLIP resizes to 224. Flagged for error analysis.
+exact duplicate text (rows in repeated groups),2,Medium,"Keep official splits (D03); quantified, covered by dedup-sensitivity evaluation."
+normalised-text duplicates (rows in repeated groups),4,Medium,Keep official splits (D03); dedup-sensitivity evaluation as extra.
+retweets (text starts with RT),169,Low,Kept; RT marker stripped in cleaning (D16).
+image MD5 duplicates (rows in repeated groups),3,Medium,Keep official splits (D03); dedup-sensitivity evaluation as extra.
+"image perceptual-hash near-duplicates, Hamming<=4 (rows in groups)",3,Medium,Keep official splits (D03); dedup-sensitivity evaluation as extra.
+leakage [humanitarian]: tweet_id,18,High,Official split untouched (D03); report test score on full test AND on dedup-filtered test.
+leakage [humanitarian]: normalised text,2,High,Official split untouched (D03); report test score on full test AND on dedup-filtered test.
+leakage [humanitarian]: image MD5,2,High,Official split untouched (D03); report test score on full test AND on dedup-filtered test.
+leakage [humanitarian]: image pHash (Hamming<=4),2,High,Official split untouched (D03); report test score on full test AND on dedup-filtered test.
+leakage [informative]: tweet_id,22,High,Official split untouched (D03); report test score on full test AND on dedup-filtered test.
+leakage [informative]: normalised text,4,High,Official split untouched (D03); report test score on full test AND on dedup-filtered test.
+leakage [informative]: image MD5,3,High,Official split untouched (D03); report test score on full test AND on dedup-filtered test.
+leakage [informative]: image pHash (Hamming<=4),3,High,Official split untouched (D03); report test score on full test AND on dedup-filtered test.
+"label conflict [humanitarian]: same normalised text, different label",2,Medium,Kept (cannot know which is right); sets an upper bound on achievable accuracy; reported.
+"label conflict [humanitarian]: same image MD5, different label",0,None,No action needed
+"label conflict [informative]: same normalised text, different label",2,Medium,Kept (cannot know which is right); sets an upper bound on achievable accuracy; reported.
+"label conflict [informative]: same image MD5, different label",3,Medium,Kept (cannot know which is right); sets an upper bound on achievable accuracy; reported.
+pairs whose split differs between tasks,0,None,No action needed
+humanitarian label not 'not_humanitarian' while informative=not_informative,0,None,No action needed

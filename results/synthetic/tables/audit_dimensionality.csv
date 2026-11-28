@@ -1,0 +1,12 @@
+stat,value
+text tokens (whitespace) mean,13.552197802197803
+text tokens median,14.0
+text tokens p95,21.0
+text tokens max,24
+text chars mean,96.05906593406593
+image width median,101.0
+image height median,79.0
+image width min,8.0
+image height min,8.0
+image aspect ratio median (w/h),1.2603049124788255
+image mode(s),RGB

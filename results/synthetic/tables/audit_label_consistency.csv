@@ -1,0 +1,5 @@
+task,key,conflicting_groups,rows_affected
+humanitarian,normalised text,1,2
+humanitarian,image MD5,0,0
+informative,normalised text,1,2
+informative,image MD5,1,3

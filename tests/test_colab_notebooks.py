@@ -139,3 +139,21 @@ def test_feature_validation_cli_is_available_and_documented():
     assert "--processed-dir" in source
     assert "--features-dir" in source
     assert "--output-dir" in source
+
+
+@pytest.mark.parametrize("name", NOTEBOOKS)
+def test_notebook_cells_do_not_use_undefined_module_aliases(name):
+    """Regression: cell 11 of the extraction notebook used ``np`` without importing it (NameError after GPU extraction)."""
+    import ast
+    notebook = nbformat.read(REPO_ROOT / "notebooks" / name, as_version=4)
+    defined: set[str] = set()
+    aliases = {"np", "pd"}
+    for index, cell in enumerate(c for c in notebook.cells if c.cell_type == "code"):
+        tree = ast.parse(cell.source)
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                defined.update((a.asname or a.name.split(".")[0]) for a in node.names)
+            elif isinstance(node, ast.ImportFrom):
+                defined.update((a.asname or a.name) for a in node.names)
+        used = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name) and n.id in aliases}
+        assert used <= defined, f"{name} code cell {index} uses {sorted(used - defined)} before importing it"

@@ -1,0 +1,7 @@
+task,split,majority,minority,n_classes,ratio
+humanitarian,dev,21,1,7,21.0
+humanitarian,test,36,2,8,18.0
+humanitarian,train,126,10,8,12.6
+informative,dev,45,23,2,1.9565217391304348
+informative,test,107,51,2,2.0980392156862746
+informative,train,362,140,2,2.585714285714286

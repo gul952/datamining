@@ -1,0 +1,16 @@
+{
+  "humanitarian": [
+    "affected_individuals",
+    "infrastructure_and_utility_damage",
+    "injured_or_dead_people",
+    "missing_or_found_people",
+    "not_humanitarian",
+    "other_relevant_information",
+    "rescue_volunteering_or_donation_effort",
+    "vehicle_damage"
+  ],
+  "informative": [
+    "informative",
+    "not_informative"
+  ]
+}

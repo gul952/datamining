@@ -1,0 +1,6 @@
+check,count
+exact duplicate text (rows in repeated groups),2
+normalised-text duplicates (rows in repeated groups),4
+retweets (text starts with RT),169
+image MD5 duplicates (rows in repeated groups),3
+"image perceptual-hash near-duplicates, Hamming<=4 (rows in groups)",3

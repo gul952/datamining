@@ -1,0 +1,9 @@
+task,key,keys_in_>1_split,rows_affected
+humanitarian,tweet_id,9.0,18
+humanitarian,normalised text,1.0,2
+humanitarian,image MD5,1.0,2
+humanitarian,image pHash (Hamming<=4),,2
+informative,tweet_id,11.0,22
+informative,normalised text,2.0,4
+informative,image MD5,1.0,3
+informative,image pHash (Hamming<=4),,3
