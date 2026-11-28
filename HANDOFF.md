@@ -128,3 +128,11 @@ Re-run these after inspecting the current code; the historical record reports 4 
 - 8A: after the 6E run, execute `python scripts/verify_ablation_coverage.py`. It checks each task/feature/classifier model's locked class order, model metadata, OOF/dev/test probability dimensions and pair-key ordering against the official feature index. Report: `results/tables/ablation_coverage.json`.
 - 8B: after the real 2E leakage audit and 7A test probabilities exist, run `python scripts/run_overlap_sensitivity.py --task <task> --model-id <model_id>`. It compares official full-test metrics to a sensitivity-only population excluding test pairs flagged as cross-split duplicates with train. It does not replace the official test results.
 - Both are implemented and synthetic-CI-validated; no real CrisisMMD results are claimed yet. CI [46131431505](https://github.com/gul952/datamining/actions/runs/46131431505) passed **303 tests** plus compileall and synthetic acquisition smoke test.
+
+
+## Chunk 9 — reproducibility and usage
+
+- Read `README.md` for exact install and execution sequence; it separates Colab-only real-data extraction from local baseline/evaluation steps and states the CC BY-NC-SA 4.0 non-commercial/share-alike obligations.
+- `make setup`, `make test`, `make smoke` are the quick local commands. `make smoke` is synthetic/offline only.
+- `scripts/reproducibility_audit.py --skip-tests --require-clean` validates the checkout's required files, all CLI help entry points and clean Git state; CI runs this after the full test suite and Makefile smoke.
+- Chunk 9 CI: [46131826776](https://github.com/gul952/datamining/actions/runs/46131826776), **306 tests**, compileall, `make smoke`, clean checkout and CLI audit all passed.
