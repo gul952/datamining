@@ -76,8 +76,12 @@ def _read_pair_table(path: Path) -> pd.DataFrame:
     frame = pd.read_csv(path, dtype={"pair_key": str, "source_split": str})
     required = {"pair_key", "tweet_text"}
     missing = required - set(frame.columns)
-    has_task_splits = any(column in frame.columns for column in TASK_SPLIT_COLUMNS.values())
-    if "source_split" not in frame.columns and not has_task_splits:
+    present_task_split_columns = set(TASK_SPLIT_COLUMNS.values()).intersection(frame.columns)
+    has_task_splits = bool(present_task_split_columns)
+    if has_task_splits:
+        missing_task_split_columns = set(TASK_SPLIT_COLUMNS.values()) - set(frame.columns)
+        missing.update(missing_task_split_columns)
+    elif "source_split" not in frame.columns:
         missing.add("source_split or task-specific split columns")
     if missing:
         raise FeatureValidationError(
