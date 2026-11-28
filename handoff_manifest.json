@@ -1,15 +1,15 @@
 {
   "schema_version": 1,
   "generated_from_branch": "phase1/person1-work",
-  "source_commit": "6b7851045e4706f25cf6eb6d8731fd210d0abec9",
+  "source_commit": "7a4511bc3c4e585d105c9ea6a34d4419866764ef",
   "generated_at": "2026-11-28",
   "inventory_hash_algorithm": "git_blob_sha1",
   "tracked_file_count": 125,
   "tracked_files": [
     {
       "path": ".github/workflows/phase1-tests.yml",
-      "size_bytes": 1477,
-      "git_blob_sha1": "0e11fd14a6180e51fd546bb93f2512784f3d6555"
+      "size_bytes": 1707,
+      "git_blob_sha1": "97b70be9e072051d23f1d39e737df9cb1543cd31"
     },
     {
       "path": ".gitignore",
