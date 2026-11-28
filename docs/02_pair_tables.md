@@ -32,7 +32,8 @@ One row per unique pair across selected configs and official splits:
 - shared metadata: event_name, original tweet_text, image_path, image_local_path
 - image_statuses: sorted distinct acquisition statuses observed across task exports
 - source_configs: deterministic semicolon-separated config membership
-- humanitarian_source_split, informative_source_split: each task's independent official split assignment (blank only when the pair is absent from that task)\n- source_split: compatibility/consensus field; blank when task split assignments disagree and not used for task membership in schema version 2
+- humanitarian_source_split, informative_source_split: each task's independent official split assignment (blank only when the pair is absent from that task)
+- source_split: compatibility/consensus field; blank when task split assignments disagree and not used for task membership in schema version 2
 - has_humanitarian_label, has_informative_label: explicit true/false coverage flags
 
 The task label values are intentionally not embedded in the master table.
@@ -58,7 +59,8 @@ A pair present in only one configuration remains in the master table and in only
 - Shared pair metadata disagreement across task configs is rejected. Image materialisation status is accumulated as a sorted set because a shared image may have been written by the first task export and found already present by the second.
 - If the string key collides for two different ID tuples, the build fails with a collision diagnostic.
 - All source files are parsed and checked before any output table is written. Missing source files, malformed JSON, path traversal and inconsistent source config/split metadata fail with file/line context.
-- Master rows are deterministically sorted by the earliest of their task-specific split ranks, then event, tweet ID, image ID and pair key. Task label rows are sorted using their own official split, then event and pair identity. CSV column order is fixed.\n- Shared feature stores use the union of rows assigned to each split by either task. Consequently, a pair can appear in more than one feature split folder; each task's labels remain assigned to exactly one official split.
+- Master rows are deterministically sorted by the earliest of their task-specific split ranks, then event, tweet ID, image ID and pair key. Task label rows are sorted using their own official split, then event and pair identity. CSV column order is fixed.
+- Shared feature stores use the union of rows assigned to each split by either task. Consequently, a pair can appear in more than one feature split folder; each task's labels remain assigned to exactly one official split.
 - Existing outputs are protected unless --overwrite is passed.
 
 The schema-v2 manifest contains source file SHA-256 hashes and row counts, duplicate counts, unique pair count, cross-task overlap, missing-label coverage, union feature-pair counts per split, per-task/split label counts, the number of cross-task split disagreements, the split policy, and output file SHA-256 hashes and sizes. GitHub Actions run [46057236586](https://github.com/gul952/datamining/actions/runs/46057236586) passed: compilation, **34 tests**, and the existing synthetic downloader smoke test.
