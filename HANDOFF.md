@@ -121,3 +121,10 @@ Re-run these after inspecting the current code; the historical record reports 4 
 - After 4E/4F and 5A produce valid real feature stores, run `python scripts/run_baseline_suite.py` with the defaults to run all 16 task × feature × classifier experiments.
 - It validates all requested feature stores first, then runs each experiment sequentially. Default behaviour continues after failures and records them; use `--stop-on-error` to stop early.
 - Inspect `results/tables/baseline_suite_summary.csv` and `results/baseline_suite_manifest.json`; require 16 completed rows and zero failures before treating the baseline suite as complete. The manifest stores source input hashes and all experiment result paths.
+
+
+## Chunk 8 — informative ablation and dedup sensitivity
+
+- 8A: after the 6E run, execute `python scripts/verify_ablation_coverage.py`. It checks each task/feature/classifier model's locked class order, model metadata, OOF/dev/test probability dimensions and pair-key ordering against the official feature index. Report: `results/tables/ablation_coverage.json`.
+- 8B: after the real 2E leakage audit and 7A test probabilities exist, run `python scripts/run_overlap_sensitivity.py --task <task> --model-id <model_id>`. It compares official full-test metrics to a sensitivity-only population excluding test pairs flagged as cross-split duplicates with train. It does not replace the official test results.
+- Both are implemented and synthetic-CI-validated; no real CrisisMMD results are claimed yet. CI [46131431505](https://github.com/gul952/datamining/actions/runs/46131431505) passed **303 tests** plus compileall and synthetic acquisition smoke test.
