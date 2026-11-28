@@ -11,6 +11,7 @@ on:
       - "notebooks/**"
       - "docs/**"
       - "requirements-core.txt"
+      - "Makefile"
       - ".github/workflows/phase1-tests.yml"
   pull_request:
     branches:
@@ -44,7 +45,7 @@ jobs:
         run: python -m compileall -q src scripts tests
       - name: Run unit tests
         run: python -m pytest -q tests
-      - name: Run synthetic acquisition smoke test
-        run: |
-          python scripts/download_data.py --synthetic --output-dir "$RUNNER_TEMP/crisismmd-synthetic"
-          test -s "$RUNNER_TEMP/crisismmd-synthetic/synthetic_manifest.json"
+      - name: Run Makefile smoke target
+        run: make smoke
+      - name: Audit fresh-checkout CLI and repository contract
+        run: python scripts/reproducibility_audit.py --skip-tests --require-clean
