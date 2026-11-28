@@ -45,7 +45,7 @@ Work proceeds through successive checkpoints during an active user-authorized co
 
 ## Current branch and next action
 
-- Active implementation branch: `phase1/person1-work`; latest verified CI head before final tracking-doc updates: `66ecb6ac77cd2fc57a536ad4d7816c76983c4c6f`. Do not merge to `main` or create the handover tag until real-data gates pass.
+- Integrated branch: `main` (merged from `phase1/person1-work` and `planning/fine-grained-workplan` on 2026-11-28 at the user's request, after independent verification; see D38). Do not create the handover tag until the real-data gates pass.
 - Revised detailed workflow: `HANDOFF_PLAN.md`, section 8.
 - Instructor approval: **user confirmed obtained on 2026-11-27**; approval is no longer a blocker.
 - Repository access: connected GitHub App has push permission (verified 2026-11-27).

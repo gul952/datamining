@@ -15,7 +15,7 @@ The final feature and label contract is in `HANDOFF_PLAN.md` section 6. Do not a
 ## Current working branch and next checkpoint
 
 - Planning-only branch: `planning/fine-grained-workplan`.
-- Active implementation branch: `phase1/person1-work` (created from the planning branch); all next checkpoints belong here.
+- Integrated branch: `main`. The earlier `phase1/person1-work` and `planning/fine-grained-workplan` branches were merged into it on 2026-11-28; all next checkpoints belong here.
 - Instructor approval for CrisisMMD: **user confirmed obtained on 2026-11-27**.
 - GitHub App connection: repository push permission was verified on 2026-11-27.
 - Completed checkpoint: **2A — repository reconnaissance and data-contract lock**. See `docs/02_data_contract.md`.
@@ -149,7 +149,7 @@ Re-run these after inspecting the current code; the historical record reports 4 
 
 ## Final code-level release status (2026-11-28)
 
-- Person 1 source implementation/checkpoint work through 11B is code-level complete on `phase1/person1-work`.
+- Person 1 source implementation/checkpoint work through 11B is code-level complete on `main`.
 - Latest final regression CI: [46132773576](https://github.com/gul952/datamining/actions/runs/46132773576), commit `66ecb6ac77cd2fc57a536ad4d7816c76983c4c6f`: **311 tests passed**, compileall passed, `make smoke` passed, fresh-checkout CLI/clean-tree audit passed, and compliance audit passed **22/22** checks.
 - The compliance scan found no tracked raw images, pretrained weights, secrets or files above 90 MiB. The working branch is the intended branch; `main` was not modified.
 - **Still required:** run both Colab notebooks on real CrisisMMD, inspect 2D/2E and 5A–5C reports, generate/push derived feature stores, run all 16 real baselines, generate final test/error/timing/overlap reports, regenerate `handoff_manifest.json` with SHA-256 hashes and observed feature shapes.

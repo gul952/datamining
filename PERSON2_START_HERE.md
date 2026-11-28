@@ -14,7 +14,7 @@
 
 ## 2. Branch and ownership
 
-- Working branch: `phase1/person1-work`; do not develop on `main`.
+- Integrated branch: `main` (Person 1 work was merged into it). Person 2 should create a separate branch from `main` (for example `phase2/person2-work`) and merge back by pull request; do not edit Person 1 feature or result files.
 - Person 1: dataset approval/formulation, data audit, text/image preprocessing, feature validation, unimodal baselines and their evaluation/handover.
 - Person 2: multimodal fusion, missing-modality experiments, complexity analysis, final integrated plots/interpretation and demo.
 - Keep the same humanitarian primary task and official split protocol in fusion as in the unimodal baselines. Secondary informative task is supplementary.

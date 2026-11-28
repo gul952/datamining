@@ -40,7 +40,8 @@ def main(argv=None):
         transformed,_,scale_meta=transform_feature_splits(selected,scaling_policy=args.scaling)
         weights=contract["train_class_weights"]; class_order=contract["class_order"]
         model_id=contract["model_id"]
-        model_path=Path("results/models")/f"{model_id}.joblib"
+        # Models follow --output-dir like probabilities and experiments (default results/models).
+        model_path=args.output_dir/"models"/f"{model_id}.joblib"
         model_path.parent.mkdir(parents=True,exist_ok=True)
         if args.classifier=="logistic_regression":
             baseline=train_logistic_regression_baseline(

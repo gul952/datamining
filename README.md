@@ -28,7 +28,7 @@ For Colab/GPU feature extraction and Hugging Face dataset access, install `requi
 
 ### A. Real dataset acquisition and audit — Google Colab
 
-1. Open `notebooks/04_colab_download_audit.ipynb` from branch `phase1/person1-work` in Colab.
+1. Open `notebooks/04_colab_download_audit.ipynb` from branch `main` in Colab.
 2. Run all cells. It downloads both approved configurations and all official splits, materialises images in the private Drive workspace, creates pair/label tables, runs core and leakage audits, and saves provenance/checksum summaries.
 3. Require all six config/split combinations, complete manifests, and `rows_filtered == 0`. Review warnings and the actual dataset revision; do not treat public card expected counts as observed results.
 
@@ -36,7 +36,7 @@ For Colab/GPU feature extraction and Hugging Face dataset access, install `requi
 
 4. Open `notebooks/04_colab_feature_extraction.ipynb`; use a GPU runtime where available and run all cells.
 5. It creates train-only TF-IDF, MPNet 768-d, CLIP 512-d and ResNet-50 2048-d representations for train/dev/test, retains pair order and invalid-row status, validates feature integrity and writes CPU timing evidence.
-6. Review the 5A/5B/5C validation report. Require complete status, zero issues and zero filtered rows. Optionally push only derived `features/` artefacts to `phase1/person1-work` using a Colab Secret named `GITHUB_TOKEN` with repository Contents read/write permission. Never paste the token into chat or notebook source/output.
+6. Review the 5A/5B/5C validation report. Require complete status, zero issues and zero filtered rows. Optionally push only derived `features/` artefacts to `main` using a Colab Secret named `GITHUB_TOKEN` with repository Contents read/write permission. Never paste the token into chat or notebook source/output.
 7. See [`docs/04_colab_run_guide.md`](docs/04_colab_run_guide.md) for Drive paths, caching, safety gates and recovery instructions.
 
 ### C. Baselines and evaluation — local checkout or Colab

@@ -8,7 +8,7 @@ results.
 
 ## Before starting
 
-Use the working branch `phase1/person1-work`. Do not merge into `main` yet.
+Use branch `main`, which now holds all Person 1 code (the earlier `phase1/person1-work` branch was merged into it). The notebooks clone `main`. Creating the handover tag is still blocked until the real-data gates below pass.
 Open the repository in GitHub and use the notebooks in this order:
 
 1. `notebooks/04_colab_download_audit.ipynb`
@@ -97,7 +97,7 @@ additional permissions. Enable notebook access to the Secret when Colab asks.
 The notebook reads the token from Colab Secrets, passes it to a temporary
 Git askpass process through the environment, deletes the temporary askpass file,
 and does not print or persist the token. It stages only `features/` on
-`phase1/person1-work`; the staging check rejects files outside that directory.
+`main`; the staging check rejects files outside that directory.
 It rejects feature files larger than 90 MiB and refuses image files. It must
 never stage `data/`, `data_image/`, raw text, model weights, or credentials.
 
@@ -115,7 +115,7 @@ list before approving any push.
 - [ ] All feature manifests load successfully and all row indices exactly match the corresponding master `pair_key` order.
 - [ ] Expected dimensions, finite values, nonzero-row L2 norms, image status sidecars and 90 MiB part limits pass.
 - [ ] CPU timing sample and device/model metadata are saved.
-- [ ] Optional GitHub push is verified on `phase1/person1-work`, or its intentional skip is recorded.
+- [ ] Optional GitHub push is verified on `main`, or its intentional skip is recorded.
 - [ ] No raw annotation, image, tweet text, model weight or secret file was committed.
 
 Until this checklist has been completed and reviewed, report only that the Colab

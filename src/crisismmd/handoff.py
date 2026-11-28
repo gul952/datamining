@@ -89,7 +89,7 @@ def build_handoff_manifest(repo_root:str|Path=".")->dict[str,Any]:
                 "expected_dimension":expected_dim,"row_count":manifest.get("row_count"),
                 "row_index_sha256":manifest.get("row_index_sha256"),
                 "matrix_sha256":manifest.get("matrix_sha256")})
-    return {"schema_version":1,"branch":"phase1/person1-work",
+    return {"schema_version":1,"branch":"main",
         "purpose":"Person 2 handoff inventory; regenerate after real Colab features/results are committed.",
         "tracked_file_count":len(tracked),"tracked_files":tracked,
         "self_entry_excluded":True,

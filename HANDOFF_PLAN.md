@@ -14,7 +14,7 @@ Last updated: 2026-11-28 · Status: **Chunks 0 and 1, checkpoints 2A–2F, 3A–
 4. Update `PROGRESS.md`, `DECISIONS.md`, `HANDOFF.md`, `CHANGELOG.md` at the end of every chunk.
 5. **Do not ask the user project questions.** Make the decision that maximises the rubric, log it in `DECISIONS.md` with the reason, and continue. Only ask the user for things only they can do (section 12).
 6. If a plan assumption turns out false against the real data, adapt, log a new decision `D1x`, and carry on.
-7. Direct repository edits use the connected GitHub App on `phase1/person1-work`; do not ask the user for a token for ordinary ChatGPT-side commits. The Colab notebook may require a separate token stored only in Colab Secrets for Colab-side pushes. Never request that token in chat, print it, or write it into any file, commit, notebook output, or log.
+7. Direct repository edits use the connected GitHub App on `main`; do not ask the user for a token for ordinary ChatGPT-side commits. The Colab notebook may require a separate token stored only in Colab Secrets for Colab-side pushes. Never request that token in chat, print it, or write it into any file, commit, notebook output, or log.
 
 ---
 
@@ -145,7 +145,7 @@ tests/
 
 ## 7. Git protocol (every checkpoint)
 
-- The planning-only branch is `planning/fine-grained-workplan`. The active implementation branch is **`phase1/person1-work`**, created from the updated planning branch so it contains the complete checkpoint plan. Push all implementation checkpoints to `phase1/person1-work`; do not push project work directly to `main`.
+- Branch history: the planning-only branch `planning/fine-grained-workplan` and the implementation branch `phase1/person1-work` were both merged (fast-forward, no conflicts) into **`main`** on 2026-11-28 after an independent verification. `main` is now the single integrated branch and the Colab notebooks clone it. Push further work to `main` (or to a short-lived branch merged straight back); do not recreate parallel long-lived branches. The handover tag is still withheld until the real Colab gates pass.
 - Before each checkpoint: fetch/pull the latest branch state, inspect the relevant files, and confirm assumptions against the actual repository. Never blindly overwrite files.
 - Keep each checkpoint focused. Prefer one cohesive commit per checkpoint; if GitHub's file API requires multiple commits, keep them sequential and clearly named. Never update the same path concurrently.
 - After each checkpoint: run the stated tests, inspect changed files/diffs, update `PROGRESS.md`, `DECISIONS.md` (only when a new decision is made), `HANDOFF.md`, and `CHANGELOG.md`; commit and push the completed work to the working branch.
@@ -159,7 +159,7 @@ tests/
 
 ## 8. The work plan, split into small continuation checkpoints
 
-**How to continue:** Use branch `phase1/person1-work`. Each lettered checkpoint below is one focused unit of work. The user can simply prompt: **"Continue with checkpoint 2A only."** Finish that checkpoint, test it, push it, update the tracking files, then stop and report what is ready for the next prompt. Do not silently combine multiple checkpoints to save turns. If a checkpoint proves larger than expected, split it again (for example, 2A.1 / 2A.2) before compromising review or test quality.
+**How to continue:** Use branch `main`. Each lettered checkpoint below is one focused unit of work. The user can simply prompt: **"Continue with checkpoint 2A only."** Finish that checkpoint, test it, push it, update the tracking files, then stop and report what is ready for the next prompt. Do not silently combine multiple checkpoints to save turns. If a checkpoint proves larger than expected, split it again (for example, 2A.1 / 2A.2) before compromising review or test quality.
 
 **Checkpoint completion gate (applies to every checkpoint):**
 1. Inspect the current repository and relevant existing code before editing.
@@ -265,7 +265,7 @@ tests/
 ### Chunk 11 — Final compliance and release [overall effort: Max]
 
 - **11A — Requirement-by-requirement compliance audit** [High] — **DONE at code level**. `COMPLIANCE_CHECK.md` maps each Person 1 requirement to evidence and explicitly marks Colab-only findings pending. `scripts/compliance_audit.py` checks 22 source/licence/defence/security/file-inventory requirements. Latest CI [46132773576](https://github.com/gul952/datamining/actions/runs/46132773576) passed **311 tests**, compileall, smoke, checkout audit and **22/22 compliance checks**.
-- **11B — Final regression, branch verification, and handover tag** [Max] — **CODE-LEVEL REGRESSION DONE; RELEASE TAG BLOCKED ON REAL DATA**. Latest branch-head CI [46132773576](https://github.com/gul952/datamining/actions/runs/46132773576) passed **311 tests**, compileall, `make smoke`, clean-checkout CLI audit and 22/22 compliance checks. Branch head was verified on `phase1/person1-work`; no raw image/weight/secret or oversized tracked files were found. The real Colab data/features/baseline/evaluation gates remain pending, so do **not** create `phase1-handover` until they pass and `handoff_manifest.json` is regenerated with observed shapes and SHA-256 hashes.
+- **11B — Final regression, branch verification, and handover tag** [Max] — **CODE-LEVEL REGRESSION DONE; RELEASE TAG BLOCKED ON REAL DATA**. Latest branch-head CI [46132773576](https://github.com/gul952/datamining/actions/runs/46132773576) passed **311 tests**, compileall, `make smoke`, clean-checkout CLI audit and 22/22 compliance checks. Branch head was verified on `phase1/person1-work` before it was merged into `main`; no raw image/weight/secret or oversized tracked files were found. The real Colab data/features/baseline/evaluation gates remain pending, so do **not** create `phase1-handover` until they pass and `handoff_manifest.json` is regenerated with observed shapes and SHA-256 hashes.
 
 **Dependencies and real-data gate:** Most code can be tested with synthetic fixtures. Model downloads, real image reads, final audit counts, and final benchmark metrics require a successful Colab execution because this sandbox cannot access `huggingface.co` and has no GPU. A checkpoint depending on that run must remain marked **BLOCKED: user Colab run required** rather than being falsely marked DONE. After the user runs Colab and commits the outputs, resume with the real-data verification checkpoints identified in `PROGRESS.md`.
 

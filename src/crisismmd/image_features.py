@@ -292,6 +292,61 @@ def preprocess_image(
     )
 
 
+class ImagePreflightError(RuntimeError):
+    """Raised when a sample of images cannot be decoded, so extraction should not start."""
+
+
+def preflight_image_sample(
+    image_sources: Any,
+    *,
+    image_root: str | Path = "data_image",
+    sample_size: int = 200,
+    min_usable_fraction: float = 0.9,
+    seed: int = 42,
+) -> dict[str, Any]:
+    """Decode a deterministic sample of images before a long extraction run.
+
+    A wrong image_root or a failed image download otherwise turns every row into a
+    zero vector after hours of GPU time. The sample is drawn with a fixed seed, so the
+    same rows are checked on every run. Raises ImagePreflightError when fewer than
+    min_usable_fraction of the sampled rows decode.
+    """
+    import random
+    from collections import Counter
+
+    sources = list(image_sources)
+    if not sources:
+        raise ImagePreflightError("No image sources were provided for the preflight check.")
+    if sample_size < 1:
+        raise ValueError("sample_size must be at least 1")
+    if not 0.0 < min_usable_fraction <= 1.0:
+        raise ValueError("min_usable_fraction must be in (0, 1]")
+    count = min(int(sample_size), len(sources))
+    indices = sorted(random.Random(seed).sample(range(len(sources)), count))
+    statuses: Counter[str] = Counter()
+    failed_examples: list[str] = []
+    for index in indices:
+        result = preprocess_image(sources[index], image_root=image_root)
+        statuses[result.status] += 1
+        if not result.is_usable and len(failed_examples) < 3:
+            failed_examples.append(f"{sources[index]!r} -> {result.status}")
+    usable = statuses.get("decoded", 0)
+    fraction = usable / count
+    summary = {
+        "sampled": count, "usable": usable, "usable_fraction": fraction,
+        "status_counts": dict(sorted(statuses.items())), "seed": seed,
+        "image_root": str(image_root), "min_usable_fraction": min_usable_fraction,
+    }
+    if fraction < min_usable_fraction:
+        raise ImagePreflightError(
+            f"Only {usable}/{count} sampled images decoded ({fraction:.1%}); required "
+            f"{min_usable_fraction:.0%}. image_root={str(image_root)!r}. "
+            f"Status counts: {summary['status_counts']}. Examples: {failed_examples}. "
+            "Check IMAGE_ROOT and that the image download finished before extracting."
+        )
+    return summary
+
+
 def _image_sources_list(image_sources: Any) -> list[Any]:
     """Treat common scalar image payloads as one row; otherwise consume an iterable."""
     if (
