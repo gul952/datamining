@@ -19,7 +19,7 @@ from sklearn.manifold import TSNE
 from sklearn.neighbors import NearestNeighbors
 from sklearn.metrics.pairwise import cosine_similarity
 
-from crisismmd.data import OFFICIAL_SPLITS
+from crisismmd.data import OFFICIAL_SPLITS, pair_is_in_feature_split
 from crisismmd.feature_store import load_feature_split
 from crisismmd.validation import validate_feature_alignment
 
@@ -460,7 +460,8 @@ def run_feature_diagnostics(
     }
     projection_rows: list[dict[str, Any]] = []
     for split in splits:
-        split_master = master.loc[master["source_split"] == split].reset_index(drop=True)
+        feature_mask = [pair_is_in_feature_split(row, split) for row in master.to_dict("records")]
+        split_master = master.loc[feature_mask].reset_index(drop=True)
         pair_ids = split_master["pair_key"].astype(str).tolist()
         pair_to_row = {pair_id: row for row, pair_id in enumerate(pair_ids)}
         matrices: dict[str, Any] = {}
