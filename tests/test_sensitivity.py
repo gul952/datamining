@@ -16,6 +16,16 @@ def test_overlap_key_extraction_requires_train_and_test_in_same_audit_group():
     ])
     assert _overlap_test_keys(issues)=={"tr1","te1","tr2","te3"}
 
+def test_overlap_key_extraction_does_not_confuse_different_task_splits():
+    issues=pd.DataFrame([
+        {"issue_type":"split_leakage","splits":"humanitarian:train;humanitarian:test;informative:dev","pair_keys":"tr1;te1;dv1"},
+        {"issue_type":"split_leakage","splits":"humanitarian:train;informative:test","pair_keys":"same-pair"},
+        {"issue_type":"perceptual_image_split_leakage","splits":"informative:train;informative:test","pair_keys":"tr2;te2"},
+        {"issue_type":"split_leakage","splits":"humanitarian:dev;informative:test","pair_keys":"dv3;te3"},
+    ])
+    assert _overlap_test_keys(issues)=={"tr1","te1","dv1","tr2","te2"}
+
+
 def test_sensitivity_reports_full_and_filtered_test_populations(tmp_path):
     labels=tmp_path/"labels.csv";preds=tmp_path/"preds.csv";probs=tmp_path/"probs.npy";issues=tmp_path/"issues.csv"
     pd.DataFrame({"pair_key":["a","b","c","d","e","f"],"source_split":["test"]*6,
