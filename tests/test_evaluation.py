@@ -13,9 +13,9 @@ def test_metrics_match_hand_computed_three_class_example():
     p=np.eye(3)[pred]*.9+.1/3
     result=evaluate_classification(y,p,("a","b","c"),n_bootstrap=100,seed=9)
     assert result["accuracy"]==pytest.approx(4/6)
-    # Class F1: 2/3, 4/5, 2/3; macro average.
-    assert result["macro_f1"]==pytest.approx((2/3+4/5+2/3)/3)
-    assert result["weighted_f1"]==pytest.approx((2*(2/3)+2*(4/5)+2*(2/3))/6)
+    # Class F1: 1/2, 4/5, 2/3; macro average.
+    assert result["macro_f1"]==pytest.approx((1/2+4/5+2/3)/3)
+    assert result["weighted_f1"]==pytest.approx((2*(1/2)+2*(4/5)+2*(2/3))/6)
     assert result["confusion_matrix"]==[[1,1,0],[0,2,0],[1,0,1]]
     assert [x["support"] for x in result["per_class"]]==[2,2,2]
 
@@ -59,8 +59,8 @@ def test_evaluation_rejects_pair_key_order_mismatch_and_bad_probability_rows(tmp
     with pytest.raises(EvaluationError,match="sum to one"):
         evaluate_classification([0,1],[[.7,.7],[.2,.8]],("a","b"),n_bootstrap=10)
 
-def test_bootstrap_rejects_missing_true_class_and_invalid_arguments():
-    with pytest.raises(EvaluationError,match="at least one"):
-        stratified_bootstrap_macro_f1([0,0],[0,0],n_classes=2)
+def test_bootstrap_handles_absent_true_classes_and_rejects_invalid_arguments():
+    result=stratified_bootstrap_macro_f1([0,0],[0,0],n_classes=2,n_resamples=20)
+    assert 0.0<=result["ci_low"]<=result["ci_high"]<=1.0
     with pytest.raises(EvaluationError,match="positive"):
         stratified_bootstrap_macro_f1([0,1],[0,1],n_classes=2,n_resamples=0)
