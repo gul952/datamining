@@ -23,7 +23,8 @@ features/
     image_status.jsonl        # image features only
 ```
 
-- `master_pairs.csv` has one globally unique row per `pair_key`, plus `humanitarian_source_split` and `informative_source_split`. Each task column records that task's official assignment. The legacy `source_split` consensus column is blank when they disagree.\n- Each feature split contains the union of master pairs assigned to that split by either task. A pair can therefore occur in multiple feature split folders; its task label row still appears in only the task's own official split.
+- `master_pairs.csv` has one globally unique row per `pair_key`, plus `humanitarian_source_split` and `informative_source_split`. Each task column records that task's official assignment. The legacy `source_split` consensus column is blank when they disagree.
+- Each feature split contains the union of master pairs assigned to that split by either task. A pair can therefore occur in multiple feature split folders; its task label row still appears in only the task's own official split.
 - Each feature split must contain exactly the ordered `pair_key` sequence selected by the task-split union rule. Equal row counts without exact ID/order equality do not pass.
 - Task label tables are allowed to cover only the subset of master pairs labelled for that task. They must have valid unique pair keys, refer to known master pairs, match that task's own split column, and use the official class index/name mapping. Shared feature-index overlap across split folders does not permit a task's label to cross its official split.
 - The master table's globally unique pair key plus its two explicit task split assignments makes both tasks' split memberships auditable. Validation checks feature-store union alignment and each task-label split independently. No rows are silently removed; the report records `rows_filtered: 0`.
