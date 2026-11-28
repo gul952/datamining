@@ -64,11 +64,23 @@ def test_changes_to_dev_or_test_labels_do_not_change_train_weights():
     assert first["train_class_counts"]==second["train_class_counts"]
     assert first["random_seeds"]["mlp"]==[42,43,44,45,46]
 
-def test_contract_rejects_split_overlap_or_orphan_labels():
+def test_task_union_feature_splits_may_share_pair_but_labels_stay_task_specific():
     ids,labels=_inputs()
-    ids["dev"][0]=ids["train"][0]
-    with pytest.raises(ExperimentContractError,match="occurs in both"):
-        build_experiment_contract("informative","text_mpnet","mlp",labels,ids)
+    shared=ids["train"][0]
+    # This pair is train in the other task but dev in informative. Its feature
+    # vector exists in both union split stores, but the informative label belongs
+    # only to dev and must never enter the informative training contract.
+    ids["dev"][0]=shared
+    labels["train"]=labels["train"].loc[labels["train"]["pair_key"]!=shared].reset_index(drop=True)
+    labels["dev"].loc[0,"pair_key"]=shared
+    contract=build_experiment_contract("informative","text_mpnet","mlp",labels,ids)
+    train_keys=[ids["train"][i] for i in contract["splits"]["train"]["row_indices"]]
+    dev_keys=[ids["dev"][i] for i in contract["splits"]["dev"]["row_indices"]]
+    assert shared not in train_keys
+    assert shared in dev_keys
+    assert train_keys.isdisjoint(dev_keys) if hasattr(train_keys,"isdisjoint") else set(train_keys).isdisjoint(dev_keys)
+
+def test_contract_rejects_orphan_labels():
     ids,labels=_inputs()
     labels["test"].loc[0,"pair_key"]="missing-key"
     with pytest.raises(ExperimentContractError,match="absent from the feature index"):
