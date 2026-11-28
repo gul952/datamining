@@ -90,7 +90,7 @@ Re-run these after inspecting the current code; the historical record reports 4 
 
 - `build_experiment_contract` creates one task/feature/classifier contract and uses the selected feature store's exact row order. Its output includes per-split labelled-row indices and label indices, class counts, pair-order hashes, deterministic seeds, train-only balanced weights, and stable output paths.
 - `transform_feature_splits` supports the default `none` scaling policy and an optional sparse-compatible StandardScaler fitted on train only. D32 records the rationale for no extra scaling by default.
-- Run the contract CLI after real Colab features and label tables exist; it loads hash-verified feature indices and refuses cross-split overlap or class-map inconsistencies.
+- Run the contract CLI after real Colab features and label tables exist; it loads hash-verified feature indices, allows cross-task union-index overlap, and refuses a task label pair key appearing in more than one official split or class-map inconsistencies.
 
 
 ## 6B Logistic Regression notes

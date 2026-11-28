@@ -43,7 +43,7 @@ The default tiny-image definition is a successfully decoded image whose shorter 
 
 - Text duplicate identity is a conservative normalised form: Unicode NFKC, case-folding, URL/@mention removal, punctuation-to-space and whitespace collapse. It is a duplicate-detection key, not the future model-cleaning pipeline.
 - Image MD5 identifies byte-identical files. pHash candidates use Hamming distance `<= 4` by default (configurable from 0 to 4); candidates require visual review and are not proof of duplicate content.
-- Tweet-ID or content groups spanning official splits are leakage candidates. Repeated tweet IDs within or across splits must be interpreted together with distinct image IDs because one tweet may contain multiple attached images.
+- Tweet-ID or content groups spanning official splits **within the same task** are leakage candidates. The same pair may legitimately be train for one task and dev/test for the other; that cross-task difference is tracked separately and is not itself leakage. Repeated tweet IDs within or across splits must be interpreted together with distinct image IDs because one tweet may contain multiple attached images.
 - Cross-task `pair_key` overlap between humanitarian and informative labels is expected: they are separate prediction targets on a shared pair population, not conflicting labels.
 - The short-text threshold defaults to fewer than 3 normalised words. Possible non-English text uses a non-ASCII alphabetic-character-share heuristic (>20%) only; it is **not** language identification. Retweet marker, short-text and language flags are informational.
 

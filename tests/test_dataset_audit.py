@@ -153,6 +153,37 @@ def test_core_audit_reports_all_pairs_and_explicit_denominators(tmp_path):
     assert stored["pair_population_denominator"] == 5
 
 
+def test_core_audit_uses_each_tasks_official_split(tmp_path):
+    processed, images = prepare_fixture(tmp_path)
+    master_path = processed / "master_pairs.csv"
+    master = read_csv(master_path)
+    for row in master:
+        row["humanitarian_source_split"] = row["source_split"]
+        row["informative_source_split"] = row["source_split"]
+    shared = next(row for row in master if row["pair_key"] == "p-valid")
+    shared["informative_source_split"] = "dev"
+    shared["source_split"] = ""
+    write_csv(master_path, tuple(master[0].keys()), master)
+
+    labels_path = processed / "informative_labels.csv"
+    labels = read_csv(labels_path)
+    next(row for row in labels if row["pair_key"] == "p-valid")["source_split"] = "dev"
+    write_csv(labels_path, ("pair_key", "source_split", "label_index", "label_name"), labels)
+
+    output = tmp_path / "task-aware-audit"
+    summary = run_core_audit(processed, images, output)
+    checks = {row["check_name"]: row for row in read_csv(output / "alignment_checks.csv")}
+    assert checks["informative_label_split_matches_master"]["status"] == "pass"
+    informative_dev = [
+        row for row in read_csv(output / "event_counts.csv")
+        if row["task"] == "informative" and row["source_split"] == "dev"
+    ]
+    assert sum(int(row["pair_count"]) for row in informative_dev) == 1
+    informative_summary = summary["task_label_audits"]["informative"]
+    assert informative_summary["label_rows_with_matching_split"] == 2
+    assert summary["rows_filtered"] == 0
+
+
 def test_alignment_issues_are_reported_without_dropping_or_rewriting_rows(tmp_path):
     processed, images = prepare_fixture(tmp_path)
     labels_path = processed / "humanitarian_labels.csv"

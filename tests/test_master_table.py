@@ -157,15 +157,34 @@ def test_split_conflict_within_one_config_is_rejected(tmp_path):
         build(root, tmp_path / "processed")
 
 
-def test_split_conflict_across_task_configs_is_rejected(tmp_path):
+def test_cross_task_split_difference_is_preserved_as_task_specific_membership(tmp_path):
     humanitarian = record("humanitarian", "train")
     informative = record("informative", "dev", label_index=0)
     root = write_inputs(tmp_path / "annotations", {
         "humanitarian_train": [humanitarian],
         "informative_dev": [informative],
     })
-    with pytest.raises(MasterTableError, match="Conflicting official split membership"):
-        build(root, tmp_path / "processed")
+    output = tmp_path / "processed"
+    manifest = build(root, output)
+    master = read_csv(output / "master_pairs.csv")
+    human_labels = read_csv(output / "humanitarian_labels.csv")
+    info_labels = read_csv(output / "informative_labels.csv")
+
+    assert len(master) == 1
+    assert master[0]["humanitarian_source_split"] == "train"
+    assert master[0]["informative_source_split"] == "dev"
+    # The compatibility field is deliberately blank when no single split exists.
+    assert master[0]["source_split"] == ""
+    assert human_labels[0]["source_split"] == "train"
+    assert info_labels[0]["source_split"] == "dev"
+    assert manifest["cross_task_split_conflict_pairs"] == 1
+    assert manifest["feature_pair_counts_by_split"] == {"train": 1, "dev": 1, "test": 0}
+    assert manifest["label_counts_by_config_split"]["humanitarian"] == {
+        "train": 1, "dev": 0, "test": 0
+    }
+    assert manifest["label_counts_by_config_split"]["informative"] == {
+        "train": 0, "dev": 1, "test": 0
+    }
 
 
 def test_shared_metadata_conflict_across_tasks_is_rejected(tmp_path):

@@ -4,7 +4,7 @@
 
 The authoritative feature row order is stored per representation and split in `features/{feature}/{split}/row_index.jsonl`, verified by the accompanying `manifest.json`. The feature manifest includes matrix shape/dtype, row-index and matrix SHA-256 hashes, extractor metadata and part inventory. There is no single cross-modality row number contract outside these pair-key indexes.
 
-Task labels are separate (`data/processed/humanitarian_labels.csv`, `informative_labels.csv`) with columns `pair_key, source_split, label_index, label_name`. Labels are a task-specific subset of the master feature population. To construct model inputs, traverse the feature pair-key list in order and select only keys present in the task label table; never assume label CSV ordering.
+Task labels are separate (`data/processed/humanitarian_labels.csv`, `informative_labels.csv`) with columns `pair_key, source_split, label_index, label_name`; `source_split` in each file is authoritative for that task. The master table stores `humanitarian_source_split` and `informative_source_split` independently. Shared feature split folders contain the union of both task populations, so the same `pair_key` can occur in more than one feature folder. To construct a model input, take the feature pair-key sequence for one split and select only keys in that task's label table whose `source_split` equals that same split; never infer a task split from the compatibility `master_pairs.csv.source_split` field or assume label CSV ordering.
 
 Locked class order is recorded in `results/probabilities/classes.json` and repeated in each model metadata file. The official order is fixed in `src/crisismmd/data.py::EXPECTED_LABEL_NAMES`. The probability arrays have one column per class in this exact order.
 

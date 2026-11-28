@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 from scipy import sparse
 
-from crisismmd.data import EXPECTED_LABEL_NAMES, OFFICIAL_SPLITS
+from crisismmd.data import (EXPECTED_LABEL_NAMES, OFFICIAL_SPLITS, TASK_SPLIT_COLUMNS, task_split_for_row, pair_is_in_feature_split)
 from crisismmd.feature_store import load_feature_split
 from crisismmd.text_clean import clean_text_neural
 
@@ -74,8 +74,15 @@ def _read_pair_table(path: Path) -> pd.DataFrame:
     if not path.is_file():
         raise FileNotFoundError(f"Master pair table is missing: {path}")
     frame = pd.read_csv(path, dtype={"pair_key": str, "source_split": str})
-    required = {"pair_key", "source_split", "tweet_text"}
+    required = {"pair_key", "tweet_text"}
     missing = required - set(frame.columns)
+    present_task_split_columns = set(TASK_SPLIT_COLUMNS.values()).intersection(frame.columns)
+    has_task_splits = bool(present_task_split_columns)
+    if has_task_splits:
+        missing_task_split_columns = set(TASK_SPLIT_COLUMNS.values()) - set(frame.columns)
+        missing.update(missing_task_split_columns)
+    elif "source_split" not in frame.columns:
+        missing.add("source_split or task-specific split columns")
     if missing:
         raise FeatureValidationError(
             f"Master pair table is missing required columns: {sorted(missing)}"
@@ -87,11 +94,26 @@ def _read_pair_table(path: Path) -> pd.DataFrame:
     if frame["pair_key"].duplicated().any():
         duplicates = frame.loc[frame["pair_key"].duplicated(), "pair_key"].head(5).tolist()
         raise FeatureValidationError(f"Master pair_key values are not unique: {duplicates}")
-    invalid_splits = sorted(set(frame["source_split"].dropna()) - set(OFFICIAL_SPLITS))
-    if invalid_splits or frame["source_split"].isna().any():
-        raise FeatureValidationError(
-            f"Master pair table has unsupported or missing splits: {invalid_splits}"
-        )
+    if has_task_splits:
+        invalid_by_task = {
+            task: sorted(
+                set(frame[column].dropna().astype(str))
+                - {"", *OFFICIAL_SPLITS}
+            )
+            for task, column in TASK_SPLIT_COLUMNS.items()
+            if column in frame.columns
+        }
+        invalid_by_task = {task: values for task, values in invalid_by_task.items() if values}
+        if invalid_by_task:
+            raise FeatureValidationError(
+                f"Master pair table has unsupported task-specific splits: {invalid_by_task}"
+            )
+    else:
+        invalid_splits = sorted(set(frame["source_split"].dropna()) - set(OFFICIAL_SPLITS))
+        if invalid_splits or frame["source_split"].isna().any():
+            raise FeatureValidationError(
+                f"Master pair table has unsupported or missing splits: {invalid_splits}"
+            )
     return frame
 
 
@@ -101,9 +123,13 @@ def _validate_task_labels(
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     label_summary: list[dict[str, Any]] = []
     issues: list[dict[str, Any]] = []
-    master_splits = master.set_index("pair_key")["source_split"].to_dict()
+    master_records = master.to_dict("records")
 
     for config, filename in LABEL_FILES.items():
+        master_splits = {
+            str(row["pair_key"]): task_split_for_row(row, config)
+            for row in master_records
+        }
         path = processed_root / filename
         if not path.is_file():
             issues.append({
@@ -198,7 +224,12 @@ def _validate_task_labels(
                     break
 
         for split in OFFICIAL_SPLITS:
-            master_count = int((master["source_split"] == split).sum())
+            task_split_values = pd.Series(
+                [task_split_for_row(row, config) for row in master.to_dict("records")],
+                index=master.index,
+                dtype="object",
+            )
+            master_count = int((task_split_values == split).sum())
             split_labels = labels[labels["source_split"] == split]
             label_summary.append({
                 "task": config,
@@ -292,9 +323,10 @@ def validate_feature_alignment(
 ) -> dict[str, Any]:
     """Validate pair order, task labels, feature dimensions, norms and sidecars.
 
-    One feature row must correspond to each master pair in the same split order.
-    Task labels are allowed to cover only a subset of the master population but
-    must have unique known pair keys, a matching source split and a legal label.
+    A feature split contains the union of master pairs assigned to that split by
+    either task configuration. A pair may therefore appear in multiple feature
+    splits; task-label tables retain their own official split and select only
+    their task's rows. Labels must have unique known pair keys and legal values.
     Dense/sparse matrices are loaded through the hash-verifying feature store.
     Missing/invalid rows must be zero vectors; encoded image rows must be
     non-zero. The function writes a JSON summary and CSV detail reports when
@@ -335,11 +367,22 @@ def validate_feature_alignment(
     processed_root = Path(processed_dir)
     feature_root = Path(features_dir)
     master = _read_pair_table(processed_root / "master_pairs.csv")
-    master_counts = {
-        split: int((master["source_split"] == split).sum())
+    master_records = master.to_dict("records")
+    feature_split_masks = {
+        split: pd.Series(
+            [pair_is_in_feature_split(row, split) for row in master_records],
+            index=master.index,
+            dtype=bool,
+        )
         for split in selected_splits
     }
-    available_splits = set(master["source_split"].unique())
+    master_counts = {
+        split: int(mask.sum()) for split, mask in feature_split_masks.items()
+    }
+    available_splits = {
+        split for split in OFFICIAL_SPLITS
+        if any(pair_is_in_feature_split(row, split) for row in master_records)
+    }
     missing_requested_splits = set(selected_splits) - available_splits
     if missing_requested_splits:
         raise FeatureValidationError(
@@ -351,7 +394,7 @@ def validate_feature_alignment(
     modality_dimensions: dict[str, int] = {}
 
     for split in selected_splits:
-        split_master = master.loc[master["source_split"] == split].reset_index(drop=True)
+        split_master = master.loc[feature_split_masks[split]].reset_index(drop=True)
         expected_ids = split_master["pair_key"].astype(str).tolist()
         split_report: dict[str, Any] = {
             "split": split,
