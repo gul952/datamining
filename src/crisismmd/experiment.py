@@ -121,8 +121,17 @@ def build_experiment_contract(
     excluded=frozenset(str(x) for x in excluded_pair_ids) if excluded_pair_ids is not None else frozenset()
     split_payload={}
     train_indices=[]
+    task_label_split_by_key: dict[str, str] = {}
     for split in OFFICIAL_SPLITS:
         label_map=_validate_label_frame(labels_by_split[split],split,class_names)
+        for pair_key in label_map:
+            previous_split = task_label_split_by_key.get(pair_key)
+            if previous_split is not None:
+                raise ExperimentContractError(
+                    f"Task label pair key {pair_key!r} appears in both "
+                    f"{previous_split!r} and {split!r} label splits."
+                )
+            task_label_split_by_key[pair_key] = split
         feature_ids=ordered_ids[split]
         missing=sorted(set(label_map)-set(feature_ids))
         if missing: raise ExperimentContractError(f"{split} has labels for pair IDs absent from the feature index: {missing[:5]}")
