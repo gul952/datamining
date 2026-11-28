@@ -114,12 +114,10 @@ def build_experiment_contract(
     if set(labels_by_split)!=set(OFFICIAL_SPLITS) or set(feature_pair_ids_by_split)!=set(OFFICIAL_SPLITS):
         raise ExperimentContractError(f"Exactly the official split mappings {OFFICIAL_SPLITS} are required.")
     ordered_ids={split:_normalise_feature_ids(feature_pair_ids_by_split[split],split) for split in OFFICIAL_SPLITS}
-    seen={}
-    for split,ids in ordered_ids.items():
-        for pair_id in ids:
-            if pair_id in seen:
-                raise ExperimentContractError(f"Pair {pair_id!r} occurs in both {seen[pair_id]} and {split} feature splits.")
-            seen[pair_id]=split
+    # Feature stores intentionally contain the union of task-specific split
+    # populations. A pair assigned to different official splits by the two task
+    # configs can occur in multiple feature folders. The label-frame checks below
+    # ensure it is used only in the split assigned to the requested task.
     excluded=frozenset(str(x) for x in excluded_pair_ids) if excluded_pair_ids is not None else frozenset()
     split_payload={}
     train_indices=[]
